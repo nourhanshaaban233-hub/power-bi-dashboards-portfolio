@@ -1,0 +1,51 @@
+# 🚚 Financial Analysis · Logistics Fees Reconciliation
+
+**Do the ERP and the cloud system agree on what was charged, and for which truck?** This report merges both sources into one transaction table and **flags every amount or truck mismatch**, so finance can reconcile in minutes instead of comparing spreadsheets line by line.
+
+![Power BI](https://img.shields.io/badge/Power%20BI-Report-F2C811?logo=powerbi&logoColor=black)
+![Power Query](https://img.shields.io/badge/Power%20Query-Append%20%26%20Flags-2C62A0)
+![Use case](https://img.shields.io/badge/Use%20case-Reconciliation-E07A5F)
+
+📥 **[Download Financial Analysis Dashboard.pbix](Financial%20Analysis%20Dashboard.pbix)** (12 MB)
+
+---
+
+## At a glance
+
+| | |
+|---|---|
+| **Business question** | Which fees differ between the ERP and the cloud system, by how much, and on which trucks? |
+| **Audience** | Finance and operations controllers |
+| **Data** | Two source systems (ERP and cloud) with fee transactions per truck |
+| **Highlights** | Power Query append into `UnifiedTransactions` · difference-flag columns for amount and truck · 7 slicers for fast drill-down · report-page tooltip |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    ERP[(ERP<br/>fee transactions)] --> PQ[Power Query<br/>clean · align columns ·<br/>append]
+    CL[(Cloud system<br/>fee transactions)] --> PQ
+    PQ --> U[UnifiedTransactions<br/>Type = ERP / Cloud]
+    U --> F1[AmountDiffFlag<br/>same fee, different amount]
+    U --> F2[TruckDiffFlag<br/>same fee, different truck]
+    F1 & F2 --> R[Main report<br/>matrix + bar charts +<br/>slicers on every flag]
+```
+
+## What's on the report
+
+| Area | Content |
+|---|---|
+| **Reconciliation matrix** | Fee name × IST code, actual amount per source (Type) and both difference flags side by side |
+| **Charts** | Actual amount by category and source · by fee type and source |
+| **Slicers** | Category · Type (source) · amount-difference flag · truck-difference flag · truck code · fee type · IST code |
+| **Tooltip page** | Extra detail on hover, without leaving the matrix |
+
+## How it is used
+
+1. Filter **AmountDiffFlag = mismatch** to see every fee whose amount differs between the two systems.
+2. Switch to **TruckDiffFlag** to catch fees booked against the wrong truck.
+3. Drill to one truck code or fee type, and export the list for correction.
+
+---
+
+[← Back to the Power BI portfolio](../README.md) · **Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221)

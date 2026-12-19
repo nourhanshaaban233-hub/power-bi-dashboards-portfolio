@@ -21,7 +21,37 @@ Interactive Power BI reports: data modelling, DAX time intelligence, field param
 | [**Financial Analysis: Logistics Fees**](logistics-fees-analysis) | Main report · Tooltip | Actual fee amounts by category, fee name, fee type and truck, with **difference flags** that highlight amount or truck mismatches between sources | Unified transactions table from several sources, flag columns for reconciliation, report-page tooltip, 7 slicers for drill-down |
 | [**Chocolate Sales (training)**](chocolate-sales-training) | Summary · Report · Tooltip · Drill-through · Successful orders | Sales by country, product and month | Report-page tooltips, drill-through pages, metrics table, field parameters. Built as a teaching example for my Power BI course |
 
+📖 **Each report has its own walkthrough:** the data model diagram, a page-by-page tour, the key DAX measures and the design choices.
+[HR Analytics](hr-analytics/README.md) · [Sales Performance](sales-performance/README.md) · [Sales Executive](sales-executive-dashboard/README.md) · [Ad Campaign](ad-campaign-performance/README.md) · [Employee Attrition](employee-attrition/README.md) · [Logistics Fees](logistics-fees-analysis/README.md) · [Chocolate Sales (training)](chocolate-sales-training/README.md)
+
 Open any `.pbix` in **Power BI Desktop** (free). All datasets are public or sample data.
+
+### Skills shown across the reports
+
+```mermaid
+mindmap
+  root((Power BI))
+    Modelling
+      Star schema
+      Measures table
+      Calculated tables
+    DAX
+      Time intelligence YTD QTD MTD
+      Prior-period growth %
+      Rates and ratios
+    Power Query
+      Append multiple sources
+      Reconciliation flags
+    Interactivity
+      Field parameters
+      Drill-through
+      Report-page tooltips
+      Page navigator
+    Design
+      Executive one-pagers
+      Images in tables
+      Custom visuals
+```
 
 ---
 
