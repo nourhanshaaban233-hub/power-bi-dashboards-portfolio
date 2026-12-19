@@ -1,0 +1,103 @@
+# 🏛️ Leadership Practice Compliance Dashboard
+
+**Are leadership committees meeting as planned, and are departments submitting and reviewing their reports on time?** One report brings committee governance (meetings, agendas, attendance, minutes, tasks) together with report-submission and review compliance.
+
+![Pages](https://img.shields.io/badge/Pages-8-0A7D70)
+![Visuals](https://img.shields.io/badge/Visuals-112-2C62A0)
+![Measures](https://img.shields.io/badge/Measures-17-5A48C2)
+![Sources](https://img.shields.io/badge/Sources-Dataverse%20%2B%20SharePoint-038387)
+
+> **Enterprise case study.** The `.pbix` and its data are not published. Wireframes show the real layout with **no data**.
+
+---
+
+## At a glance
+
+| | |
+|---|---|
+| **Business question** | Is leadership governance happening, and is reporting compliant? |
+| **Audience** | Executive office, committee secretaries, department heads, the governance team |
+| **Two halves** | ① **Committees:** schedule, agenda, attendees, minutes, invitations, tasks ② **Reporting:** planned vs submitted vs reviewed, per department and month |
+
+## Data architecture
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    subgraph DV["🗄️ Dataverse · committees"]
+        CA[(Committee agenda)]
+        CS[(Meeting schedule)]
+        AT[(Attendees)]
+        CR[(Committee reports)]
+        MT[(Meeting tasks)]
+    end
+    subgraph SP["📁 SharePoint"]
+        RCR[(Report calendar<br/>reference)]
+        RS[(Report submissions)]
+        DOC[(Minutes &<br/>documents library)]
+    end
+    RCR --> PLAN[Power Query<br/>build the submission plan:<br/>each report × each due period]
+    RS --> PLAN
+    PLAN --> SUB[Submission plan<br/>due · actual · delayed]
+    PLAN --> REV[Review plan<br/>reviewer · status]
+    DV --> CMP[Committee meeting plan<br/>+ health score]
+    SUB & REV & CMP & DOC --> REP[📊 8-page report]
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class CA,CS,AT,CR,MT c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class RCR,RS,DOC c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class PLAN c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class SUB c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class REV c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class CMP c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class REP c6
+    style DV fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
+    style SP fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
+```
+
+**The key idea.** SharePoint only stores *what was submitted*. Compliance needs *what should have been submitted*, so Power Query expands every report in the calendar into its due periods (weekly, monthly, quarterly) with a calculated due date. It then matches actual submissions against that plan, and does the same for reviews.
+
+## Pages
+
+| Page | What it answers | Main visuals |
+|---|---|---|
+| **Committees Summary** | Which committees met, who attended, which invitations went out, what reports were discussed? | Committee list · meetings by month · invitation status · report types · tasks |
+| **Executive Reporting** | Did executive reports arrive on time? | Monthly submission · planned reports · departmental compliance · reports by submission status |
+| **Core Reporting** | The same for core operational reports | Same layout, filtered to core reports |
+| **Actions and Tasks for Reports** | What follow-up came out of each report? | Tasks linked to reports, with assignee, due date and status |
+| **Reviewing Submission Compliance** | Are reviewers reviewing what they are assigned? | Reviewers report · reviewers compliance · completion rate |
+| **Meeting Tasks** | Are committee actions closed? | Task list · tasks by status and priority |
+| **Compliance Report** | Committee health at a glance | Held vs planned meetings, days variance, finished tasks, health score |
+
+## Measures
+
+| Measure | Purpose |
+|---|---|
+| `Planned Reports`, `Submitted Reports`, `Pending`, `Compliance` | Submission compliance per department and month |
+| `AllPlannedReports`, `ActualPlannedReports`, `Total Submitted Reports`, `%Submission`, `%Delayed`, `NotSubmittedDelayed` | Plan-based compliance from the expanded submission plan |
+| `Total_Submissions_Assigned`, `Total_Reviews_Completed`, `Total_Reviews_Pending`, `Overall_Review_Completion_Rate` | Reviewer compliance |
+| `AllMeetings`, `HealthScore` | Committee activity and health |
+
+## Wireframes (layout only, no data)
+
+<p align="center"><img src="wireframes/committees-summary.png" width="92%" alt="Committees summary wireframe"></p>
+<p align="center">
+  <img src="wireframes/executive-reporting.png" width="49%" alt="Executive reporting wireframe">
+  <img src="wireframes/reviewing-sumbssion-compliance.png" width="49%" alt="Review compliance wireframe">
+</p>
+<p align="center"><img src="wireframes/meetingtasks.png" width="70%" alt="Meeting tasks wireframe"></p>
+
+## Design techniques
+
+- **Plan generation in Power Query** (report × due period), which makes "missing" visible: you can't count what was never submitted unless you plan it first.
+- **One template, three audiences:** Executive, Core and Review pages share a layout, with different filters.
+- **Field parameter** to switch committee views, and direct links to minutes in the SharePoint library.
+
+---
+
+[← All enterprise case studies](../README.md) · [Power BI portfolio](../../README.md)

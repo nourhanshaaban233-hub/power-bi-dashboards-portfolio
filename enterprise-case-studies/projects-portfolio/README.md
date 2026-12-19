@@ -1,0 +1,114 @@
+# 📁 Strategic Projects Portfolio Dashboard
+
+**The executive view of every strategic project in the group: how many, how far along, how much they are expected to earn or save, who owns them, and what is late.** It is embedded as the *Monitoring Dashboard* inside the [Strategic Project Management Module](https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/project-management-module).
+
+![Pages](https://img.shields.io/badge/Pages-19%20(5%20main%20%2B%2014%20drill%20%26%20tooltip)-0A7D70)
+![Visuals](https://img.shields.io/badge/Visuals-168-2C62A0)
+![Sources](https://img.shields.io/badge/Sources-Dataverse%20%2B%20SharePoint-5A48C2)
+![Power BI](https://img.shields.io/badge/Power%20BI-Service-F2C811?logo=powerbi&logoColor=black)
+
+> **Enterprise case study.** The `.pbix` and its data are not published. Wireframes below show the real layout with **no data**.
+
+---
+
+## At a glance
+
+| | |
+|---|---|
+| **Business question** | Is the strategic portfolio on track, and where is value or delivery at risk? |
+| **Audience** | Executives, Strategy & PMO office, BU and department heads, project owners |
+| **Scope** | Revenue-generating, cost-saving and non-revenue projects across entities, regions, BUs and departments |
+| **Headline metrics** | Number of projects · % actual progress · % SPI · expected vs actual revenue · delayed list · workload per owner |
+
+## Data architecture
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    subgraph DV["🗄️ Dataverse · Project Module"]
+        P[(Projects)]
+        M[(Milestones)]
+        T[(Tasks & sub-tasks)]
+        U[(Updates)]
+        E[(Escalations)]
+        R[(Revenue · targets & actuals)]
+        RA[(Role assignment)]
+    end
+    subgraph SP["📁 SharePoint · legacy lists"]
+        L[(Main projects &<br/>project lists)]
+    end
+    DV --> PQ[Power Query<br/>migrate · consolidate ·<br/>project → milestone → task]
+    SP --> PQ
+    PQ --> MOD[Model<br/>+ calendar + field parameters]
+    MOD --> REP[📊 19-page report]
+    REP --> APP[Embedded in the<br/>model-driven app]
+    REP --> SVC[Power BI Service<br/>scheduled refresh]
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class P,M,T,U,E,R,RA c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class L c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class PQ c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class MOD c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class REP c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class APP c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class SVC c6
+    style DV fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
+    style SP fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
+```
+
+**Key modelling choices**
+- A **consolidated project → milestone → task** table drives the weekly delivery view and the project profile.
+- **Migrated tables** bring the new Dataverse records together with the historical SharePoint lists, so the trend doesn't reset at go-live.
+- **Field parameters** switch the breakdown (category, entity / department, KPI / objective) without duplicating visuals.
+
+## Pages
+
+| Page | What it answers | Main visuals |
+|---|---|---|
+| **Projects Summary** | How many projects, in what status, how far along, and which are delayed? | KPI cards for escalations, tasks and updates · gauges for % SPI and % actual progress · projects by status and category · revenue by category · searchable project list |
+| **Revenue & Cost Saving Projects** | Are value-generating projects delivering the expected money? | Revenue by category, region and sub-category · target vs actual over months · avg SPI and progress gauges |
+| **Non Revenue Projects** | Are enabling projects progressing? | Completion by department, category and region · funnel · avg SPI |
+| **Assignee & SMO/PMO** | Who owns what, and how loaded are they? | Assigned person selector · their projects and SPI · completion by priority level |
+| **Project Profile** *(drill-through)* | Everything about one project | Milestones and tasks with baseline vs actual dates · updates for the selected months · revenue (KPI, calculation method, impact start) · variance and SPI messages |
+| **Updates Report** · **Escalations Report** *(drill-through)* | What happened this month, and what is blocked? | Monthly updates with next MVP; escalations with needed intervention and status |
+| **Report Extraction** · **Weekly** | Exports for meetings | Full project list with status, SPI and progress; weekly milestone and task tracker |
+| 10 tooltip pages | Hover detail | Expected revenue, completion by BU, entity profile… |
+
+## Measures (examples)
+
+| Measure | Purpose |
+|---|---|
+| `AchievementSummary`, `FinalVariance`, `VarianceMessage`, `SPIMessage` | Turn progress vs plan into a readable sentence on the project profile |
+| `FinalProjectStatus` | One status that combines calculated progress with the recorded state |
+| `FinancialValueFormatted`, `FinancialOutcomeFormatted` | Revenue and cost saving shown in K / M with the right currency |
+| `CountEscalations`, `CountTasks`, `CountMilestones`, `CountUpdates` | Activity counts filtered by the calendar |
+| `Main Projects Workload` | Load per owner and main project |
+
+## Wireframes (layout only, no data)
+
+<p align="center"><img src="wireframes/projects-summary.png" width="92%" alt="Projects Summary wireframe"></p>
+<p align="center">
+  <img src="wireframes/revenue-cost-saving-projects.png" width="49%" alt="Revenue and cost saving wireframe">
+  <img src="wireframes/non-revenue-projects.png" width="49%" alt="Non revenue wireframe">
+</p>
+<p align="center">
+  <img src="wireframes/assignee-smo-pmo.png" width="49%" alt="Assignee and SMO/PMO wireframe">
+  <img src="wireframes/project-profile.png" width="49%" alt="Project profile wireframe">
+</p>
+
+## Design techniques
+
+- **Drill-through profile:** right-click any project to open its full profile, with milestones, tasks, updates, escalations and revenue.
+- **Report-page tooltips** (10 hidden pages) give detail on hover without cluttering the main pages.
+- **Layered layouts:** several charts share one area of the page, so the summary stays dense without scrolling.
+- **Search slicer** plus 10+ synced slicers (category, sector, tier, entity, region, BU, status, priority, creation month and year).
+- **Narrative measures** write the variance and SPI story in words for executives.
+
+---
+
+[← All enterprise case studies](../README.md) · [Power BI portfolio](../../README.md)

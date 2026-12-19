@@ -1,0 +1,65 @@
+# 🧭 Steering Management Dashboard
+
+**What is the steering committee working on, what changed this month, and which high-priority topics are at risk?** It consolidates steering topics, their updates and tasks across teams into one follow-up view.
+
+![Pages](https://img.shields.io/badge/Pages-4-0A7D70)
+![Visuals](https://img.shields.io/badge/Visuals-58-2C62A0)
+![Source](https://img.shields.io/badge/Source-SharePoint%20lists-038387)
+
+> **Enterprise case study.** Data not published; wireframes show layout only.
+
+---
+
+## Data architecture
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    TM[(Topics management<br/>topic · category · priority ·<br/>importance · discussion status)] --> PQ[Power Query<br/>consolidate topics,<br/>updates and tasks]
+    MU[(Monthly updates)] --> PQ
+    ST[(Tasks & sub-tasks)] --> PQ
+    RA[(Role assignment)] --> PQ
+    PQ --> CT[Consolidated topics]
+    PQ --> LU[Latest update<br/>per topic]
+    CT & LU --> REP[📊 Report]
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class TM,REP c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class PQ c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class MU c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class ST c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class RA c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class CT c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class LU c6
+```
+
+The **latest update per topic** table shows each topic's most recent status and *next focus*, so the committee reads one line per topic instead of a long history.
+
+## Pages
+
+| Page | What it answers | Main visuals |
+|---|---|---|
+| **Summary** | How many topics and updates, what's closed, and which high or critical topics have delayed or at-risk tasks? | Topic and update counts · discussion status and task status donuts · risk table · this month's selected topics |
+| **Main Report** | The full topic register with its latest status | Steering topics matrix · updates and tasks lists · text filter |
+| **Assignee Report** | What each person owns, and their latest update | Topics list · assigned topics and tasks with deadlines and last update |
+
+## Measures
+
+`TopicsThisMonth` · `ClosedTopics` · `CountUpdates`
+
+## Wireframes
+
+<p align="center"><img src="wireframes/summary.png" width="92%" alt="Summary wireframe"></p>
+<p align="center">
+  <img src="wireframes/main-report.png" width="49%" alt="Main report wireframe">
+  <img src="wireframes/assignee-report.png" width="49%" alt="Assignee report wireframe">
+</p>
+
+---
+
+[← All enterprise case studies](../README.md) · [Power BI portfolio](../../README.md)

@@ -1,0 +1,51 @@
+# 🏥 Enterprise Power BI Dashboards · Case Studies
+
+Production dashboards I designed and built for a multi-entity healthcare group, on **Dataverse, SharePoint and Microsoft 365** data. Files and data are confidential, so each case study explains the business question, the data architecture, every page and the key measures. **Wireframes** generated from the real report layouts show the design with no data.
+
+| | Dashboard | Pages · visuals | Business question |
+|---|---|---|---|
+| 📁 | **[Strategic Projects Portfolio](projects-portfolio/README.md)** | 19 · 168 | Is the strategic portfolio on track, and where is value or delivery at risk? |
+| 🏛️ | **[Leadership Practice Compliance](leadership-practice-compliance/README.md)** | 8 · 112 | Are committees meeting, and are reports submitted and reviewed on time? |
+| 🧭 | **[Steering Management](steering-management/README.md)** | 4 · 58 | What is the steering committee working on, and what is at risk? |
+| ✅ | **[Teams & SharePoint Checklist](teams-sharepoint-checklist/README.md)** | 5 · 28 | How well do departments document and run their processes in Teams & SharePoint? |
+| 💬 | **[Teams Activity](teams-activity/README.md)** | 3 · 24 | Who uses Teams, and which teams and channels are alive? |
+
+## The common architecture
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    DV[(Dataverse<br/>apps)] --> PQ[Power Query<br/>clean · consolidate ·<br/>generate plans]
+    SP[(SharePoint<br/>lists & libraries)] --> PQ
+    M365[(Microsoft 365<br/>usage reports)] --> PQ
+    PQ --> MOD[Models with<br/>measures tables &<br/>field parameters]
+    MOD --> SVC[Power BI Service<br/>scheduled refresh]
+    SVC --> EMB[Embedded in<br/>model-driven apps]
+    SVC --> EX[Executives &<br/>committees]
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class DV,EX c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class PQ c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class SP c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class M365 c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class MOD c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class SVC c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class EMB c6
+```
+
+## Techniques used across the dashboards
+
+- **Drill-through profiles** and **report-page tooltips** for detail on demand
+- **Plan generation in Power Query** to measure compliance against what *should* have happened
+- **Field parameters** and **layered layouts** to reuse one page for many views
+- **Narrative measures** that write the status in words for executives
+- **Embedding** in model-driven apps, so users stay in one place
+
+---
+
+[← Power BI portfolio](../README.md) · **Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221)
