@@ -1,14 +1,16 @@
 # 🩺 Service Leakage · Data Pipeline & Semantic Model
 
-**Patients are ordered a lab test, scan or procedure, and never complete it. How much does that cost, where does it happen, and why?** This end-to-end solution tracks those *leaked* services across **8 hospital and on-site clinic business units**, from a daily automated pipeline to a Power BI semantic model that links every leaked service to billing.
+**Patients are ordered a lab test or scan and never complete it. How many, where, why, and under which doctor and payer?** This end-to-end solution tracks those *leaked* services across **8 hospital and on-site clinic business units**: a daily automated pipeline loads them into SQL Server, and a Power BI model of **99 DAX measures** links every leaked service to billing.
 
-![Status](https://img.shields.io/badge/Status-Design%20overview%20·%20code%20coming%20soon-C98A0B)
 ![Python](https://img.shields.io/badge/Python-daily%20job-3776AB?logo=python&logoColor=white)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-T--SQL-CC2927?logo=microsoftsqlserver&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-composite%20model-F2C811?logo=powerbi&logoColor=black)
-![TMDL](https://img.shields.io/badge/DAX-19%20measures%20as%20TMDL-0A7D70)
+![Measures](https://img.shields.io/badge/DAX-99%20measures%20·%20TMDL-0A7D70)
+![Validated](https://img.shields.io/badge/Reconciled-±1%25%20vs%20billing-4C8A2B)
 
-> **Work project, published as a case study.** The production code and data belong to the employer. A sanitised version with synthetic data will be added here; this page describes the architecture.
+> **Work project, published as a sanitised case study.** Table and measure logic are real; hospital codes, schema names and all figures were replaced or removed. No patient or business data is included.
+
+📚 **[Measure catalogue](measure-catalogue.md)** · 🧾 **[Full DAX as TMDL](semantic-model/leakage-measures.tmdl)**
 
 ---
 
@@ -16,11 +18,12 @@
 
 | | |
 |---|---|
-| **Business question** | Which ordered services are not completed, in which business unit, for what reason, and what revenue is lost (by doctor, payer and service)? |
+| **Business question** | Which ordered services are not completed, in which business unit, for what reason, and what does that mean by doctor, payer and service? |
 | **Scope** | 8 hospital and on-site clinic business units |
-| **Volume** | 230K+ rows loaded per month |
-| **Cadence** | Daily, month-to-date refresh |
-| **Consumers** | Operations and finance leaders in Power BI, plus an AI agent that reads the measure catalogue |
+| **Volume & cadence** | 230K+ rows a month, refreshed daily (month to date) |
+| **Model** | Leakage fact + reason, episode and BU dimensions, joined to the shared enterprise billing model |
+| **Measures** | 99 DAX measures in 10 display folders, each service and visit measure in 3 scopes |
+| **Validation** | Matched the source dashboard per BU; reconciled with billing to a 0.03% overall gap (±1% per BU and visit type, one small group at −2.3%) |
 
 ## End-to-end architecture
 
@@ -28,41 +31,45 @@
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
     subgraph SRC["① Source"]
-        API[(Source system API<br/>ordered vs completed services)]
+        API[(Leakage tracking API<br/>ordered services per visit)]
     end
     subgraph ETL["② Daily Python job"]
-        PULL[Pull month-to-date<br/>with retries]
+        PULL[Pull month to date<br/>with retries]
         GUARD{Row-volume<br/>safety guard}
-        LOAD[Load in ONE transaction<br/>reason · business-unit ·<br/>episode keys]
+        LOAD[One-transaction load<br/>reason · BU · episode keys]
         DQ[Data-quality checks]
-        TEAMS[Run report<br/>posted to Teams]
-        PULL --> GUARD -->|volume looks right| LOAD --> DQ --> TEAMS
+        TEAMS[Run report → Teams]
+        PULL --> GUARD -->|ok| LOAD --> DQ --> TEAMS
         GUARD -->|unexpected volume| STOP[Stop the load]
     end
     subgraph DB["③ SQL Server"]
-        FACT[(Service leakage fact)]
+        FACT[(leakage_service)]
+        RSN[(leakage_reason)]
+        MAP[(bu_prefix_map)]
+        LOG[(run_log)]
     end
     subgraph BI["④ Power BI composite model"]
-        SM[Leakage ⟷ billing<br/>doctor · payer · service]
-        MEAS[19 DAX measures<br/>generated as TMDL]
-        SM --- MEAS
+        LM[Leakage tables]
+        SH[Shared billing model<br/>doctor · payer · service · dates]
+        MEAS[99 measures<br/>as TMDL]
+        LM --- MEAS --- SH
     end
     subgraph AI["⑤ AI layer"]
-        KG[(NeoCortex<br/>knowledge graph<br/>measure catalogue)]
-        AG[AI agent answers<br/>questions with<br/>governed measures]
-        KG --> AG
+        KG[(Knowledge graph<br/>measure catalogue)] --> AG[AI agent]
     end
     API --> PULL
-    LOAD --> FACT --> SM
+    LOAD --> FACT & RSN & MAP
+    DQ -.run status.-> LOG
+    FACT & RSN & MAP --> LM
     MEAS --> KG
     classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class API c0
     classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
     class PULL,GUARD,LOAD,DQ,TEAMS,STOP c1
     classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
-    class FACT c2
+    class FACT,RSN,MAP,LOG c2
     classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
-    class SM,MEAS c3
+    class LM,SH,MEAS c3
     classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
     class KG,AG c4
     style SRC fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
@@ -72,46 +79,201 @@ flowchart LR
     style AI fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
 ```
 
-## Design choices
-
-| Choice | Why it matters |
-|---|---|
-| **Month-to-date pull every day** | Changes made in the source during the month are picked up on the next run |
-| **Retries + row-volume safety guard** | A failed or abnormal API response doesn't flow into the reports |
-| **Single-transaction load** | A run either loads completely or not at all, so reports never see a half-loaded table |
-| **Reason, business-unit and episode keys** | Every leaked service can be explained (why), located (where) and linked to its episode |
-| **Run report to Teams** | Owners see each run's row counts and data-quality results without opening anything |
-| **Composite model linking to billing** | Leakage becomes money: lost revenue by doctor, payer and service |
-| **Measures generated as TMDL** | All 19 measures are text: reviewable, version-controlled and consistent across reports |
-| **Measures catalogued in a knowledge graph** | The AI agent uses the *same* governed definitions as the dashboards, so it doesn't invent its own maths |
-
-## Daily run, step by step
+## The data model
 
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
-sequenceDiagram
-    autonumber
-    participant SCH as Scheduler
-    participant JOB as Python job
-    participant API as Source API
-    participant SQL as SQL Server
-    participant T as Teams channel
-    SCH->>JOB: Start (daily)
-    JOB->>API: Request month-to-date services
-    API-->>JOB: Rows (retry on failure)
-    JOB->>JOB: Row-volume safety guard
-    JOB->>SQL: One transaction: load rows with reason, BU and episode keys
-    JOB->>SQL: Data-quality checks
-    JOB->>T: Run report: rows, checks, status
+erDiagram
+    DimServiceEpisodes ||--o{ FactServiceLeakage : "episode_key"
+    DimServiceEpisodes ||--o{ FactBilling : "Episode_Key"
+    DimLeakageReason ||--o{ FactServiceLeakage : "reason_key"
+    DimBuPrefixMap ||--o{ FactServiceLeakage : "business_unit"
+    DimDateServiceDate ||--o{ FactBilling : "DateKey"
+    FactServiceLeakage {
+        string business_unit
+        string visit_id
+        date visit_date
+        date service_date
+        string status "Completed / Leaked / Ordered / Duplicated"
+        string classification "OPD / Ambulatory"
+        int reason_key
+        string episode_key
+        bool is_primary "counts once for the group"
+    }
+    DimLeakageReason {
+        int reason_key "-1 = Not specified"
+        string reason_name "cleaned"
+        string reason_group "set by the business"
+    }
+    FactBilling {
+        string Episode_Key
+        string DoctorKey "to doctor dim"
+        string AccountKey "to payer and contract dims"
+        string ServiceKey "to service dim"
+    }
 ```
 
-## What will be published here
+| Table | Type | Source |
+|---|---|---|
+| `FactServiceLeakage` | Fact: one row per ordered service | SQL |
+| `DimLeakageReason` | Reasons, cleaned (`"Service Done (Visit 123…)"` → `"Service Done"`) | SQL |
+| `DimServiceEpisodes` | Bridge: one row per episode key | Power Query, distinct keys |
+| `DimBuPrefixMap` | Location → BU and episode-key prefix | SQL |
+| `'Fact Billing'` + doctor, account, service dims · `'Dim Date - Service Date'` | Shared enterprise model | Live connection (composite) |
 
-- [ ] Python pipeline (config from environment variables, synthetic source)
-- [ ] SQL Server schema
-- [ ] TMDL definition of the semantic model and the 19 measures
-- [ ] Sample report pages with synthetic data
-- [ ] Knowledge-graph export format for the measure catalogue
+All relationships are one-to-many and single-direction. There is **no** relationship between the two facts, and **no** relationship between the shared date table and the leakage fact. The measures carry those filters across, as shown next.
+
+## Key technique: carrying billing filters to leakage
+
+Doctor, payer and service live only in the billing model. When a user picks one, every measure keeps only the leakage lines of the **episodes billed under that selection, on the dates chosen in the leakage date slicer**:
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    U([User selects a doctor,<br/>payer or service]) --> FB['Fact Billing'<br/>is cross-filtered]
+    FB --> EP[VALUES Episode_Key<br/>billed episodes]
+    DS[Leakage date slicer<br/>service_date] -->|TREATAS onto<br/>billing dates| EP
+    EP -->|TREATAS onto<br/>leakage episode_key| LL[Leakage lines of<br/>those episodes]
+    LL --> M[Measure result]
+    NO([No billing filter]) -->|plain count| M
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class U c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class FB c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class EP c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class DS c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class LL c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class M c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class NO c6
+```
+
+```dax
+Leaked Services =
+IF (
+    ISCROSSFILTERED ( 'Fact Billing' ),
+    CALCULATE (
+        [_Leaked Lines],
+        TREATAS (
+            CALCULATETABLE (
+                VALUES ( 'Fact Billing'[Episode_Key] ),
+                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+            ),
+            FactServiceLeakage[episode_key]
+        )
+    ),
+    [_Leaked Lines]
+)
+```
+
+| Part | Why |
+|---|---|
+| `ISCROSSFILTERED ( 'Fact Billing' )` | Any doctor, payer, service or episode filter switches the logic on, with no list of dimensions to maintain |
+| Inner `TREATAS` on dates | Limits billing to the leakage slicer's dates, so each doctor's episode list stays small and doctor tables load fast |
+| Outer `TREATAS` on `episode_key` | Moves the filter to leakage **without** a fact-to-fact relationship |
+| Fallback `[_Leaked Lines]` | With no billing filter, totals match the source dashboard exactly |
+
+A visit billed by a clinic doctor and a lab doctor counts under **both**, so doctor rows can add up to more than the total, while the Total row stays correct. Lines with no episode key (walk-in lab) never appear under a doctor, by design.
+
+## Business rules encoded in the measures
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart TB
+    L[Service line] --> S{status}
+    S -->|Completed + reason ≠ Service Done| C[✅ Completed<br/>in Total]
+    S -->|Completed + reason = Service Done| SD[↪ Service Done<br/>own card · not in Total<br/>counted where it was done]
+    S -->|Leaked| LK[❌ Leaked<br/>in Total]
+    S -->|Ordered| OR[⏳ Ordered<br/>in Total]
+    S -->|Duplicated| DU[⧉ Duplicated<br/>own card · not in Total]
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class L c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class S c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class C c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class SD c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class LK c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class OR c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class DU c6
+```
+
+- **Total services = Completed + Leaked + Ordered**: the denominator of every service %, so the three always add to 100%.
+- **A visit is one `visit_id` inside one business unit** (IDs are only unique per BU), classed from its lines: all completed, all leaked, all ordered, or **partial**.
+- **Three scopes** for every service and visit measure: **All**, **Excl. Ambulatory** (doctor-ordered OPD lines) and **Ambulatory Only** (walk-in lab and imaging). A check card enforces `All − Excl − Ambulatory = 0`.
+- **Group total:** a line shared by several BUs appears in each BU's export. Per BU every copy counts (as in the source dashboard); for one group figure, `is_primary` counts each line once.
+
+## Measure catalogue (99)
+
+| Folder | # | Examples |
+|---|---|---|
+| 0 Helpers *(hidden)* | 11 | `_Leaked Lines`, `_Total Visits Raw`, `_Leaked Visits Raw` |
+| 1 Services | 9 × 3 scopes | `Leaked Services`, `Total Services`, `Leaked Services %` |
+| 2 Visits | 9 × 3 scopes | `Total Leakage Visits`, `Partial Visits`, `Leaked Visits %` |
+| 3 Breakdowns | 9 | `Total (Count By)`, `Leaked (Count By)`, `Leaked Share of Reasons %` |
+| 4 Billing | 2 | `No of Services (Leakage Episodes)` |
+| 5 Group Total | 3 | `Leaked Services % (Group)` |
+| 6 Trend | 3 | `Leaked Services % Change (pts)`, `Leaked Services 7-Day Avg` |
+| 7 Visit Timing | 3 | `Services per Visit`, `Avg Days Visit to Service` |
+| 8 Ranking & Data Quality | 6 | `Leaked % Rank (BU)`, `Reason Coverage %`, `Unlinked Lines`, `Last Successful Load` |
+| 9 Reconciliation | 8 | `Billed Lab Rad Lines (Leakage Episodes)`, `Reconciliation Gap %` |
+
+A **Count by** switch (a small calculated table) lets every breakdown flip between counting *visits* and *visit services*, as the source dashboard does. → **[Full catalogue](measure-catalogue.md)**
+
+## Validation
+
+**1 · Against the source dashboard.** For each BU: same dates, no classification filter, compare the *All* measures in service mode and visit mode, then OPD vs *Excl. Ambulatory* and Ambulatory vs *Ambulatory Only*. A companion SQL script produces the same numbers from the database.
+
+**2 · Against billing (like for like).** Billing holds more lines than leakage tracking for the same episodes, because it also contains the consultation and in-clinic items (counted by quantity). After removing those, the systems agree:
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    B[Billed services<br/>in leakage episodes] -->|− consultations<br/>one per OPD visit| B1[Billed services<br/>without consultations]
+    B1 -->|− in-clinic items<br/>procedures · meds ·<br/>consumables| LR[Billed lab &<br/>imaging lines]
+    LR -.compare.- CL[Completed services<br/>with an episode key]
+    CL --> G{Gap}
+    G --> OK[Overall gap 0.03% ✅<br/>±1% per BU × visit type,<br/>one small group at −2.3%]
+    classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class B c0
+    classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B1 c1
+    classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
+    class LR c2
+    classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class compare c3
+    classDef c4 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class CL c4
+    classDef c5 fill:#FBE0EC,stroke:#C2477D,stroke-width:1.5px,color:#5E1638
+    class G c5
+    classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class OK c6
+```
+
+## Lessons learned
+
+| Problem | Fix |
+|---|---|
+| A new measure named `Total Visits` clashed with an existing measure in the shared model. Measure names are unique across a composite model, so references silently resolved to the *other* measure (blank values, negative partial visits, % above 100) | Renamed to `Total Leakage Visits`; check new names against the shared model first |
+| A date slicer on the shared date table filters billing and switches the doctor logic on everywhere | Leakage pages use only the slicer on `FactServiceLeakage[service_date]` |
+| Visit IDs repeat across BUs | Every visit measure summarises by `business_unit` + `visit_id` |
+| Raw reasons embed visit numbers | Cleaned reason dimension; reports use `reason_name`, never the raw column |
+
+## Formats
+
+| Measures | Format |
+|---|---|
+| Counts | `#,0` |
+| Percentages | `0.0%` |
+| Change (pts), days, averages | `0.0` |
 
 ---
 

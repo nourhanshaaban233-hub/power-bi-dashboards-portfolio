@@ -22,7 +22,7 @@ Interactive Power BI reports: data modelling, DAX time intelligence, field param
 | [**Chocolate Sales (training)**](chocolate-sales-training) | Summary · Report · Tooltip · Drill-through · Successful orders | Sales by country, product and month | Report-page tooltips, drill-through pages, metrics table, field parameters. Built as a teaching example for my Power BI course |
 
 ### 🆕 Featured: [Service Leakage · Data Pipeline & Semantic Model](service-leakage-pipeline-semantic-model/README.md)
-A daily Python → SQL Server pipeline across 8 business units (230K+ rows a month) feeding a Power BI composite model that links leaked services to billing, with 19 DAX measures generated as TMDL and catalogued in a knowledge graph for an AI agent. *Design overview now; sanitised code coming soon.*
+A daily Python → SQL Server pipeline across 8 business units (230K+ rows a month) feeding a Power BI composite model that links leaked services to billing: **99 DAX measures as TMDL**, a filter-bridging pattern between two facts with no relationship, and a billing reconciliation with a 0.03% overall gap. [Measure catalogue](service-leakage-pipeline-semantic-model/measure-catalogue.md)
 
 📖 **Each report has its own walkthrough:** the data model diagram, a page-by-page tour, the key DAX measures and the design choices.
 [HR Analytics](hr-analytics/README.md) · [Sales Performance](sales-performance/README.md) · [Sales Executive](sales-executive-dashboard/README.md) · [Ad Campaign](ad-campaign-performance/README.md) · [Employee Attrition](employee-attrition/README.md) · [Logistics Fees](logistics-fees-analysis/README.md) · [Chocolate Sales (training)](chocolate-sales-training/README.md)

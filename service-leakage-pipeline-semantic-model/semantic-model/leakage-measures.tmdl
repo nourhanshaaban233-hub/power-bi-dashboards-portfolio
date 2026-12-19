@@ -1,0 +1,844 @@
+/// Service Leakage measures: sanitised export of the production model.
+/// Generated from the measure catalogue; column names as in SQL.
+table 'Leakage Measures'
+
+	/// Services the patient did not do: the leakage. Follows doctor, payer and service filters.
+	measure 'Leaked Services' = ```
+			IF (
+			    ISCROSSFILTERED ( 'Fact Billing' ),
+			    CALCULATE (
+			        [_Leaked Lines],
+			        TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        )
+			    ),
+			    [_Leaked Lines]
+			)
+			```
+		formatString: #,0
+		displayFolder: 1 Services\All
+
+	/// Every loaded line in the current filters, any status. Used by Ordered Services.
+	measure '_Any Lines' = COUNTROWS ( FactServiceLeakage )
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Completed lines, Service Done left out (dashboard rule).
+	measure '_Completed Lines' = ```
+			CALCULATE (
+			    COUNTROWS ( FactServiceLeakage ),
+			    FactServiceLeakage[status] = "Completed",
+			    DimLeakageReason[reason_name] <> "Service Done"
+			)
+			```
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Leaked lines, every reason.
+	measure '_Leaked Lines' = CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Leaked" )
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Ordered (still open) lines. Blank when there are none.
+	measure '_Ordered Lines' = CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Completed lines whose reason is Service Done.
+	measure '_Service Done Lines' = ```
+			CALCULATE (
+			    COUNTROWS ( FactServiceLeakage ),
+			    FactServiceLeakage[status] = "Completed",
+			    DimLeakageReason[reason_name] = "Service Done"
+			)
+			```
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Duplicated lines.
+	measure '_Duplicated Lines' = CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Duplicated" )
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Visits with at least one counted line.
+	measure '_Total Visits Raw' = ```
+			COUNTROWS (
+			    FILTER (
+			        SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+			        [_Completed Lines] + [_Leaked Lines] + [_Ordered Lines] > 0
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Visits where every counted line is completed.
+	measure '_Completed Visits Raw' = ```
+			VAR v =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+			        "@t", [_Completed Lines] + [_Leaked Lines] + [_Ordered Lines],
+			        "@x", [_Completed Lines]
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( v, [@t] > 0 && [@x] = [@t] ) )
+			```
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Visits where every counted line leaked.
+	measure '_Leaked Visits Raw' = ```
+			VAR v =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+			        "@t", [_Completed Lines] + [_Leaked Lines] + [_Ordered Lines],
+			        "@x", [_Leaked Lines]
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( v, [@t] > 0 && [@x] = [@t] ) )
+			```
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Visits where every counted line is still ordered.
+	measure '_Ordered Visits Raw' = ```
+			VAR v =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+			        "@t", [_Completed Lines] + [_Leaked Lines] + [_Ordered Lines],
+			        "@x", [_Ordered Lines]
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( v, [@t] > 0 && [@x] = [@t] ) )
+			```
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Visits with at least one leaked line (one reason per row on the reason chart).
+	measure '_Leaked Visits With Reason Raw' = ```
+			COUNTROWS (
+			    FILTER (
+			        SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+			        [_Leaked Lines] > 0
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: 0 Helpers
+		isHidden
+
+	/// Services the patient completed in this visit (Service Done left out). Follows doctor, payer and service filters.
+	measure 'Completed Services' = ```
+			IF (
+			    ISCROSSFILTERED ( 'Fact Billing' ),
+			    CALCULATE (
+			        [_Completed Lines],
+			        TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        )
+			    ),
+			    [_Completed Lines]
+			)
+			```
+		formatString: #,0
+		displayFolder: 1 Services\All
+
+	/// Services ordered but not yet done or leaked. 0 on rows that have lines, blank on rows that have none.
+	measure 'Ordered Services' = ```
+			VAR o =
+			    IF (
+			        ISCROSSFILTERED ( 'Fact Billing' ),
+			        CALCULATE ( [_Ordered Lines], TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        ) ),
+			        [_Ordered Lines]
+			    )
+			VAR anyLines =
+			    IF (
+			        ISCROSSFILTERED ( 'Fact Billing' ),
+			        CALCULATE ( [_Any Lines], TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        ) ),
+			        [_Any Lines]
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( anyLines ), COALESCE ( o, 0 ) )
+			```
+		formatString: #,0
+		displayFolder: 1 Services\All
+
+	/// Completed lines already done under another visit. Not in Total.
+	measure 'Service Done Services' = ```
+			IF (
+			    ISCROSSFILTERED ( 'Fact Billing' ),
+			    CALCULATE (
+			        [_Service Done Lines],
+			        TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        )
+			    ),
+			    [_Service Done Lines]
+			)
+			```
+		formatString: #,0
+		displayFolder: 1 Services\All
+
+	/// A second order of the same service. Not in Total.
+	measure 'Duplicated Services' = ```
+			IF (
+			    ISCROSSFILTERED ( 'Fact Billing' ),
+			    CALCULATE (
+			        [_Duplicated Lines],
+			        TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        )
+			    ),
+			    [_Duplicated Lines]
+			)
+			```
+		formatString: #,0
+		displayFolder: 1 Services\All
+
+	/// The denominator of every service %.
+	measure 'Total Services' = [Completed Services] + [Leaked Services] + [Ordered Services]
+		formatString: #,0
+		displayFolder: 1 Services\All
+
+	/// Share of counted services completed.
+	measure 'Completed Services %' = DIVIDE ( [Completed Services], [Total Services] )
+		formatString: 0.0%
+		displayFolder: 1 Services\All
+
+	/// Share of counted services still open.
+	measure 'Ordered Services %' = DIVIDE ( [Ordered Services], [Total Services] )
+		formatString: 0.0%
+		displayFolder: 1 Services\All
+
+	/// The main leakage KPI. Completed % + Ordered % + Leaked % = 100%.
+	measure 'Leaked Services %' = DIVIDE ( [Leaked Services], [Total Services] )
+		formatString: 0.0%
+		displayFolder: 1 Services\All
+
+	/// Visits with at least one counted service. Never call it Total Visits (see the note above).
+	measure 'Total Leakage Visits' = ```
+			IF (
+			    ISCROSSFILTERED ( 'Fact Billing' ),
+			    CALCULATE (
+			        [_Total Visits Raw],
+			        TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        )
+			    ),
+			    [_Total Visits Raw]
+			)
+			```
+		formatString: #,0
+		displayFolder: 2 Visits\All
+
+	/// Visits where every counted service was completed.
+	measure 'Completed Visits' = ```
+			IF (
+			    ISCROSSFILTERED ( 'Fact Billing' ),
+			    CALCULATE (
+			        [_Completed Visits Raw],
+			        TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        )
+			    ),
+			    [_Completed Visits Raw]
+			)
+			```
+		formatString: #,0
+		displayFolder: 2 Visits\All
+
+	/// Visits where every counted service leaked: fully lost visits.
+	measure 'Leaked Visits' = ```
+			IF (
+			    ISCROSSFILTERED ( 'Fact Billing' ),
+			    CALCULATE (
+			        [_Leaked Visits Raw],
+			        TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        )
+			    ),
+			    [_Leaked Visits Raw]
+			)
+			```
+		formatString: #,0
+		displayFolder: 2 Visits\All
+
+	/// Visits where every counted service is still open.
+	measure 'Ordered Visits' = ```
+			IF (
+			    ISCROSSFILTERED ( 'Fact Billing' ),
+			    CALCULATE (
+			        [_Ordered Visits Raw],
+			        TREATAS (
+			            CALCULATETABLE (
+			                VALUES ( 'Fact Billing'[Episode_Key] ),
+			                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+			            ),
+			            FactServiceLeakage[episode_key]
+			        )
+			    ),
+			    [_Ordered Visits Raw]
+			)
+			```
+		formatString: #,0
+		displayFolder: 2 Visits\All
+
+	/// Visits with a mix, e.g. two lab tests done and one scan leaked.
+	measure 'Partial Visits' = [Total Leakage Visits] - [Completed Visits] - [Leaked Visits] - [Ordered Visits]
+		formatString: #,0
+		displayFolder: 2 Visits\All
+
+	/// Share of visits where everything was done.
+	measure 'Completed Visits %' = DIVIDE ( [Completed Visits], [Total Leakage Visits] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\All
+
+	/// Share of visits still fully open.
+	measure 'Ordered Visits %' = DIVIDE ( [Ordered Visits], [Total Leakage Visits] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\All
+
+	/// Share of visits fully lost.
+	measure 'Leaked Visits %' = DIVIDE ( [Leaked Visits], [Total Leakage Visits] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\All
+
+	/// Share of visits with a mix. The four visit % add up to 100%.
+	measure 'Partial Visits %' = DIVIDE ( [Partial Visits], [Total Leakage Visits] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\All
+
+	/// True when the slicer is on Visit.
+	measure 'Is Visit Mode' = SELECTEDVALUE ( 'Count By'[Unit], "Visit" ) = "Visit"
+		displayFolder: 3 Breakdowns
+
+	/// Visit mode: Total Leakage Visits. Service mode: Total Services.
+	measure 'Total (Count By)' = IF ( [Is Visit Mode], [Total Leakage Visits], [Total Services] )
+		formatString: #,0
+		displayFolder: 3 Breakdowns
+
+	/// Completed Visits % or Completed Services %.
+	measure 'Completed % (Count By)' = IF ( [Is Visit Mode], [Completed Visits %], [Completed Services %] )
+		formatString: 0.0%
+		displayFolder: 3 Breakdowns
+
+	/// Ordered Visits % or Ordered Services %.
+	measure 'Ordered % (Count By)' = IF ( [Is Visit Mode], [Ordered Visits %], [Ordered Services %] )
+		formatString: 0.0%
+		displayFolder: 3 Breakdowns
+
+	/// Leaked Visits % or Leaked Services %.
+	measure 'Leaked % (Count By)' = IF ( [Is Visit Mode], [Leaked Visits %], [Leaked Services %] )
+		formatString: 0.0%
+		displayFolder: 3 Breakdowns
+
+	/// Partial Visits % in visit mode; blank in service mode.
+	measure 'Partial % (Count By)' = IF ( [Is Visit Mode], [Partial Visits %] )
+		formatString: 0.0%
+		displayFolder: 3 Breakdowns
+
+	/// Visits with at least one leaked line for the reason on the row.
+	measure 'Leaked Visits With Reason' = ```
+			COUNTROWS (
+			    FILTER (
+			        SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+			        [Leaked Services] > 0
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: 3 Breakdowns\Reasons
+
+	/// Visit mode: visits with a leaked line for the reason. Service mode: leaked lines.
+	measure 'Leaked (Count By)' = IF ( [Is Visit Mode], [Leaked Visits With Reason], [Leaked Services] )
+		formatString: #,0
+		displayFolder: 3 Breakdowns\Reasons
+
+	/// Share of the leakage explained by the reason on the row.
+	measure 'Leaked Share of Reasons %' = ```
+			DIVIDE (
+			    [Leaked (Count By)],
+			    CALCULATE ( [Leaked (Count By)], REMOVEFILTERS ( DimLeakageReason ) )
+			)
+			```
+		formatString: 0.0%
+		displayFolder: 3 Breakdowns\Reasons
+
+	/// The other direction: a billing measure on rows from the leakage side (e.g. business_unit). Billed services of the episodes that have leakage lines in the row.
+	measure 'No of Services (Leakage Episodes)' = ```
+			CALCULATE (
+			    [No of Services],
+			    TREATAS (
+			        VALUES ( FactServiceLeakage[episode_key] ),
+			        'Fact Billing'[Episode_Key]
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: 4 Billing
+
+	/// The same, for the episodes of OPD leakage lines only.
+	measure 'No of Services (Leakage Episodes, Excl. Ambulatory)' = ```
+			CALCULATE (
+			    [No of Services],
+			    TREATAS (
+			        CALCULATETABLE (
+			            VALUES ( FactServiceLeakage[episode_key] ),
+			            KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" )
+			        ),
+			        'Fact Billing'[Episode_Key]
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: 4 Billing
+
+	/// Total services, each shared line counted once.
+	measure 'Total Services (Group)' = CALCULATE ( [Total Services], FactServiceLeakage[is_primary] = TRUE () )
+		formatString: #,0
+		displayFolder: 5 Group Total
+
+	/// Leaked services, each shared line counted once.
+	measure 'Leaked Services (Group)' = CALCULATE ( [Leaked Services], FactServiceLeakage[is_primary] = TRUE () )
+		formatString: #,0
+		displayFolder: 5 Group Total
+
+	/// One leakage % for the whole group.
+	measure 'Leaked Services % (Group)' = DIVIDE ( [Leaked Services (Group)], [Total Services (Group)] )
+		formatString: 0.0%
+		displayFolder: 5 Group Total
+
+	/// Leaked % for the same days one month earlier.
+	measure 'Leaked Services % Last Month' = ```
+			CALCULATE (
+			    [Leaked Services %],
+			    DATEADD ( FactServiceLeakage[service_date], -1, MONTH )
+			)
+			```
+		formatString: #,0
+		displayFolder: 6 Trend
+
+	/// Change against last month, in percentage points.
+	measure 'Leaked Services % Change (pts)' = ```
+			IF (
+			    NOT ISBLANK ( [Leaked Services % Last Month] ),
+			    ( [Leaked Services %] - [Leaked Services % Last Month] ) * 100
+			)
+			```
+		formatString: 0.0
+		displayFolder: 6 Trend
+
+	/// Average leaked services per day over the last 7 days.
+	measure 'Leaked Services 7-Day Avg' = ```
+			AVERAGEX (
+			    DATESINPERIOD ( FactServiceLeakage[service_date], MAX ( FactServiceLeakage[service_date] ), -7, DAY ),
+			    [Leaked Services]
+			)
+			```
+		formatString: 0.0
+		displayFolder: 6 Trend
+
+	/// Average counted services ordered per visit.
+	measure 'Services per Visit' = DIVIDE ( [Total Services], [Total Leakage Visits] )
+		formatString: 0.0
+		displayFolder: 7 Visit Timing
+
+	/// Services planned for a later day than the visit.
+	measure 'Services After Visit Date' = ```
+			CALCULATE (
+			    [Total Services],
+			    FILTER (
+			        FactServiceLeakage,
+			        FactServiceLeakage[service_date] > FactServiceLeakage[visit_date]
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: 7 Visit Timing
+
+	/// Average days between the visit and its services.
+	measure 'Avg Days Visit to Service' = ```
+			AVERAGEX (
+			    FILTER (
+			        FactServiceLeakage,
+			        FactServiceLeakage[status] IN { "Completed", "Leaked", "Ordered" }
+			    ),
+			    DATEDIFF ( FactServiceLeakage[visit_date], FactServiceLeakage[service_date], DAY )
+			)
+			```
+		formatString: 0.0
+		displayFolder: 7 Visit Timing
+
+	/// 1 = the BU with the highest leaked %.
+	measure 'Leaked % Rank (BU)' = ```
+			IF (
+			    HASONEVALUE ( FactServiceLeakage[business_unit] ),
+			    RANKX ( ALLSELECTED ( FactServiceLeakage[business_unit] ), [Leaked Services %], , DESC, DENSE )
+			)
+			```
+		formatString: #,0
+		displayFolder: 8 Ranking
+
+	/// Leaked lines nobody explained yet.
+	measure 'Leaked Without Reason' = CALCULATE ( [Leaked Services], DimLeakageReason[reason_key] = -1 )
+		formatString: #,0
+		displayFolder: 8 Data Quality
+
+	/// Share of leaked lines that have a reason. Show it next to the reason chart.
+	measure 'Reason Coverage %' = DIVIDE ( [Leaked Services] - [Leaked Without Reason], [Leaked Services] )
+		formatString: 0.0%
+		displayFolder: 8 Data Quality
+
+	/// Lines with an empty location: walk-in lab lines of one BU, normal. They have no episode key.
+	measure 'Lines Without Location' = ```
+			CALCULATE (
+			    COUNTROWS ( FactServiceLeakage ),
+			    ISBLANK ( FactServiceLeakage[location] )
+			)
+			```
+		formatString: #,0
+		displayFolder: 8 Data Quality
+
+	/// Lines that cannot reach Fact Billing (no episode key): not seen by doctor, product or contract slicers.
+	measure 'Unlinked Lines' = ```
+			CALCULATE (
+			    COUNTROWS ( FactServiceLeakage ),
+			    ISBLANK ( FactServiceLeakage[episode_key] )
+			)
+			```
+		formatString: #,0
+		displayFolder: 8 Data Quality
+
+	/// When the latest good load finished. Needs etl.run_log imported, no relationship.
+	measure 'Last Successful Load' = CALCULATE ( MAX ( run_log[finished_at] ), run_log[status] = "ok" )
+		formatString: dd mmm yyyy hh:nn
+		displayFolder: 8 Data Quality
+
+	/// Billing lines (not quantity) of the episodes that have leakage lines in the row.
+	measure 'Billed Lines (Leakage Episodes)' = ```
+			CALCULATE (
+			    COUNTROWS ( 'Fact Billing' ),
+			    TREATAS (
+			        VALUES ( FactServiceLeakage[episode_key] ),
+			        'Fact Billing'[Episode_Key]
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: 9 Reconciliation
+
+	/// Billed lab and imaging lines: the like-for-like counterpart of Completed Services.
+	measure 'Billed Lab Rad Lines (Leakage Episodes)' = ```
+			CALCULATE (
+			    [Billed Lines (Leakage Episodes)],
+			    KEEPFILTERS ( 'Dim Services-Monitoring'[Service Category Name] IN { "LAB Investigation", "RAD Investigation" } )
+			)
+			```
+		formatString: #,0
+		displayFolder: 9 Reconciliation
+
+	/// The doctor visit (Examination, Follow-up …): about one per OPD episode, none for Ambulatory. Never a leakage line.
+	measure 'Billed Consultations (Leakage Episodes)' = ```
+			CALCULATE (
+			    [Billed Lines (Leakage Episodes)],
+			    KEEPFILTERS ( 'Dim Services-Monitoring'[Service Category Name] = "CONSULTATION" )
+			)
+			```
+		formatString: #,0
+		displayFolder: 9 Reconciliation
+
+	/// Procedures, medication, consumables: done in the clinic, never ordered through Leakage Tracking. As quantity, so it shows their share of the billing total.
+	measure 'Billed Other Quantity (Leakage Episodes)' = ```
+			CALCULATE (
+			    [No of Services (Leakage Episodes)],
+			    KEEPFILTERS (
+			        NOT 'Dim Services-Monitoring'[Service Category Name]
+			            IN { "LAB Investigation", "RAD Investigation", "CONSULTATION" }
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: 9 Reconciliation
+
+	/// Completed lines that have an episode key: the only completed lines that can reach Fact Billing.
+	measure 'Completed Services (Linked)' = ```
+			CALCULATE (
+			    [Completed Services],
+			    NOT ISBLANK ( FactServiceLeakage[episode_key] )
+			)
+			```
+		formatString: #,0
+		displayFolder: 9 Reconciliation
+
+	/// Billed lab / imaging lines minus linked Completed. Near 0 when both systems agree.
+	measure 'Reconciliation Gap' = [Billed Lab Rad Lines (Leakage Episodes)] - [Completed Services (Linked)]
+		formatString: #,0
+		displayFolder: 9 Reconciliation
+
+	/// Gap as a share of linked Completed. Within ±1% per BU in validation.
+	measure 'Reconciliation Gap %' = DIVIDE ( [Reconciliation Gap], [Completed Services (Linked)] )
+		formatString: 0.0%
+		displayFolder: 9 Reconciliation
+
+	/// Must show 0: the billing total equals its three parts.
+	measure 'Reconciliation Check' = ```
+			[No of Services (Leakage Episodes)]
+			    - [Billed Lab Rad Lines (Leakage Episodes)]
+			    - [Billed Consultations (Leakage Episodes)]
+			    - [Billed Other Quantity (Leakage Episodes)]
+			```
+		formatString: #,0
+		displayFolder: 9 Reconciliation
+
+	/// Services the patient completed in this visit (Service Done left out). Follows doctor, payer and service filters.
+	measure 'Completed Services (Excl. Ambulatory)' = CALCULATE ( [Completed Services], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// Services the patient did not do: the leakage. Follows doctor, payer and service filters.
+	measure 'Leaked Services (Excl. Ambulatory)' = CALCULATE ( [Leaked Services], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// Services ordered but not yet done or leaked. 0 on rows that have lines, blank on rows that have none.
+	measure 'Ordered Services (Excl. Ambulatory)' = CALCULATE ( [Ordered Services], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// Completed lines already done under another visit. Not in Total.
+	measure 'Service Done Services (Excl. Ambulatory)' = CALCULATE ( [Service Done Services], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// A second order of the same service. Not in Total.
+	measure 'Duplicated Services (Excl. Ambulatory)' = CALCULATE ( [Duplicated Services], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// The denominator of every service %.
+	measure 'Total Services (Excl. Ambulatory)' = [Completed Services (Excl. Ambulatory)] + [Leaked Services (Excl. Ambulatory)] + [Ordered Services (Excl. Ambulatory)]
+		formatString: #,0
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// Share of counted services completed.
+	measure 'Completed Services % (Excl. Ambulatory)' = DIVIDE ( [Completed Services (Excl. Ambulatory)], [Total Services (Excl. Ambulatory)] )
+		formatString: 0.0%
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// Share of counted services still open.
+	measure 'Ordered Services % (Excl. Ambulatory)' = DIVIDE ( [Ordered Services (Excl. Ambulatory)], [Total Services (Excl. Ambulatory)] )
+		formatString: 0.0%
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// The main leakage KPI. Completed % + Ordered % + Leaked % = 100%.
+	measure 'Leaked Services % (Excl. Ambulatory)' = DIVIDE ( [Leaked Services (Excl. Ambulatory)], [Total Services (Excl. Ambulatory)] )
+		formatString: 0.0%
+		displayFolder: 1 Services\Excl. Ambulatory
+
+	/// Visits with at least one counted service. Never call it Total Visits (see the note above).
+	measure 'Total Leakage Visits (Excl. Ambulatory)' = CALCULATE ( [Total Leakage Visits], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Visits where every counted service was completed.
+	measure 'Completed Visits (Excl. Ambulatory)' = CALCULATE ( [Completed Visits], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Visits where every counted service leaked: fully lost visits.
+	measure 'Leaked Visits (Excl. Ambulatory)' = CALCULATE ( [Leaked Visits], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Visits where every counted service is still open.
+	measure 'Ordered Visits (Excl. Ambulatory)' = CALCULATE ( [Ordered Visits], KEEPFILTERS ( FactServiceLeakage[classification] <> "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Visits with a mix, e.g. two lab tests done and one scan leaked.
+	measure 'Partial Visits (Excl. Ambulatory)' = ```
+			[Total Leakage Visits (Excl. Ambulatory)]
+			    - [Completed Visits (Excl. Ambulatory)]
+			    - [Leaked Visits (Excl. Ambulatory)]
+			    - [Ordered Visits (Excl. Ambulatory)]
+			```
+		formatString: #,0
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Share of visits where everything was done.
+	measure 'Completed Visits % (Excl. Ambulatory)' = DIVIDE ( [Completed Visits (Excl. Ambulatory)], [Total Leakage Visits (Excl. Ambulatory)] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Share of visits still fully open.
+	measure 'Ordered Visits % (Excl. Ambulatory)' = DIVIDE ( [Ordered Visits (Excl. Ambulatory)], [Total Leakage Visits (Excl. Ambulatory)] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Share of visits fully lost.
+	measure 'Leaked Visits % (Excl. Ambulatory)' = DIVIDE ( [Leaked Visits (Excl. Ambulatory)], [Total Leakage Visits (Excl. Ambulatory)] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Share of visits with a mix. The four visit % add up to 100%.
+	measure 'Partial Visits % (Excl. Ambulatory)' = DIVIDE ( [Partial Visits (Excl. Ambulatory)], [Total Leakage Visits (Excl. Ambulatory)] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\Excl. Ambulatory
+
+	/// Services the patient completed in this visit (Service Done left out). Follows doctor, payer and service filters.
+	measure 'Completed Services (Ambulatory Only)' = CALCULATE ( [Completed Services], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// Services the patient did not do: the leakage. Follows doctor, payer and service filters.
+	measure 'Leaked Services (Ambulatory Only)' = CALCULATE ( [Leaked Services], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// Services ordered but not yet done or leaked. 0 on rows that have lines, blank on rows that have none.
+	measure 'Ordered Services (Ambulatory Only)' = CALCULATE ( [Ordered Services], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// Completed lines already done under another visit. Not in Total.
+	measure 'Service Done Services (Ambulatory Only)' = CALCULATE ( [Service Done Services], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// A second order of the same service. Not in Total.
+	measure 'Duplicated Services (Ambulatory Only)' = CALCULATE ( [Duplicated Services], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// The denominator of every service %.
+	measure 'Total Services (Ambulatory Only)' = [Completed Services (Ambulatory Only)] + [Leaked Services (Ambulatory Only)] + [Ordered Services (Ambulatory Only)]
+		formatString: #,0
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// Share of counted services completed.
+	measure 'Completed Services % (Ambulatory Only)' = DIVIDE ( [Completed Services (Ambulatory Only)], [Total Services (Ambulatory Only)] )
+		formatString: 0.0%
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// Share of counted services still open.
+	measure 'Ordered Services % (Ambulatory Only)' = DIVIDE ( [Ordered Services (Ambulatory Only)], [Total Services (Ambulatory Only)] )
+		formatString: 0.0%
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// The main leakage KPI. Completed % + Ordered % + Leaked % = 100%.
+	measure 'Leaked Services % (Ambulatory Only)' = DIVIDE ( [Leaked Services (Ambulatory Only)], [Total Services (Ambulatory Only)] )
+		formatString: 0.0%
+		displayFolder: 1 Services\Ambulatory Only
+
+	/// Visits with at least one counted service. Never call it Total Visits (see the note above).
+	measure 'Total Leakage Visits (Ambulatory Only)' = CALCULATE ( [Total Leakage Visits], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 2 Visits\Ambulatory Only
+
+	/// Visits where every counted service was completed.
+	measure 'Completed Visits (Ambulatory Only)' = CALCULATE ( [Completed Visits], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 2 Visits\Ambulatory Only
+
+	/// Visits where every counted service leaked: fully lost visits.
+	measure 'Leaked Visits (Ambulatory Only)' = CALCULATE ( [Leaked Visits], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 2 Visits\Ambulatory Only
+
+	/// Visits where every counted service is still open.
+	measure 'Ordered Visits (Ambulatory Only)' = CALCULATE ( [Ordered Visits], KEEPFILTERS ( FactServiceLeakage[classification] = "Ambulatory" ) )
+		formatString: #,0
+		displayFolder: 2 Visits\Ambulatory Only
+
+	/// Visits with a mix, e.g. two lab tests done and one scan leaked.
+	measure 'Partial Visits (Ambulatory Only)' = ```
+			[Total Leakage Visits (Ambulatory Only)]
+			    - [Completed Visits (Ambulatory Only)]
+			    - [Leaked Visits (Ambulatory Only)]
+			    - [Ordered Visits (Ambulatory Only)]
+			```
+		formatString: #,0
+		displayFolder: 2 Visits\Ambulatory Only
+
+	/// Share of visits where everything was done.
+	measure 'Completed Visits % (Ambulatory Only)' = DIVIDE ( [Completed Visits (Ambulatory Only)], [Total Leakage Visits (Ambulatory Only)] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\Ambulatory Only
+
+	/// Share of visits still fully open.
+	measure 'Ordered Visits % (Ambulatory Only)' = DIVIDE ( [Ordered Visits (Ambulatory Only)], [Total Leakage Visits (Ambulatory Only)] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\Ambulatory Only
+
+	/// Share of visits fully lost.
+	measure 'Leaked Visits % (Ambulatory Only)' = DIVIDE ( [Leaked Visits (Ambulatory Only)], [Total Leakage Visits (Ambulatory Only)] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\Ambulatory Only
+
+	/// Share of visits with a mix. The four visit % add up to 100%.
+	measure 'Partial Visits % (Ambulatory Only)' = DIVIDE ( [Partial Visits (Ambulatory Only)], [Total Leakage Visits (Ambulatory Only)] )
+		formatString: 0.0%
+		displayFolder: 2 Visits\Ambulatory Only
+
+/// Slicer table for the dashboard's Count by switch (Visit / Visit service).
+table 'Count By'
+
+	partition 'Count By' = calculated
+		mode: import
+		source = ```
+				DATATABLE (
+				    "Unit", STRING,
+				    "Order", INTEGER,
+				    { { "Visit", 1 }, { "Visit service", 2 } }
+				)
+				```
