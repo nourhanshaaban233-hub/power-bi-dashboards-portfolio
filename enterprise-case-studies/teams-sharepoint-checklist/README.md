@@ -50,6 +50,21 @@ flowchart LR
 | `CompletionStatus` | Audited vs planned |
 | `getAuditLevel`, `getplansamplesize`, `ActualSize` | Sample size required by the audit level vs what was actually audited |
 
+## 🎯 What makes this report fit and distinct
+
+**Business need**
+- **Makes digital adoption measurable:** "is the department really using Teams and SharePoint properly?" becomes a score per department, auditor and month.
+- **Statistically fair audits:** the sample size follows the audit level (`getAuditLevel`, `getplansamplesize`), and actual vs planned samples are tracked, so scores are comparable.
+- **Audit → feedback → fix:** feedback with an owner, the SMO member and a due date turns findings into corrective action.
+- **Checks the auditors too:** the score per auditor shows consistency between auditors.
+
+**User experience**
+- **Overall first, detail on demand:** a single overall page, then monthly logs and a drill-through for one department.
+- **Trend at a glance:** the monthly score area chart shows whether adoption is improving.
+- **The same vocabulary as the checklist:** process, activity and category match the list departments already know.
+
+> **In one sentence:** I turned a manual process-documentation checklist into a fair, sample-based audit score with built-in follow-up, presented so departments and the governance team see progress month by month.
+
 ## Wireframes
 
 <p align="center">

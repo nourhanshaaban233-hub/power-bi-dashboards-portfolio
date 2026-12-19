@@ -89,6 +89,22 @@ flowchart LR
 | `CountEscalations`, `CountTasks`, `CountMilestones`, `CountUpdates` | Activity counts filtered by the calendar |
 | `Main Projects Workload` | Load per owner and main project |
 
+## 🎯 What makes this report fit and distinct
+
+**Business need**
+- **One portfolio, three kinds of value:** revenue-generating, cost-saving and non-revenue projects are each judged on their own terms (money for the first two, completion for enablers), so enabling work isn't hidden behind revenue charts.
+- **Value and delivery together:** expected vs actual revenue sits beside SPI and progress, so leaders see both *is it worth it?* and *is it on time?*
+- **History survives the platform change:** migrated SharePoint history is combined with live Dataverse data, so trends continue across the move.
+- **Accountability built in:** the Assignee & SMO/PMO page shows every owner's load and performance, not just the projects.
+
+**User experience**
+- **Executive-first:** gauges and counts at the top; the detail is one right-click away (the drill-through profile).
+- **Plain-language status:** narrative measures write the variance and SPI story in words, so non-analysts read it instantly.
+- **Find anything fast:** a search box plus 10+ synced filters, and the same filter bar on every page.
+- **Lives where people work:** embedded in the project app, so users never switch tools to check status.
+
+> **In one sentence:** I unified two generations of project data into one governed model and designed it so an executive sees portfolio health in seconds and any project's full story in one click.
+
 ## Wireframes (layout only, no data)
 
 <p align="center"><img src="wireframes/projects-summary.png" width="92%" alt="Projects Summary wireframe"></p>

@@ -83,6 +83,21 @@ flowchart LR
 | `Total_Submissions_Assigned`, `Total_Reviews_Completed`, `Total_Reviews_Pending`, `Overall_Review_Completion_Rate` | Reviewer compliance |
 | `AllMeetings`, `HealthScore` | Committee activity and health |
 
+## 🎯 What makes this report fit and distinct
+
+**Business need**
+- **Measures what is missing, not just what arrived:** the generated submission plan (each report × each due period) makes late and never-submitted reports visible. Most reporting dashboards can't do this.
+- **Governance in one place:** committee meetings, minutes, tasks, report submissions and reviews were spread across Dataverse, SharePoint lists and document libraries; now they're one view.
+- **Closes the loop:** it tracks not only submission but **review** and the **follow-up tasks** that come out of reports, so compliance means action, not just uploads.
+- **Fair comparison:** compliance per department and month, against each report's own frequency and due-date rule.
+
+**User experience**
+- **Same layout, different audience:** the Executive, Core and Review pages share one design, so users learn it once.
+- **From number to evidence:** a compliance percentage leads to the list of reports and then to the minutes in SharePoint, without leaving the report.
+- **Built for the meeting:** Committee Summary answers the secretary's questions (who met, who attended, invitations sent) on one page.
+
+> **In one sentence:** I turned scattered governance records into a plan-versus-actual compliance engine, presented so committee owners and executives can spot gaps and drill to the evidence in a few clicks.
+
 ## Wireframes (layout only, no data)
 
 <p align="center"><img src="wireframes/committees-summary.png" width="92%" alt="Committees summary wireframe"></p>

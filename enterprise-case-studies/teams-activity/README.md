@@ -51,6 +51,20 @@ flowchart LR
 - **Engagement score** = posts + replies + reactions per team, so teams are ranked by real interaction, not just membership.
 - **Monthly mapped snapshots** make month-to-month comparison possible from Microsoft's rolling usage reports.
 
+## 🎯 What makes this report fit and distinct
+
+**Business need**
+- **Evidence for the Teams restructure:** it shows which teams and channels are alive and which should be merged or archived, which feeds directly into the Teams & SharePoint governance plan.
+- **Adoption by organisation, not just by user:** activity is mapped to department and job level, so leaders see where adoption lags.
+- **From insight to action:** root cause and corrective action are recorded next to each low-activity team.
+
+**User experience**
+- **One chart set, every metric:** the metric selector switches posts, replies, chats and meetings without new pages.
+- **Top-10 rankings** make the most and least engaged teams and users obvious at a glance.
+- **Readable trends:** Microsoft's usage reports are reshaped into clear monthly views.
+
+> **In one sentence:** I reshaped raw Microsoft 365 usage logs into an organisation-aware adoption view with one flexible chart set, giving the governance team the evidence to restructure Teams and follow up with each department.
+
 ## Wireframes
 
 <p align="center">

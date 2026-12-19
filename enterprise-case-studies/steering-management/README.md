@@ -52,6 +52,20 @@ The **latest update per topic** table shows each topic's most recent status and 
 
 `TopicsThisMonth` · `ClosedTopics` · `CountUpdates`
 
+## 🎯 What makes this report fit and distinct
+
+**Business need**
+- **Focus on what needs a decision:** the summary highlights high and critical topics with delayed or at-risk tasks, which is exactly what a steering committee exists to unblock.
+- **One register across teams:** topics, monthly updates and tasks from different teams are consolidated, so nothing is discussed twice or forgotten.
+- **Continuity between meetings:** each topic carries its latest update and *next focus*, so every meeting starts where the last one ended.
+
+**User experience**
+- **One line per topic:** the latest-update table replaces long update histories with a single, current row.
+- **Two lenses:** by topic (Main Report) and by person (Assignee Report), matching how the chair and the members each prepare.
+- **Meeting-ready:** counts and status donuts give the opening picture, and the matrices support the discussion.
+
+> **In one sentence:** I consolidated scattered steering topics, updates and tasks into one current register and shaped it so a committee can review status and act on risks in a single meeting view.
+
 ## Wireframes
 
 <p align="center"><img src="wireframes/summary.png" width="92%" alt="Summary wireframe"></p>
