@@ -1,0 +1,54 @@
+# 📊 Power BI Portfolio
+
+Interactive Power BI reports: data modelling, DAX time intelligence, field parameters, drill-through and tooltip pages, custom visuals and executive-level design. It has two parts: **open reports you can download**, and **enterprise dashboards** I built in production, described as case studies.
+
+![Power BI](https://img.shields.io/badge/Power%20BI-Desktop%20%26%20Service-F2C811?logo=powerbi&logoColor=black)
+![DAX](https://img.shields.io/badge/DAX-Time%20Intelligence-0A7D70)
+![Power Query](https://img.shields.io/badge/Power%20Query-M-2C62A0)
+![Data modelling](https://img.shields.io/badge/Modelling-Star%20Schema-5A48C2)
+
+---
+
+## Part 1 · Open reports (download the `.pbix`)
+
+| Report | Pages | What it shows | Techniques |
+|---|---|---|---|
+| [**HR Analytics**](hr-analytics) | Overview · Demographics · Performance Tracker · Attrition | Workforce size, hiring and attrition over time, demographics, satisfaction and self vs manager performance ratings | Star schema (`DimEmployee`, `DimDate`, rating and satisfaction dims), a measures table, attrition-rate and active-employee DAX, age bins, page navigator, Charticulator custom visual |
+| [**Sales Performance**](sales-performance) | Executive Summary · Product · Customer · Sales Team | Revenue, profit and orders by product, customer segment and sales rep | 4-table star model (Sales, Customers, Products, Representatives), KPI cards, combo charts, page navigation |
+| [**Sales Executive Dashboard**](sales-executive-dashboard) | Dashboard | Sales, cost, profit and units with YTD, QTD, MTD and growth vs prior periods, product images, top performer of the week | **DAX time intelligence** (YTD/QTD/MTD, PYTD, PMTD, growth %), dynamic Month/Quarter switch, conditional colour measures, image URLs, last-refresh stamp |
+| [**Ad Campaign Performance**](ad-campaign-performance) | Campaign dashboard | Impressions, clicks, CTR, engagement, conversion and purchase rates by platform, ad type, audience and hour of day | Field parameters to swap metrics and dimensions, rate measures, new card and slicer visuals |
+| [**Employee Attrition**](employee-attrition) | Attrition | Current vs former employees, turnover ratio, satisfaction rank, income and age bands | Conditional age bands, field parameters, 100 % stacked columns |
+| [**Chocolate Sales (training)**](chocolate-sales-training) | Summary · Report · Tooltip · Drill-through · Successful orders | Sales by country, product and month | Report-page tooltips, drill-through pages, metrics table, field parameters. Built as a teaching example for my Power BI course |
+
+Open any `.pbix` in **Power BI Desktop** (free). All datasets are public or sample data.
+
+---
+
+## Part 2 · Enterprise dashboards (case studies)
+
+Built for a multi-entity healthcare group on SharePoint, Teams and Dataverse data. **Files are not published** because they contain company data. These summaries describe the design only.
+
+| Dashboard | Scale | Purpose | Data sources & model |
+|---|---|---|---|
+| **Leadership Practice Compliance** | 7 pages · 150 visuals | Committee governance: agenda, meeting schedule, attendance, reports and meeting tasks; executive and core reporting compliance; review-submission compliance | Dataverse committee tables + SharePoint report-submission and report-calendar lists; submission and review plans merged in Power Query |
+| **Projects Portfolio** | 20 pages · 200+ visuals | Strategic project portfolio: revenue vs non-revenue projects, expected revenue, entity and owner profiles, completion by business unit, milestones and monthly updates | Projects, sub-tasks, milestones, monthly updates, target assumptions, entity/department and KPI–objective mapping |
+| **News & Communications** | 9 pages · 93 visuals | Planned vs published news per department and region, execution rate, approval status, engagement | SharePoint news pages and planning lists |
+| **Teams Activity** | 3 pages | User and channel activity across Microsoft Teams, with a metric selector | Microsoft 365 usage reports |
+| **SharePoint Management** | 2 pages | Library inventory and content summary per site | SharePoint REST / site inventory |
+| **Steering Management** | 2 pages | Steering-committee topics, categories and sub-tasks consolidated across teams | SharePoint lists, consolidated in Power Query |
+| **Strategic Teams & SharePoint Checklist** | 2 pages | How far each department's processes are documented in Teams and SharePoint | Process-per-department checklist |
+
+```mermaid
+flowchart LR
+    SP[SharePoint lists<br/>& libraries] --> PQ[Power Query<br/>clean · merge · consolidate]
+    DV[Dataverse tables] --> PQ
+    M365[M365 usage reports] --> PQ
+    PQ --> MOD[Star-schema model<br/>+ DAX measures]
+    MOD --> R[Power BI Service<br/>scheduled refresh]
+    R --> E[Executives & committees]
+    R --> D[Department leads]
+```
+
+---
+
+**Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221)
