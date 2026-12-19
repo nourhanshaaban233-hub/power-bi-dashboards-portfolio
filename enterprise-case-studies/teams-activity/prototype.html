@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teams Activity · prototype</title>
+<link rel="stylesheet" href="../_prototype-kit/pbi-kit.css?v=4">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_prototype-kit/pbi-kit.js?v=4"></script>
+</head>
+<body>
+<script>
+// ───────── Synthetic data (made up, no real records) ─────────
+const R = PBI.rng(5), H = PBI.H;
+const DEPTS = ["Finance","HR","Operations","Marketing","IT","Quality","Clinical Services","Supply Chain"];
+const LEVELS = ["Executive","Manager","Specialist","Staff"];
+const MONTHS = ["Jul","Aug","Sep","Oct"];
+const users = [];
+for (let i = 1; i <= 160; i++) {
+  const d = R.pick(DEPTS), lvl = R.wpick(LEVELS, [1, 3, 5, 6]), eng = d === "IT" || d === "Marketing" ? 1.6 : d === "Clinical Services" ? 0.5 : 1;
+  MONTHS.forEach((m, k) => { const act = R() < 0.78; users.push({ user: "User " + String(i).padStart(3, "0"), department: d, level: lvl, month: m, status: act ? "Active" : "Inactive", posts: act ? Math.round(R.int(0, 20) * eng) : 0, replies: act ? Math.round(R.int(0, 40) * eng) : 0, chats: act ? Math.round(R.int(10, 200) * eng) : 0, meetings: act ? R.int(2, 30) : 0 }); });
+}
+const TEAMS = ["Finance Hub","HR Connect","Ops Daily","Marketing Studio","IT Service Desk","Quality Circle","Clinical Leaders","Supply Room","Projects PMO","Strategy Office","Training Academy","Patient Experience"];
+const teams = [];
+TEAMS.forEach((t) => MONTHS.forEach((m) => { const p = R.int(0, 120), r = R.int(0, 200), x = R.int(0, 150); teams.push({ team: t, month: m, posts: p, replies: r, reactions: x, engagement: p + r + x, channels: R.int(2, 9), activeChannels: R.int(0, 6), status: p + r + x > 80 ? "Active" : "Low activity", rootcause: p + r + x > 80 ? "" : R.pick(["Work still happens in e-mail","Duplicate team exists","Owner left the role","Channel structure unclear"]), action: p + r + x > 80 ? "" : R.pick(["Merge with main team","Train members","Archive","Assign new owner"]) }); }));
+const metricRows = [{ metric: "Chats" }, { metric: "Posts" }, { metric: "Replies" }, { metric: "Meetings" }];
+const mKey = (c) => (c.filters.metric || "Chats").toLowerCase();
+
+PBI.report({
+  title: "Microsoft Teams Activity",
+  subtitle: "Adoption by user, department, level and team",
+  data: { users, teams, metric: metricRows },
+  slicers: [ { table: "metric", field: "metric", label: "Metric selector (All = Chats)" }, { table: "users", field: "month", label: "Month", order: MONTHS }, { table: "users", field: "department", label: "Department" }, { table: "users", field: "level", label: "Level" } ],
+  pages: [
+    { name: "User Activity", visuals: [
+      { type: "card", title: "Active users", x: 0, y: 0, w: 3, h: 1, data: (c) => ({ value: new Set(c.t("users").filter((u) => u.status === "Active").map((u) => u.user)).size, sub: "at least one activity" }) },
+      { type: "card", title: "Selected metric · total", x: 3, y: 0, w: 3, h: 1, data: (c) => ({ value: H.money(H.agg(c.t("users"), mKey(c), "sum")), sub: c.filters.metric || "Chats" }) },
+      { type: "doughnut", title: "User status", field: "status", x: 6, y: 0, w: 6, h: 2, data: (c) => H.group(c.t("users"), "status") },
+      { type: "bar", title: "Top 10 users · selected metric", x: 0, y: 1, w: 6, h: 5, data: (c) => H.top(H.group(c.t("users"), "user", mKey(c), "sum"), 10) },
+      { type: "bar", title: "Per department · selected metric", field: "department", color: 1, x: 6, y: 2, w: 6, h: 4, data: (c) => H.group(c.t("users"), "department", mKey(c), "sum") },
+      { type: "column", title: "Per level · average per user", field: "level", color: 3, x: 0, y: 6, w: 12, h: 3, data: (c) => { const r = c.t("users"); return { labels: LEVELS, values: LEVELS.map((l) => Math.round(H.agg(r.filter((u) => u.level === l), mKey(c), "avg"))) }; } },
+    ]},
+    { name: "Teams Activity", visuals: [
+      { type: "card", title: "Teams", x: 0, y: 0, w: 3, h: 1, data: (c) => ({ value: new Set(c.t("teams").map((t) => t.team)).size }) },
+      { type: "card", title: "Low-activity teams", x: 3, y: 0, w: 3, h: 1, data: (c) => ({ value: new Set(c.t("teams").filter((t) => t.status !== "Active").map((t) => t.team)).size, sub: "in at least one month" }) },
+      { type: "doughnut", title: "Team status", field: "status", x: 6, y: 0, w: 6, h: 2, data: (c) => H.group(c.t("teams"), "status") },
+      { type: "bar", title: "Top 10 most active teams · total engagement", field: "team", x: 0, y: 1, w: 6, h: 4, data: (c) => H.top(H.group(c.t("teams"), "team", "engagement", "sum"), 10) },
+      { type: "column", title: "Posts, replies and reactions by month", stacked: true, x: 6, y: 2, w: 6, h: 3, data: (c) => ({ labels: MONTHS, datasets: ["posts","replies","reactions"].map((k, i) => ({ label: k[0].toUpperCase() + k.slice(1), data: MONTHS.map((m) => H.agg(c.t("teams").filter((t) => t.month === m), k, "sum")), backgroundColor: H.PAL[i] })) }) },
+    ]},
+    { name: "Follow-up Report", visuals: [
+      { type: "table", title: "Low-activity teams · root cause and corrective action", search: true, x: 0, y: 0, w: 12, h: 8, data: (c) => ({ columns: ["Team", "Month", "Engagement", "Active channels", "Root cause", "Corrective action"], rows: c.t("teams").filter((t) => t.status !== "Active").map((t, i) => ({ key: i, cells: [t.team, t.month, t.engagement, `${t.activeChannels}/${t.channels}`, t.rootcause, H.pill(t.action, "#5A48C2")] })) }) },
+    ]},
+  ],
+});
+</script>
+</body>
+</html>

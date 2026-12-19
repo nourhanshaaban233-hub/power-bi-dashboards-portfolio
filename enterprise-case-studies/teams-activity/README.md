@@ -6,7 +6,7 @@
 ![Visuals](https://img.shields.io/badge/Visuals-24-2C62A0)
 ![Source](https://img.shields.io/badge/Source-M365%20usage%20reports-6264A7?logo=microsoftteams&logoColor=white)
 
-> **Enterprise case study.** Data not published; wireframes show layout only.
+> **Enterprise case study.** Data not published; the interactive prototype below uses made-up data.
 
 ---
 
@@ -65,12 +65,11 @@ flowchart LR
 
 > **In one sentence:** I reshaped raw Microsoft 365 usage logs into an organisation-aware adoption view with one flexible chart set, giving the governance team the evidence to restructure Teams and follow up with each department.
 
-## Wireframes
+## 🖥️ Interactive prototype
 
-<p align="center">
-  <img src="wireframes/user-activity.png" width="49%" alt="User activity wireframe">
-  <img src="wireframes/teams-activity.png" width="49%" alt="Teams activity wireframe">
-</p>
+**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom. Source: [`prototype.html`](prototype.html).
+
+<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html"><img src="prototype-user-activity.png" width="95%" alt="User Activity page · interactive prototype"></a><br><sub>User Activity page</sub></p>
 
 ---
 

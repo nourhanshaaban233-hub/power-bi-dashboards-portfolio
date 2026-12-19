@@ -6,7 +6,7 @@
 ![Visuals](https://img.shields.io/badge/Visuals-28-2C62A0)
 ![Source](https://img.shields.io/badge/Source-SharePoint%20lists-038387)
 
-> **Enterprise case study.** Data not published; wireframes show layout only.
+> **Enterprise case study.** Data not published; the interactive prototype below uses made-up data.
 
 ---
 
@@ -65,12 +65,11 @@ flowchart LR
 
 > **In one sentence:** I turned a manual process-documentation checklist into a fair, sample-based audit score with built-in follow-up, presented so departments and the governance team see progress month by month.
 
-## Wireframes
+## 🖥️ Interactive prototype
 
-<p align="center">
-  <img src="wireframes/overall.png" width="49%" alt="Overall wireframe">
-  <img src="wireframes/monthly-reports.png" width="49%" alt="Monthly reports wireframe">
-</p>
+**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom. Source: [`prototype.html`](prototype.html).
+
+<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html"><img src="prototype-overall.png" width="95%" alt="Overall page · interactive prototype"></a><br><sub>Overall page</sub></p>
 
 ---
 

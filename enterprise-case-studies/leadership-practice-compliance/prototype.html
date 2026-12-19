@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leadership Practice Compliance · prototype</title>
+<link rel="stylesheet" href="../_prototype-kit/pbi-kit.css?v=4">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_prototype-kit/pbi-kit.js?v=4"></script>
+</head>
+<body>
+<script>
+// ───────── Synthetic data (made up, no real records) ─────────
+const R = PBI.rng(7), H = PBI.H;
+const DEPTS = ["Finance","HR","Operations","Marketing","IT","Quality","Clinical Services","Supply Chain"];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct"];
+const RNAMES = ["Monthly performance pack","Budget variance","Workforce report","Patient experience","Quality indicators","Revenue cycle","Procurement savings","IT service report","Marketing ROI","Supply status","Infection control","Training compliance"];
+const reports = [];
+const GEN = ["Monthly performance pack","KPI scorecard","Budget variance","Risk register","Workforce report"];
+DEPTS.forEach((d) => GEN.slice(0, R.int(3, 5)).forEach((n, i) => reports.push({ rid: reports.length + 1, report: `${d} · ${n}`, department: d, type: i === 0 ? "Executive" : R.wpick(["Executive","Core"], [1, 2]), frequency: n.startsWith("Monthly") ? "Monthly" : n === "Risk register" ? "Quarterly" : R.wpick(["Monthly","Weekly"], [3, 1]), reviewer: "Reviewer " + R.int(1, 6) })));
+const plan = [];
+reports.forEach((r) => MONTHS.forEach((m, k) => {
+  if (r.frequency === "Quarterly" && k % 3 !== 2) return;
+  const diligence = (DEPTS.indexOf(r.department) % 4) * 0.06;
+  const submitted = R() < 0.72 + diligence, late = submitted && R() < 0.25 ? R.int(1, 12) : 0;
+  plan.push({ ...r, month: m, mi: k, submitted, late, status: !submitted ? "Not submitted" : late ? "Submitted late" : "On time", reviewed: submitted ? (R() < 0.7 ? "Reviewed" : "Pending review") : "—" });
+}));
+const COMMS = ["Executive Committee","Quality Committee","Finance Committee","IT Steering","HR Committee","Medical Executive","Procurement Committee","Risk Committee"];
+const meetings = [], tasks = [];
+COMMS.forEach((c, i) => {
+  const dept = DEPTS[i % DEPTS.length];
+  MONTHS.forEach((m) => {
+    const held = R() < 0.82;
+    meetings.push({ committee: c, department: dept, month: m, planned: 1, held: held ? 1 : 0, invitation: held || R() < 0.5 ? "Sent" : "Not sent", minutes: held && R() < 0.85 ? "Uploaded" : "Missing", attendees: held ? R.int(5, 14) : 0 });
+    for (let t = 0; t < R.int(0, 2); t++) tasks.push({ committee: c, department: dept, month: m, task: R.pick(["Prepare action plan","Share revised budget","Update policy draft","Close audit finding","Present KPI review","Hire to plan"]), assignee: "Member " + String(R.int(1, 20)).padStart(2, "0"), priority: R.wpick(["High","Medium","Low"], [2, 3, 2]), status: R.wpick(["Done","In progress","Overdue"], [5, 3, 2]) });
+  });
+});
+const SC = { "On time": "#4C8A2B", "Submitted late": "#C98A0B", "Not submitted": "#E07A5F", Done: "#4C8A2B", "In progress": "#2C62A0", Overdue: "#E07A5F" };
+const comp = (rows) => (rows.length ? (rows.filter((r) => r.submitted).length / rows.length) * 100 : 0);
+const reportingPage = (type) => [
+  { type: "card", title: "Planned reports", x: 0, y: 0, w: 2, h: 1, data: (c) => ({ value: c.t("plan").filter((r) => r.type === type).length, sub: "report × period" }) },
+  { type: "card", title: "Submitted", x: 2, y: 0, w: 2, h: 1, data: (c) => ({ value: c.t("plan").filter((r) => r.type === type && r.submitted).length }) },
+  { type: "card", title: "Submitted late", x: 4, y: 0, w: 2, h: 1, data: (c) => ({ value: c.t("plan").filter((r) => r.type === type && r.late).length }) },
+  { type: "card", title: "Not submitted", x: 6, y: 0, w: 2, h: 1, data: (c) => ({ value: c.t("plan").filter((r) => r.type === type && !r.submitted).length, sub: "missing against plan" }) },
+  { type: "gauge", title: "Compliance", x: 8, y: 0, w: 4, h: 2, good: 90, warn: 75, sub: "submitted ÷ planned", data: (c) => ({ value: comp(c.t("plan").filter((r) => r.type === type)) }) },
+  { type: "column", title: "Monthly submission", stacked: true, x: 0, y: 1, w: 8, h: 3, data: (c) => { const r = c.t("plan").filter((x) => x.type === type); return { labels: MONTHS, datasets: ["On time","Submitted late","Not submitted"].map((s) => ({ label: s, data: MONTHS.map((m) => r.filter((x) => x.month === m && x.status === s).length), backgroundColor: SC[s] })) }; } },
+  { type: "bar", title: "Departmental compliance %", field: "department", x: 8, y: 2, w: 4, h: 4, data: (c) => { const r = c.t("plan").filter((x) => x.type === type); const g = {}; r.forEach((x) => (g[x.department] = g[x.department] || []).push(x)); const e = Object.entries(g).map(([k, v]) => [k, Math.round(comp(v))]).sort((a, b) => b[1] - a[1]); return { labels: e.map((x) => x[0]), values: e.map((x) => x[1]) }; } },
+  { type: "table", title: "Reports by submission status", search: true, x: 0, y: 4, w: 8, h: 4, data: (c) => ({ columns: ["Report", "Month", "Frequency", "Status", "Days late"], rows: c.t("plan").filter((x) => x.type === type).map((x) => ({ key: x.rid, cells: [x.report, x.month, x.frequency, H.pill(x.status, SC[x.status]), x.late || ""] })) }) },
+];
+
+PBI.report({
+  title: "Leadership Practice Compliance",
+  subtitle: "Committee governance · report submission · review",
+  data: { plan, meetings, tasks },
+  slicers: [ { table: "plan", field: "department", label: "Department" }, { table: "plan", field: "month", label: "Month", order: MONTHS }, { table: "plan", field: "frequency", label: "Frequency" }, { table: "meetings", field: "committee", label: "Committee" } ],
+  pages: [
+    { name: "Committees Summary", visuals: [
+      { type: "card", title: "Meetings held", x: 0, y: 0, w: 3, h: 1, data: (c) => ({ value: H.agg(c.t("meetings"), "held", "sum"), sub: `of ${c.t("meetings").length} planned` }) },
+      { type: "card", title: "Invitations sent", x: 3, y: 0, w: 3, h: 1, data: (c) => ({ value: H.pct((c.t("meetings").filter((m) => m.invitation === "Sent").length / Math.max(1, c.t("meetings").length)) * 100) }) },
+      { type: "card", title: "Minutes uploaded", x: 6, y: 0, w: 3, h: 1, data: (c) => ({ value: H.pct((c.t("meetings").filter((m) => m.minutes === "Uploaded").length / Math.max(1, H.agg(c.t("meetings"), "held", "sum"))) * 100), sub: "of held meetings" }) },
+      { type: "card", title: "Open committee tasks", x: 9, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("tasks").filter((t) => t.status !== "Done").length }) },
+      { type: "column", title: "Meetings held vs planned by month", x: 0, y: 1, w: 7, h: 3, data: (c) => ({ labels: MONTHS, datasets: [{ label: "Planned", data: MONTHS.map((m) => H.agg(c.t("meetings").filter((x) => x.month === m), "planned", "sum")), backgroundColor: "#B8C4D6" }, { label: "Held", data: MONTHS.map((m) => H.agg(c.t("meetings").filter((x) => x.month === m), "held", "sum")), backgroundColor: "#0A7D70" }] }) },
+      { type: "doughnut", title: "Outlook invitation status", x: 7, y: 1, w: 5, h: 3, data: (c) => H.group(c.t("meetings"), "invitation") },
+      { type: "table", title: "Committees list", x: 0, y: 4, w: 12, h: 4, data: (c) => { const g = {}; c.t("meetings").forEach((m) => (g[m.committee] = g[m.committee] || []).push(m)); return { columns: ["Committee", "Department", "Held / planned", "Avg attendees", "Minutes", "Health"], rows: Object.entries(g).map(([k, ms]) => { const h = H.agg(ms, "held", "sum"), p = ms.length, mn = ms.filter((m) => m.minutes === "Uploaded").length; const score = Math.round((h / p) * 70 + (h ? (mn / h) * 30 : 0)); return { key: k, cells: [k, ms[0].department, `${h} / ${p}`, (H.agg(ms.filter((m) => m.held), "attendees", "avg")).toFixed(1), `${mn}/${h}`, H.bar(score) + ` ${score}`] }; }) }; } },
+    ]},
+    { name: "Executive Reporting", visuals: reportingPage("Executive") },
+    { name: "Core Reporting", visuals: reportingPage("Core") },
+    { name: "Review Compliance", visuals: [
+      { type: "card", title: "Submissions assigned", x: 0, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("plan").filter((r) => r.submitted).length }) },
+      { type: "card", title: "Reviews completed", x: 3, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("plan").filter((r) => r.reviewed === "Reviewed").length }) },
+      { type: "card", title: "Reviews pending", x: 6, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("plan").filter((r) => r.reviewed === "Pending review").length }) },
+      { type: "gauge", title: "Review completion rate", x: 9, y: 0, w: 3, h: 2, data: (c) => { const s = c.t("plan").filter((r) => r.submitted); return { value: s.length ? (s.filter((r) => r.reviewed === "Reviewed").length / s.length) * 100 : 0 }; } },
+      { type: "bar", title: "Reviewer compliance %", field: "reviewer", x: 0, y: 1, w: 9, h: 4, data: (c) => { const g = {}; c.t("plan").filter((r) => r.submitted).forEach((r) => (g[r.reviewer] = g[r.reviewer] || []).push(r)); const e = Object.entries(g).map(([k, v]) => [k, Math.round((v.filter((x) => x.reviewed === "Reviewed").length / v.length) * 100)]).sort((a, b) => b[1] - a[1]); return { labels: e.map((x) => x[0]), values: e.map((x) => x[1]) }; } },
+      { type: "table", title: "Pending reviews", x: 9, y: 2, w: 3, h: 3, data: (c) => ({ columns: ["Report", "Month", "Reviewer"], rows: c.t("plan").filter((r) => r.reviewed === "Pending review").slice(0, 60).map((r) => ({ key: r.rid, cells: [r.report, r.month, r.reviewer] })) }) },
+    ]},
+    { name: "Meeting Tasks", visuals: [
+      { type: "doughnut", title: "Tasks by status", field: "status", x: 0, y: 0, w: 4, h: 3, data: (c) => H.group(c.t("tasks"), "status") },
+      { type: "bar", title: "Open tasks by committee", field: "committee", x: 4, y: 0, w: 8, h: 3, data: (c) => H.group(c.t("tasks").filter((t) => t.status !== "Done"), "committee") },
+      { type: "table", title: "Task list", search: true, x: 0, y: 3, w: 12, h: 5, data: (c) => ({ columns: ["Committee", "Month", "Task", "Assignee", "Priority", "Status"], rows: c.t("tasks").map((t, i) => ({ key: i, cells: [t.committee, t.month, t.task, t.assignee, t.priority, H.pill(t.status, SC[t.status])] })) }) },
+    ]},
+  ],
+});
+</script>
+</body>
+</html>

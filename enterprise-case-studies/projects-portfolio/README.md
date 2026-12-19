@@ -7,7 +7,7 @@
 ![Sources](https://img.shields.io/badge/Sources-Dataverse%20%2B%20SharePoint-5A48C2)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Service-F2C811?logo=powerbi&logoColor=black)
 
-> **Enterprise case study.** The `.pbix` and its data are not published. Wireframes below show the real layout with **no data**.
+> **Enterprise case study.** The `.pbix` and its data are not published. The interactive prototype below rebuilds it with **made-up data**.
 
 ---
 
@@ -105,17 +105,12 @@ flowchart LR
 
 > **In one sentence:** I unified two generations of project data into one governed model and designed it so an executive sees portfolio health in seconds and any project's full story in one click.
 
-## Wireframes (layout only, no data)
+## 🖥️ Interactive prototype
 
-<p align="center"><img src="wireframes/projects-summary.png" width="92%" alt="Projects Summary wireframe"></p>
-<p align="center">
-  <img src="wireframes/revenue-cost-saving-projects.png" width="49%" alt="Revenue and cost saving wireframe">
-  <img src="wireframes/non-revenue-projects.png" width="49%" alt="Non revenue wireframe">
-</p>
-<p align="center">
-  <img src="wireframes/assignee-smo-pmo.png" width="49%" alt="Assignee and SMO/PMO wireframe">
-  <img src="wireframes/project-profile.png" width="49%" alt="Project profile wireframe">
-</p>
+**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom, and click a project to drill through to its profile. Source: [`prototype.html`](prototype.html).
+
+<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html"><img src="prototype-summary.png" width="95%" alt="Projects Summary page · interactive prototype"></a><br><sub>Projects Summary page</sub></p>
+<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html"><img src="prototype-project-profile.png" width="95%" alt="Project Profile drill-through · interactive prototype"></a><br><sub>Project Profile drill-through</sub></p>
 
 ## Design techniques
 

@@ -7,7 +7,7 @@
 ![Measures](https://img.shields.io/badge/Measures-17-5A48C2)
 ![Sources](https://img.shields.io/badge/Sources-Dataverse%20%2B%20SharePoint-038387)
 
-> **Enterprise case study.** The `.pbix` and its data are not published. Wireframes show the real layout with **no data**.
+> **Enterprise case study.** The `.pbix` and its data are not published. The interactive prototype below rebuilds it with **made-up data**.
 
 ---
 
@@ -98,14 +98,11 @@ flowchart LR
 
 > **In one sentence:** I turned scattered governance records into a plan-versus-actual compliance engine, presented so committee owners and executives can spot gaps and drill to the evidence in a few clicks.
 
-## Wireframes (layout only, no data)
+## 🖥️ Interactive prototype
 
-<p align="center"><img src="wireframes/committees-summary.png" width="92%" alt="Committees summary wireframe"></p>
-<p align="center">
-  <img src="wireframes/executive-reporting.png" width="49%" alt="Executive reporting wireframe">
-  <img src="wireframes/reviewing-sumbssion-compliance.png" width="49%" alt="Review compliance wireframe">
-</p>
-<p align="center"><img src="wireframes/meetingtasks.png" width="70%" alt="Meeting tasks wireframe"></p>
+**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom. Source: [`prototype.html`](prototype.html).
+
+<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html"><img src="prototype-executive-reporting.png" width="95%" alt="Executive Reporting page · interactive prototype"></a><br><sub>Executive Reporting page</sub></p>
 
 ## Design techniques
 

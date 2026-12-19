@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teams &amp; SharePoint Checklist · prototype</title>
+<link rel="stylesheet" href="../_prototype-kit/pbi-kit.css?v=4">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../_prototype-kit/pbi-kit.js?v=4"></script>
+</head>
+<body>
+<script>
+// ───────── Synthetic data (made up, no real records) ─────────
+const R = PBI.rng(23), H = PBI.H;
+const DEPTS = ["Finance","HR","Operations","Marketing","IT","Quality","Clinical Services","Supply Chain"];
+const MONTHS = ["May","Jun","Jul","Aug","Sep","Oct"];
+const ACTS = [["Documents","Process SOP stored in the team library"],["Documents","Templates linked from the channel"],["Collaboration","Weekly channel post with updates"],["Collaboration","Meeting notes in channel, not email"],["Governance","Correct folder structure"],["Governance","Metadata filled on reports"],["Governance","No files in personal OneDrive"],["Tasks","Planner used for follow-up"]];
+const audits = [];
+DEPTS.forEach((d, i) => MONTHS.forEach((m, k) => ACTS.forEach(([cat, act]) => {
+  const base = 55 + (i % 4) * 8 + k * 3;
+  const ok = R() * 100 < base;
+  audits.push({ department: d, month: m, mi: k, category: cat, activity: act, auditor: "Auditor " + (1 + ((i + k) % 4)), score: ok ? 100 : R() < 0.4 ? 50 : 0, status: ok ? "Compliant" : "Gap", level: i % 3 === 0 ? "High" : "Standard" });
+})));
+const feedback = audits.filter((a) => a.status === "Gap" && R() < 0.12).map((a, i) => ({ department: a.department, month: a.month, item: a.activity, owner: "Dept manager · " + a.department, smo: "SMO member " + (1 + (i % 3)), due: R.pick(["15 Nov","30 Nov","15 Dec"]), state: R.wpick(["Open","Closed"], [3, 2]) }));
+const avg = (rows) => H.agg(rows, "score", "avg");
+
+PBI.report({
+  title: "Strategic Teams & SharePoint Checklist",
+  subtitle: "Monthly audit of how departments document and run processes",
+  data: { audits, feedback },
+  slicers: [ { table: "audits", field: "department", label: "Department" }, { table: "audits", field: "month", label: "Month", order: MONTHS }, { table: "audits", field: "category", label: "Activity category" }, { table: "audits", field: "auditor", label: "Auditor" } ],
+  pages: [
+    { name: "Overall", visuals: [
+      { type: "gauge", title: "Overall score", x: 0, y: 0, w: 3, h: 2, good: 85, warn: 70, data: (c) => ({ value: avg(c.t("audits")) }) },
+      { type: "card", title: "Activities audited", x: 3, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("audits").length }) },
+      { type: "card", title: "Gaps found", x: 6, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("audits").filter((a) => a.status === "Gap").length }) },
+      { type: "card", title: "Open feedback", x: 9, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("feedback").filter((f) => f.state === "Open").length }) },
+      { type: "line", title: "Monthly score", x: 3, y: 1, w: 9, h: 3, data: (c) => ({ labels: MONTHS, datasets: [{ label: "Average score", data: MONTHS.map((m) => Math.round(avg(c.t("audits").filter((a) => a.month === m)))) }] }) },
+      { type: "bar", title: "% score per department", field: "department", x: 0, y: 4, w: 6, h: 4, data: (c) => H.group(c.t("audits"), "department", "score", "avg") },
+      { type: "bar", title: "% score per auditor", field: "auditor", color: 1, x: 6, y: 4, w: 3, h: 4, data: (c) => H.group(c.t("audits"), "auditor", "score", "avg") },
+      { type: "doughnut", title: "Gaps by category", field: "category", x: 9, y: 4, w: 3, h: 4, data: (c) => H.group(c.t("audits").filter((a) => a.status === "Gap"), "category") },
+      { type: "card", title: "Departments at target (≥ 85%)", x: 0, y: 2, w: 3, h: 2, data: (c) => { const g = H.group(c.t("audits"), "department", "score", "avg"); return { value: `${g.values.filter((v) => v >= 85).length} / ${g.labels.length}`, sub: "average score over the selected months" }; } },
+    ]},
+    { name: "Monthly Reports", visuals: [
+      { type: "table", title: "Audit log", search: true, x: 0, y: 0, w: 12, h: 8, data: (c) => ({ columns: ["Month", "Department", "Category", "Activity", "Auditor", "Result"], rows: c.t("audits").map((a, i) => ({ key: i, cells: [a.month, a.department, a.category, a.activity, a.auditor, H.pill(a.status, a.status === "Compliant" ? "#4C8A2B" : "#E07A5F")] })) }) },
+    ]},
+    { name: "Feedback Reports", visuals: [
+      { type: "bar", title: "Open feedback by department", field: "department", x: 0, y: 0, w: 5, h: 4, data: (c) => H.group(c.t("feedback").filter((f) => f.state === "Open"), "department") },
+      { type: "table", title: "Feedback & corrective actions", search: true, x: 5, y: 0, w: 7, h: 8, data: (c) => ({ columns: ["Department", "Gap", "Owner", "SMO member", "Due", "State"], rows: c.t("feedback").map((f, i) => ({ key: i, cells: [f.department, f.item, f.owner, f.smo, f.due, H.pill(f.state, f.state === "Open" ? "#E07A5F" : "#4C8A2B")] })) }) },
+    ]},
+  ],
+});
+</script>
+</body>
+</html>

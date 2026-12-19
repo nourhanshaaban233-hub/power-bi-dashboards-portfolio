@@ -63,7 +63,7 @@ mindmap
 
 Built for a multi-entity healthcare group on SharePoint, Teams and Dataverse data. **Files are not published** because they contain company data. These summaries describe the design only.
 
-📖 **[Full case studies with wireframes →](enterprise-case-studies/README.md)** Each linked dashboard has its own page with the data architecture, every page explained, key measures and data-free wireframes generated from the live report layout.
+📖 **[Full case studies with wireframes →](enterprise-case-studies/README.md)** Each linked dashboard has its own page with the data architecture, every page explained, key measures and an **interactive HTML prototype** with made-up data.
 
 | Dashboard | Scale | Purpose | Data sources & model |
 |---|---|---|---|

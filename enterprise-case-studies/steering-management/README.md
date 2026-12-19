@@ -6,7 +6,7 @@
 ![Visuals](https://img.shields.io/badge/Visuals-58-2C62A0)
 ![Source](https://img.shields.io/badge/Source-SharePoint%20lists-038387)
 
-> **Enterprise case study.** Data not published; wireframes show layout only.
+> **Enterprise case study.** Data not published; the interactive prototype below uses made-up data.
 
 ---
 
@@ -66,13 +66,11 @@ The **latest update per topic** table shows each topic's most recent status and 
 
 > **In one sentence:** I consolidated scattered steering topics, updates and tasks into one current register and shaped it so a committee can review status and act on risks in a single meeting view.
 
-## Wireframes
+## 🖥️ Interactive prototype
 
-<p align="center"><img src="wireframes/summary.png" width="92%" alt="Summary wireframe"></p>
-<p align="center">
-  <img src="wireframes/main-report.png" width="49%" alt="Main report wireframe">
-  <img src="wireframes/assignee-report.png" width="49%" alt="Assignee report wireframe">
-</p>
+**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom. Source: [`prototype.html`](prototype.html).
+
+<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html"><img src="prototype-summary.png" width="95%" alt="Summary page · interactive prototype"></a><br><sub>Summary page</sub></p>
 
 ---
 

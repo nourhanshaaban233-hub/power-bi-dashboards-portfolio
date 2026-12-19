@@ -1,14 +1,14 @@
 # 🏥 Enterprise Power BI Dashboards · Case Studies
 
-Production dashboards I designed and built for a multi-entity healthcare group, on **Dataverse, SharePoint and Microsoft 365** data. Files and data are confidential, so each case study explains the business question, the data architecture, every page and the key measures. **Wireframes** generated from the real report layouts show the design with no data.
+Production dashboards I designed and built for a multi-entity healthcare group, on **Dataverse, SharePoint and Microsoft 365** data. Files and data are confidential, so each case study explains the business question, the data architecture, every page and the key measures. Each one has an **interactive HTML prototype** with made-up data, so you can click through it like the real report.
 
-| | Dashboard | Pages · visuals | Business question |
-|---|---|---|---|
-| 📁 | **[Strategic Projects Portfolio](projects-portfolio/README.md)** | 19 · 168 | Is the strategic portfolio on track, and where is value or delivery at risk? |
-| 🏛️ | **[Leadership Practice Compliance](leadership-practice-compliance/README.md)** | 8 · 112 | Are committees meeting, and are reports submitted and reviewed on time? |
-| 🧭 | **[Steering Management](steering-management/README.md)** | 4 · 58 | What is the steering committee working on, and what is at risk? |
-| ✅ | **[Teams & SharePoint Checklist](teams-sharepoint-checklist/README.md)** | 5 · 28 | How well do departments document and run their processes in Teams & SharePoint? |
-| 💬 | **[Teams Activity](teams-activity/README.md)** | 3 · 24 | Who uses Teams, and which teams and channels are alive? |
+| | Dashboard | Pages · visuals | Business question | Prototype |
+|---|---|---|---|---|
+| 📁 | **[Strategic Projects Portfolio](projects-portfolio/README.md)** | 19 · 168 | Is the strategic portfolio on track, and where is value or delivery at risk? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html) |
+| 🏛️ | **[Leadership Practice Compliance](leadership-practice-compliance/README.md)** | 8 · 112 | Are committees meeting, and are reports submitted and reviewed on time? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html) |
+| 🧭 | **[Steering Management](steering-management/README.md)** | 4 · 58 | What is the steering committee working on, and what is at risk? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html) |
+| ✅ | **[Teams & SharePoint Checklist](teams-sharepoint-checklist/README.md)** | 5 · 28 | How well do departments document and run their processes in Teams & SharePoint? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html) |
+| 💬 | **[Teams Activity](teams-activity/README.md)** | 3 · 24 | Who uses Teams, and which teams and channels are alive? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html) |
 
 ## The common architecture
 
