@@ -2,10 +2,7 @@
 
 A 5-page report I built as the **hands-on example for my Power BI course**. Each page shows one technique students learn to use, in a realistic sales story.
 
-![Power BI](https://img.shields.io/badge/Power%20BI-Training-F2C811?logo=powerbi&logoColor=black)
-![Pages](https://img.shields.io/badge/Pages-5-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-39-2C62A0)
-![Level](https://img.shields.io/badge/Level-Beginner%20→%20Intermediate-5A48C2)
+*Power BI · 5 pages, 39 visuals · Teaching example, beginner to intermediate*
 
 📥 **[Download Chocolate Sales Training Report.pbix](Chocolate%20Sales%20Training%20Report.pbix)**
 

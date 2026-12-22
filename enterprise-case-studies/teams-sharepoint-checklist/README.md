@@ -1,12 +1,21 @@
-# ✅ Strategic Teams & SharePoint Checklist Dashboard
+# ✅ Teams and SharePoint Checklist Dashboard
 
-**How well does each department document and run its processes in Microsoft Teams and SharePoint?** Auditors score each department's activities against a checklist every month. This report turns those audits into scores, trends and follow-up feedback.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="Monthly checks become scores, trends and follow-up. Dashboard with an overall score gauge and a monthly score line. Made-up data. 5 report pages. 28 visuals.">
+</picture>
 
-![Pages](https://img.shields.io/badge/Pages-5-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-28-2C62A0)
-![Source](https://img.shields.io/badge/Source-SharePoint%20lists-038387)
+Shows how well each department documents and runs its work in Teams and SharePoint.
 
-> **Enterprise case study.** Data not published; the interactive prototype below uses made-up data.
+- **Problem:** A long monthly checklist does not show at a glance who is improving.
+- **What I did:** Turned the checks into scores, trends and a follow-up list, on 5 pages with 28 visuals.
+- **Result:** Each department sees its score, its gaps, and who fixes them by when.
+
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)** · [See every page](#pages)
+
+*Power BI, DAX, Power Query, SharePoint lists*
+
+> **Work project.** The report file and its data are private. The live demo rebuilds it with made-up data.
 
 ---
 

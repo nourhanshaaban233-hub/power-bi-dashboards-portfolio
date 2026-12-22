@@ -2,9 +2,7 @@
 
 **Do the ERP and the cloud system agree on what was charged, and for which truck?** This report merges both sources into one transaction table and **flags every amount or truck mismatch**, so finance can reconcile in minutes instead of comparing spreadsheets line by line.
 
-![Power BI](https://img.shields.io/badge/Power%20BI-Report-F2C811?logo=powerbi&logoColor=black)
-![Power Query](https://img.shields.io/badge/Power%20Query-Append%20%26%20Flags-2C62A0)
-![Use case](https://img.shields.io/badge/Use%20case-Reconciliation-E07A5F)
+*Power BI, Power Query · Compares amounts between sources*
 
 📥 **[Download Financial Analysis Dashboard.pbix](Financial%20Analysis%20Dashboard.pbix)** (12 MB)
 
@@ -12,12 +10,10 @@
 
 ## At a glance
 
-| | |
-|---|---|
-| **Business question** | Which fees differ between the ERP and the cloud system, by how much, and on which trucks? |
-| **Audience** | Finance and operations controllers |
-| **Data** | Two source systems (ERP and cloud) with fee transactions per truck |
-| **Highlights** | Power Query append into `UnifiedTransactions` · difference-flag columns for amount and truck · 7 slicers for fast drill-down · report-page tooltip |
+- **Business question:** Which fees differ between the ERP and the cloud system, by how much, and on which trucks?
+- **Audience:** Finance and operations controllers
+- **Data:** Two source systems (ERP and cloud) with fee transactions per truck
+- **Highlights:** Power Query append into `UnifiedTransactions` · difference-flag columns for amount and truck · 7 slicers for fast drill-down · report-page tooltip
 
 ## Architecture
 

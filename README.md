@@ -1,69 +1,27 @@
 # 📊 Power BI Portfolio
 
-Interactive Power BI reports: data modelling, DAX time intelligence, field parameters, drill-through and tooltip pages, custom visuals and executive-level design. It has two parts: **open reports you can download**, and **enterprise dashboards** I built in production, described as case studies.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
+  <img src="assets/overview-light.svg" width="100%" alt="Five work dashboards rebuilt with made-up data. Projects dashboard with totals, status, category and progress charts. 5 live dashboards in the browser. 7 reports to download.">
+</picture>
 
-![Power BI](https://img.shields.io/badge/Power%20BI-Desktop%20%26%20Service-F2C811?logo=powerbi&logoColor=black)
-![DAX](https://img.shields.io/badge/DAX-Time%20Intelligence-0A7D70)
-![Power Query](https://img.shields.io/badge/Power%20Query-M-2C62A0)
-![Data modelling](https://img.shields.io/badge/Modelling-Star%20Schema-5A48C2)
+Power BI dashboards for work, sales, people and marketing questions. Some you can click in the browser, and some you can download.
 
----
+- **Problem:** Leaders need to see what is late, what it costs and who owns it, without searching through files.
+- **What I did:** Built the data models, the calculations and the pages. For private work dashboards, I rebuilt a live demo with made-up data.
+- **Result:** 5 live demos, 7 reports to download, and one full data pipeline with 99 measures.
 
-## Part 1 · Open reports (download the `.pbix`)
+**[▶ Try the live dashboards](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/)** · **[See the data pipeline project](service-leakage-pipeline-semantic-model)** · [Download a report](#reports-you-can-download)
 
-| Report | Pages | What it shows | Techniques |
-|---|---|---|---|
-| [**HR Analytics**](hr-analytics) | Overview · Demographics · Performance Tracker · Attrition | Workforce size, hiring and attrition over time, demographics, satisfaction and self vs manager performance ratings | Star schema (`DimEmployee`, `DimDate`, rating and satisfaction dims), a measures table, attrition-rate and active-employee DAX, age bins, page navigator, Charticulator custom visual |
-| [**Sales Performance**](sales-performance) | Executive Summary · Product · Customer · Sales Team | Revenue, cost, gross profit and units sold by product category, customer industry, region and sales rep | 4-table star model (Sales, Customers, Products, Representatives), KPI cards, combo charts, page navigation |
-| [**Sales Executive Dashboard**](sales-executive-dashboard) | Dashboard | Sales, cost, profit and units with YTD, QTD, MTD and growth vs prior periods, product images, top performer of the week | **DAX time intelligence** (YTD/QTD/MTD, PYTD, PMTD, growth %), dynamic Month/Quarter switch, conditional colour measures, image URLs, last-refresh stamp |
-| [**Ad Campaign Performance**](ad-campaign-performance) | Campaign dashboard | Impressions, clicks, CTR, engagement, conversion and purchase rates by platform, ad type, audience and hour of day | Field parameters to swap metrics and dimensions, rate measures, new card and slicer visuals |
-| [**Employee Attrition**](employee-attrition) | Attrition | Current vs former employees, turnover ratio, satisfaction rank, income and age bands | Conditional age bands, field parameters, 100 % stacked columns |
-| [**Financial Analysis: Logistics Fees**](logistics-fees-analysis) | Main report · Tooltip | Actual fee amounts by category, fee name, fee type and truck, with **difference flags** that highlight amount or truck mismatches between sources | Unified transactions table from several sources, flag columns for reconciliation, report-page tooltip, 7 slicers for drill-down |
-| [**Chocolate Sales (training)**](chocolate-sales-training) | Summary · Report · Tooltip · Drill-through · Successful orders | Sales by country, product and month | Report-page tooltips, drill-through pages, metrics table, field parameters. Built as a teaching example for my Power BI course |
-
-### 🆕 Featured: [Service Leakage · Data Pipeline & Semantic Model](service-leakage-pipeline-semantic-model/README.md)
-A daily Python → SQL Server pipeline across 8 business units (230K+ rows a month) feeding a Power BI composite model that links leaked services to billing: **99 DAX measures as TMDL**, a filter-bridging pattern between two facts with no relationship, and a billing reconciliation with a 0.03% overall gap. [Measure catalogue](service-leakage-pipeline-semantic-model/measure-catalogue.md)
-
-📖 **Each report has its own walkthrough:** the data model diagram, a page-by-page tour, the key DAX measures and the design choices.
-[HR Analytics](hr-analytics/README.md) · [Sales Performance](sales-performance/README.md) · [Sales Executive](sales-executive-dashboard/README.md) · [Ad Campaign](ad-campaign-performance/README.md) · [Employee Attrition](employee-attrition/README.md) · [Logistics Fees](logistics-fees-analysis/README.md) · [Chocolate Sales (training)](chocolate-sales-training/README.md)
-
-Open any `.pbix` in **Power BI Desktop** (free). All datasets are public or sample data.
-
-### Skills shown across the reports
-
-```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
-mindmap
-  root((Power BI))
-    Modelling
-      Star schema
-      Measures table
-      Calculated tables
-    DAX
-      Time intelligence YTD QTD MTD
-      Prior-period growth %
-      Rates and ratios
-    Power Query
-      Append multiple sources
-      Reconciliation flags
-    Interactivity
-      Field parameters
-      Drill-through
-      Report-page tooltips
-      Page navigator
-    Design
-      Executive one-pagers
-      Images in tables
-      Custom visuals
-```
+*Power BI, DAX, Power Query, SQL Server, Python*
 
 ---
 
-## Part 2 · Enterprise dashboards (case studies)
+## Work dashboards
 
 Built for a multi-entity healthcare group on SharePoint, Teams and Dataverse data. **Files are not published** because they contain company data. These summaries describe the design only.
 
-📖 **[Full case studies with wireframes →](enterprise-case-studies/README.md)** Each linked dashboard has its own page with the data architecture, every page explained, key measures and an **interactive HTML prototype** with made-up data.
+📖 **[Full case studies →](enterprise-case-studies/README.md)** Each linked dashboard has its own page with the data architecture, every page explained, key measures and an **interactive HTML prototype** with made-up data.
 
 | Dashboard | Scale | Purpose | Data sources & model |
 |---|---|---|---|
@@ -101,6 +59,51 @@ flowchart LR
     class E c6
 ```
 
+## Reports you can download
+
+| Report | Pages | What it shows | Techniques |
+|---|---|---|---|
+| [**HR Analytics**](hr-analytics) | Overview · Demographics · Performance Tracker · Attrition | Workforce size, hiring and attrition over time, demographics, satisfaction and self vs manager performance ratings | Star schema (`DimEmployee`, `DimDate`, rating and satisfaction dims), a measures table, attrition-rate and active-employee DAX, age bins, page navigator, Charticulator custom visual |
+| [**Sales Performance**](sales-performance) | Executive Summary · Product · Customer · Sales Team | Revenue, cost, gross profit and units sold by product category, customer industry, region and sales rep | 4-table star model (Sales, Customers, Products, Representatives), KPI cards, combo charts, page navigation |
+| [**Sales Executive Dashboard**](sales-executive-dashboard) | Dashboard | Sales, cost, profit and units with YTD, QTD, MTD and growth vs prior periods, product images, top performer of the week | **DAX time intelligence** (YTD/QTD/MTD, PYTD, PMTD, growth %), dynamic Month/Quarter switch, conditional colour measures, image URLs, last-refresh stamp |
+| [**Ad Campaign Performance**](ad-campaign-performance) | Campaign dashboard | Impressions, clicks, CTR, engagement, conversion and purchase rates by platform, ad type, audience and hour of day | Field parameters to swap metrics and dimensions, rate measures, new card and slicer visuals |
+| [**Employee Attrition**](employee-attrition) | Attrition | Current vs former employees, turnover ratio, satisfaction rank, income and age bands | Conditional age bands, field parameters, 100 % stacked columns |
+| [**Financial Analysis: Logistics Fees**](logistics-fees-analysis) | Main report · Tooltip | Actual fee amounts by category, fee name, fee type and truck, with **difference flags** that highlight amount or truck mismatches between sources | Unified transactions table from several sources, flag columns for reconciliation, report-page tooltip, 7 slicers for drill-down |
+| [**Chocolate Sales (training)**](chocolate-sales-training) | Summary · Report · Tooltip · Drill-through · Successful orders | Sales by country, product and month | Report-page tooltips, drill-through pages, metrics table, field parameters. Built as a teaching example for my Power BI course |
+
+### The data pipeline project: [Service Leakage · Data Pipeline & Semantic Model](service-leakage-pipeline-semantic-model/README.md)
+A daily Python → SQL Server pipeline across 8 business units (230K+ rows a month) feeding a Power BI composite model that links leaked services to billing: **99 DAX measures as TMDL**, a filter-bridging pattern between two facts with no relationship, and a billing reconciliation with a 0.03% overall gap. [Measure catalogue](service-leakage-pipeline-semantic-model/measure-catalogue.md)
+
+Click a report name for its walkthrough: the data model, every page and the main calculations. Open any `.pbix` in **Power BI Desktop** (free). All datasets are public or sample data.
+
+### Skills shown across the reports
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+mindmap
+  root((Power BI))
+    Modelling
+      Star schema
+      Measures table
+      Calculated tables
+    DAX
+      Time intelligence YTD QTD MTD
+      Prior-period growth %
+      Rates and ratios
+    Power Query
+      Append multiple sources
+      Reconciliation flags
+    Interactivity
+      Field parameters
+      Drill-through
+      Report-page tooltips
+      Page navigator
+    Design
+      Executive one-pagers
+      Images in tables
+      Custom visuals
+```
+
 ---
 
-**Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221)
+**Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221) · [More projects](https://github.com/nourhanshaaban233-hub)

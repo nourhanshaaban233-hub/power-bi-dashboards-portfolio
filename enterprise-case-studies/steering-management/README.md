@@ -1,12 +1,21 @@
 # 🧭 Steering Management Dashboard
 
-**What is the steering committee working on, what changed this month, and which high-priority topics are at risk?** It consolidates steering topics, their updates and tasks across teams into one follow-up view.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="Steering committee topics, tasks and risks in one view. Dashboard with topic and task status rings and topics by department. Made-up data. 4 report pages. 58 visuals.">
+</picture>
 
-![Pages](https://img.shields.io/badge/Pages-4-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-58-2C62A0)
-![Source](https://img.shields.io/badge/Source-SharePoint%20lists-038387)
+Shows what the steering committee is working on, what changed this month, and which important topics are at risk.
 
-> **Enterprise case study.** Data not published; the interactive prototype below uses made-up data.
+- **Problem:** Topics, updates and tasks came from several teams in separate lists.
+- **What I did:** Combined the lists and built 4 pages with 58 visuals.
+- **Result:** High-priority topics with late tasks appear in one table, ready for the meeting.
+
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html)** · [See every page](#pages)
+
+*Power BI, DAX, Power Query, SharePoint lists*
+
+> **Work project.** The report file and its data are private. The live demo rebuilds it with made-up data.
 
 ---
 

@@ -1,12 +1,21 @@
 # 💬 Microsoft Teams Activity Dashboard
 
-**Who is actually using Teams, and which teams and channels are alive?** Built on Microsoft 365 usage reports, it supports the Teams & SharePoint governance programme: finding inactive channels and teams, and following up with root causes and corrective actions.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="Active people, teams and channels, by department. Dashboard with active users, top ten users and activity per department. Made-up data. 3 report pages. 24 visuals.">
+</picture>
 
-![Pages](https://img.shields.io/badge/Pages-3-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-24-2C62A0)
-![Source](https://img.shields.io/badge/Source-M365%20usage%20reports-6264A7?logo=microsoftteams&logoColor=white)
+Shows who really uses Microsoft Teams, and which teams and channels are active.
 
-> **Enterprise case study.** Data not published; the interactive prototype below uses made-up data.
+- **Problem:** It was not clear which teams and channels were still in use.
+- **What I did:** Built 3 pages and 24 visuals on Microsoft's usage reports. One switch changes every chart between posts, replies, chats and meetings.
+- **Result:** Inactive teams get a follow-up list with the cause and the next action.
+
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)** · [See every page](#pages)
+
+*Power BI, DAX, Power Query, Microsoft 365 usage reports*
+
+> **Work project.** The report file and its data are private. The live demo rebuilds it with made-up data.
 
 ---
 

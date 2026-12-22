@@ -2,10 +2,7 @@
 
 **Where does revenue come from, and who drives it?** A 4-page report that starts with an executive summary and then drills into products, customers and the sales team.
 
-![Power BI](https://img.shields.io/badge/Power%20BI-Report-F2C811?logo=powerbi&logoColor=black)
-![Pages](https://img.shields.io/badge/Pages-4-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-24-2C62A0)
-![Model](https://img.shields.io/badge/Model-Star%20schema-5A48C2)
+*Power BI, DAX, star schema · 4 pages, 24 visuals*
 
 📥 **[Download Sales Performance Report.pbix](Sales%20Performance%20Report.pbix)**
 
@@ -13,12 +10,10 @@
 
 ## At a glance
 
-| | |
-|---|---|
-| **Business question** | How are revenue, cost and gross profit trending, and which products, customers and reps matter most? |
-| **Audience** | Sales director, account managers |
-| **Data** | Sample B2B sales data: 4 tables |
-| **Highlights** | Executive summary with profit-vs-revenue combo chart · consistent page navigator · a drill-down date hierarchy on every trend |
+- **Business question:** How are revenue, cost and gross profit trending, and which products, customers and reps matter most?
+- **Audience:** Sales director, account managers
+- **Data:** Sample B2B sales data: 4 tables
+- **Highlights:** Executive summary with profit-vs-revenue combo chart · consistent page navigator · a drill-down date hierarchy on every trend
 
 ## Data model
 

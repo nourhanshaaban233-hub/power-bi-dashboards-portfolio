@@ -2,10 +2,7 @@
 
 **Who works here, who leaves, and why?** A 4-page HR report that follows the employee life cycle, from hiring trends and demographics to individual performance reviews and attrition drivers.
 
-![Power BI](https://img.shields.io/badge/Power%20BI-Report-F2C811?logo=powerbi&logoColor=black)
-![Pages](https://img.shields.io/badge/Pages-4-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-45-2C62A0)
-![Model](https://img.shields.io/badge/Model-Star%20schema-5A48C2)
+*Power BI, DAX, star schema · 4 pages, 45 visuals*
 
 📥 **[Download HR Analytics Report.pbix](HR%20Analytics%20Report.pbix)** · open in Power BI Desktop (free)
 
@@ -13,12 +10,10 @@
 
 ## At a glance
 
-| | |
-|---|---|
-| **Business question** | How is the workforce changing, how satisfied are people, and where is attrition highest? |
-| **Audience** | HR leadership, department heads, people managers |
-| **Data** | Fictional "Atlas Labs" HR dataset: employees, performance reviews, rating and satisfaction scales |
-| **Highlights** | Dedicated `_Measures` table · date hierarchy drill-down · employee-level performance tracker · Charticulator custom visual · page navigator |
+- **Business question:** How is the workforce changing, how satisfied are people, and where is attrition highest?
+- **Audience:** HR leadership, department heads, people managers
+- **Data:** Fictional "Atlas Labs" HR dataset: employees, performance reviews, rating and satisfaction scales
+- **Highlights:** Dedicated `_Measures` table · date hierarchy drill-down · employee-level performance tracker · Charticulator custom visual · page navigator
 
 ## Data model
 

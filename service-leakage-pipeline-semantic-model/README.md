@@ -1,29 +1,32 @@
-# 🩺 Service Leakage · Data Pipeline & Semantic Model
+# 🩺 Service Leakage: Tests Ordered but Never Done
 
-**Patients are ordered a lab test or scan and never complete it. How many, where, why, and under which doctor and payer?** This end-to-end solution tracks those *leaked* services across **8 hospital and on-site clinic business units**: a daily automated pipeline loads them into SQL Server, and a Power BI model of **99 DAX measures** links every leaked service to billing.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="A daily pipeline shows how many, where and why. Python loads the data every day into SQL Server, and Power BI shows it with 99 measures. 230K+ rows checked every month. 0.03% difference from billing.">
+</picture>
 
-![Python](https://img.shields.io/badge/Python-daily%20job-3776AB?logo=python&logoColor=white)
-![SQL Server](https://img.shields.io/badge/SQL%20Server-T--SQL-CC2927?logo=microsoftsqlserver&logoColor=white)
-![Power BI](https://img.shields.io/badge/Power%20BI-composite%20model-F2C811?logo=powerbi&logoColor=black)
-![Measures](https://img.shields.io/badge/DAX-99%20measures%20·%20TMDL-0A7D70)
-![Validated](https://img.shields.io/badge/Reconciled-±1%25%20vs%20billing-4C8A2B)
+A doctor orders a lab test or a scan, and the patient never completes it. This project shows how many, where and why, across 8 hospitals and clinics.
 
-> **Work project, published as a sanitised case study.** Table and measure logic are real; hospital codes, schema names and all figures were replaced or removed. No patient or business data is included.
+- **Problem:** Patients miss care, the hospital misses income, and nobody could see it by doctor or by payer.
+- **What I did:** Built a daily job that loads 230,000+ rows a month into SQL Server, and a Power BI model with 99 measures that links them to billing.
+- **Result:** One trusted view of every missed service. The totals match the billing system within 0.03% overall.
 
-📚 **[Measure catalogue](measure-catalogue.md)** · 🧾 **[Full DAX as TMDL](semantic-model/leakage-measures.tmdl)**
+**[Browse the 99 measures](measure-catalogue.md)** · **[Read the DAX code](semantic-model/leakage-measures.tmdl)** · [How it was checked](#validation)
+
+*Python, SQL Server, Power BI, DAX*
+
+> **Work project.** The logic and structure are real. Company names, addresses, people and data were removed. No patient data is included.
 
 ---
 
 ## At a glance
 
-| | |
-|---|---|
-| **Business question** | Which ordered services are not completed, in which business unit, for what reason, and what does that mean by doctor, payer and service? |
-| **Scope** | 8 hospital and on-site clinic business units |
-| **Volume & cadence** | 230K+ rows a month, refreshed daily (month to date) |
-| **Model** | Leakage fact + reason, episode and BU dimensions, joined to the shared enterprise billing model |
-| **Measures** | 99 DAX measures in 10 display folders, each service and visit measure in 3 scopes |
-| **Validation** | Matched the source dashboard per BU; reconciled with billing to a 0.03% overall gap (±1% per BU and visit type, one small group at −2.3%) |
+- **Business question:** Which ordered services are not completed, in which business unit, for what reason, and what does that mean by doctor, payer and service?
+- **Scope:** 8 hospital and on-site clinic business units
+- **Volume & cadence:** 230K+ rows a month, refreshed daily (month to date)
+- **Model:** Leakage fact + reason, episode and BU dimensions, joined to the shared enterprise billing model
+- **Measures:** 99 DAX measures in 10 display folders, each service and visit measure in 3 scopes
+- **Validation:** Matched the source dashboard per BU; reconciled with billing to a 0.03% overall gap (±1% per BU and visit type, one small group at −2.3%)
 
 ## End-to-end architecture
 

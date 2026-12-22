@@ -2,9 +2,7 @@
 
 **Which platforms, ad types and audiences turn impressions into engagement and purchases?** A one-page marketing dashboard built on a 4-table event model, using field parameters so the viewer picks the metric and the breakdown.
 
-![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?logo=powerbi&logoColor=black)
-![Field parameters](https://img.shields.io/badge/Field%20parameters-3-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-22-2C62A0)
+*Power BI, DAX, field parameters · 1 page, 22 visuals*
 
 📥 **[Download Ad Campaign Performance.pbix](Ad%20Campaign%20Performance.pbix)** (13 MB)
 
@@ -12,12 +10,10 @@
 
 ## At a glance
 
-| | |
-|---|---|
-| **Business question** | Where should the next marketing dollar go: which platform, ad type, audience and time of day? |
-| **Audience** | Marketing managers, campaign owners |
-| **Data** | Public ad-campaign dataset: campaigns, ads, ad events (impressions, clicks, engagements, purchases), users |
-| **Highlights** | **3 field parameters** (swap metric / dimension on the fly) · funnel rates as DAX measures · new card and slicer visuals |
+- **Business question:** Where should the next marketing dollar go: which platform, ad type, audience and time of day?
+- **Audience:** Marketing managers, campaign owners
+- **Data:** Public ad-campaign dataset: campaigns, ads, ad events (impressions, clicks, engagements, purchases), users
+- **Highlights:** **3 field parameters** (swap metric / dimension on the fly) · funnel rates as DAX measures · new card and slicer visuals
 
 ## Data model
 

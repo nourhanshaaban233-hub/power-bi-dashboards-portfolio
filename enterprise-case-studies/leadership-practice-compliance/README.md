@@ -1,23 +1,29 @@
 # 🏛️ Leadership Practice Compliance Dashboard
 
-**Are leadership committees meeting as planned, and are departments submitting and reviewing their reports on time?** One report brings committee governance (meetings, agendas, attendance, minutes, tasks) together with report-submission and review compliance.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="Meetings held, reports sent on time, reviews done. Dashboard with reports submitted by month and a compliance gauge. Made-up data. 8 report pages. 112 visuals.">
+</picture>
 
-![Pages](https://img.shields.io/badge/Pages-8-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-112-2C62A0)
-![Measures](https://img.shields.io/badge/Measures-17-5A48C2)
-![Sources](https://img.shields.io/badge/Sources-Dataverse%20%2B%20SharePoint-038387)
+Shows whether leadership committees meet as planned, and whether departments send and review their reports on time.
 
-> **Enterprise case study.** The `.pbix` and its data are not published. The interactive prototype below rebuilds it with **made-up data**.
+- **Problem:** Meetings and reports are tracked in different systems, so there was no single view of the gaps.
+- **What I did:** Built 8 pages and 112 visuals that compare what was planned with what really happened.
+- **Result:** One dashboard shows which department is late, on what, and by how many days.
+
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)** · [See every page](#pages)
+
+*Power BI, DAX, Power Query, Dataverse, SharePoint*
+
+> **Work project.** The report file and its data are private. The live demo rebuilds it with made-up data.
 
 ---
 
 ## At a glance
 
-| | |
-|---|---|
-| **Business question** | Is leadership governance happening, and is reporting compliant? |
-| **Audience** | Executive office, committee secretaries, department heads, the governance team |
-| **Two halves** | ① **Committees:** schedule, agenda, attendees, minutes, invitations, tasks ② **Reporting:** planned vs submitted vs reviewed, per department and month |
+- **Business question:** Is leadership governance happening, and is reporting compliant?
+- **Audience:** Executive office, committee secretaries, department heads, the governance team
+- **Two halves:** ① **Committees:** schedule, agenda, attendees, minutes, invitations, tasks ② **Reporting:** planned vs submitted vs reviewed, per department and month
 
 ## Data architecture
 

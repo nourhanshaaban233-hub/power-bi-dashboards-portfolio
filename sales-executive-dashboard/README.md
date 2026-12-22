@@ -2,10 +2,7 @@
 
 **One screen that answers "how are we doing *right now* versus last period?"** YTD, QTD and MTD sales with growth against the prior period, product and salesperson leaderboards with photos, and a dynamic month/quarter switch.
 
-![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?logo=powerbi&logoColor=black)
-![DAX](https://img.shields.io/badge/DAX-Time%20Intelligence-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-25-2C62A0)
-![Custom visual](https://img.shields.io/badge/Custom%20visual-included-5A48C2)
+*Power BI, DAX time intelligence · 1 page, 25 visuals*
 
 📥 **[Download Sales Executive Dashboard.pbix](Sales%20Executive%20Dashboard.pbix)**
 
@@ -13,12 +10,10 @@
 
 ## At a glance
 
-| | |
-|---|---|
-| **Business question** | Are sales, profit and units on track this month, quarter and year, and who and what is driving it? |
-| **Audience** | Sales executives (one-page cockpit) |
-| **Data** | Sample chocolate-company data: shipments, products, salespeople, calendar |
-| **Highlights** | **YTD / QTD / MTD and PYTD / PMTD / PQTD measures** with growth % · month ↔ quarter toggle · product images and salesperson photos in tables · "last refreshed" stamp |
+- **Business question:** Are sales, profit and units on track this month, quarter and year, and who and what is driving it?
+- **Audience:** Sales executives (one-page cockpit)
+- **Data:** Sample chocolate-company data: shipments, products, salespeople, calendar
+- **Highlights:** **YTD / QTD / MTD and PYTD / PMTD / PQTD measures** with growth % · month ↔ quarter toggle · product images and salesperson photos in tables · "last refreshed" stamp
 
 ## Data model
 

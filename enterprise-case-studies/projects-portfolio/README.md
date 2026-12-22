@@ -1,24 +1,30 @@
 # 📁 Strategic Projects Portfolio Dashboard
 
-**The executive view of every strategic project in the group: how many, how far along, how much they are expected to earn or save, who owns them, and what is late.** It is embedded as the *Monitoring Dashboard* inside the [Strategic Project Management Module](https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/project-management-module).
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
+  <img src="overview-light.svg" width="100%" alt="Progress, value and owner of every strategic project. Dashboard with project totals, status, category and progress. Made-up data. 19 report pages. 168 visuals.">
+</picture>
 
-![Pages](https://img.shields.io/badge/Pages-19%20(5%20main%20%2B%2014%20drill%20%26%20tooltip)-0A7D70)
-![Visuals](https://img.shields.io/badge/Visuals-168-2C62A0)
-![Sources](https://img.shields.io/badge/Sources-Dataverse%20%2B%20SharePoint-5A48C2)
-![Power BI](https://img.shields.io/badge/Power%20BI-Service-F2C811?logo=powerbi&logoColor=black)
+Shows every strategic project in the group: how far along it is, what it should earn or save, who owns it, and what is late.
 
-> **Enterprise case study.** The `.pbix` and its data are not published. The interactive prototype below rebuilds it with **made-up data**.
+- **Problem:** Leaders had no single view of project progress and value.
+- **What I did:** Built 19 pages (5 main pages and 14 detail pages) with 168 visuals.
+- **Result:** A leader can go from the whole portfolio to one project's profile in one click. It is also built into the [project app](https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/project-management-module).
+
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)** · [See every page](#pages)
+
+*Power BI, DAX, Power Query, Dataverse, SharePoint*
+
+> **Work project.** The report file and its data are private. The live demo rebuilds it with made-up data.
 
 ---
 
 ## At a glance
 
-| | |
-|---|---|
-| **Business question** | Is the strategic portfolio on track, and where is value or delivery at risk? |
-| **Audience** | Executives, Strategy & PMO office, BU and department heads, project owners |
-| **Scope** | Revenue-generating, cost-saving and non-revenue projects across entities, regions, BUs and departments |
-| **Headline metrics** | Number of projects · % actual progress · % SPI · expected vs actual revenue · delayed list · workload per owner |
+- **Business question:** Is the strategic portfolio on track, and where is value or delivery at risk?
+- **Audience:** Executives, Strategy & PMO office, BU and department heads, project owners
+- **Scope:** Revenue-generating, cost-saving and non-revenue projects across entities, regions, BUs and departments
+- **Headline metrics:** Number of projects · % actual progress · % SPI · expected vs actual revenue · delayed list · workload per owner
 
 ## Data architecture
 
