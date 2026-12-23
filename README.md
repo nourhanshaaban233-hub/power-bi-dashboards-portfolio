@@ -72,7 +72,7 @@ flowchart LR
 | [**Chocolate Sales (training)**](chocolate-sales-training) | Summary · Report · Tooltip · Drill-through · Successful orders | Sales by country, product and month | Report-page tooltips, drill-through pages, metrics table, field parameters. Built as a teaching example for my Power BI course |
 
 ### The data pipeline project: [Service Leakage · Data Pipeline & Semantic Model](service-leakage-pipeline-semantic-model/README.md)
-A daily Python → SQL Server pipeline across 8 business units (230K+ rows a month) feeding a Power BI composite model that links leaked services to billing: **99 DAX measures as TMDL**, a filter-bridging pattern between two facts with no relationship, and a billing reconciliation with a 0.03% overall gap. [Measure catalogue](service-leakage-pipeline-semantic-model/measure-catalogue.md)
+A daily Python → SQL Server pipeline across 8 business units (230K+ rows a month) feeding a Power BI composite model that links leaked services to billing: **99 DAX measures as TMDL**, a filter-bridging pattern between two facts with no relationship, and a billing reconciliation with a 0.03% overall gap. [Python code](service-leakage-pipeline-semantic-model/pipeline/README.md) · [Measure catalogue](service-leakage-pipeline-semantic-model/measure-catalogue.md)
 
 Click a report name for its walkthrough: the data model, every page and the main calculations. Open any `.pbix` in **Power BI Desktop** (free). All datasets are public or sample data.
 

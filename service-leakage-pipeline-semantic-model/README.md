@@ -11,7 +11,7 @@ A doctor orders a lab test or a scan, and the patient never completes it. This p
 - **What I did:** Built a daily job that loads 230,000+ rows a month into SQL Server, and a Power BI model with 99 measures that links them to billing.
 - **Result:** One trusted view of every missed service. The totals match the billing system within 0.03% overall.
 
-**[Browse the 99 measures](measure-catalogue.md)** · **[Read the DAX code](semantic-model/leakage-measures.tmdl)** · [How it was checked](#validation)
+**[See the Python code](pipeline/README.md)** · **[Browse the 99 measures](measure-catalogue.md)** · **[Read the DAX code](semantic-model/leakage-measures.tmdl)** · [How it was checked](#validation)
 
 *Python, SQL Server, Power BI, DAX*
 
