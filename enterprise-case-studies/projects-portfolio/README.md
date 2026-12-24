@@ -1,9 +1,11 @@
 # 📁 Strategic Projects Portfolio Dashboard
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="100%" alt="Progress, value and owner of every strategic project. Dashboard with project totals, status, category and progress. Made-up data. 19 report pages. 168 visuals.">
+  <img src="overview-light.svg" width="480" alt="Progress, value and owner of every strategic project. Dashboard with project totals, status, category and progress. Made-up data. 19 report pages. 168 visuals.">
 </picture>
+</p>
 
 Shows every strategic project in the group: how far along it is, what it should earn or save, who owns it, and what is late.
 

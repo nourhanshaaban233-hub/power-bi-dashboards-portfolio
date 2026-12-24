@@ -1,9 +1,11 @@
 # 💬 Microsoft Teams Activity Dashboard
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="100%" alt="Active people, teams and channels, by department. Dashboard with active users, top ten users and activity per department. Made-up data. 3 report pages. 24 visuals.">
+  <img src="overview-light.svg" width="480" alt="Active people, teams and channels, by department. Dashboard with active users, top ten users and activity per department. Made-up data. 3 report pages. 24 visuals.">
 </picture>
+</p>
 
 Shows who really uses Microsoft Teams, and which teams and channels are active.
 

@@ -1,9 +1,11 @@
 # ✅ Teams and SharePoint Checklist Dashboard
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="100%" alt="Monthly checks become scores, trends and follow-up. Dashboard with an overall score gauge and a monthly score line. Made-up data. 5 report pages. 28 visuals.">
+  <img src="overview-light.svg" width="480" alt="Monthly checks become scores, trends and follow-up. Dashboard with an overall score gauge and a monthly score line. Made-up data. 5 report pages. 28 visuals.">
 </picture>
+</p>
 
 Shows how well each department documents and runs its work in Teams and SharePoint.
 

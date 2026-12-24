@@ -1,9 +1,11 @@
 # 🩺 Service Leakage: Tests Ordered but Never Done
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="100%" alt="A daily pipeline shows how many, where and why. Python loads the data every day into SQL Server, and Power BI shows it with 99 measures. 230K+ rows checked every month. 0.03% difference from billing.">
+  <img src="overview-light.svg" width="480" alt="A daily pipeline shows how many, where and why. Python loads the data every day into SQL Server, and Power BI shows it with 99 measures. 230K+ rows checked every month. 0.03% difference from billing.">
 </picture>
+</p>
 
 A doctor orders a lab test or a scan, and the patient never completes it. This project shows how many, where and why, across 8 hospitals and clinics.
 
