@@ -1,0 +1,12 @@
+/* Made-up data: projects, departments and people are all invented. */
+const DATA = (() => {
+  const r = rng(7417), MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August'], DEPT = [['Strategy', 'Management'], ['Finance', 'Management'], ['People and Culture', 'Management'], ['Digital Services', 'Services'], ['Engineering', 'Services'], ['Supply Chain', 'Services'], ['Customer Care', 'Operations'], ['Operations', 'Operations'], ['Quality', 'Operations']], REGION = ['Group', 'North', 'South'], WHO = ['Lina Farouk', 'Omar Helmy', 'Maya Selim', 'Adam Rashed', 'Tarek Sami', 'Dina Wahba', 'Hana Badr', 'Samir Nour'], ROLE = ['Project Manager', 'Sponsor', 'Project Coordinator'];
+  const A = ['New', 'Smart', 'Central', 'Digital', 'Shared', 'Better'], B = ['booking system', 'energy plan', 'service desk', 'staff training', 'supplier portal', 'data platform', 'call routing', 'asset register', 'budget tool'];
+  const projects = Array.from({ length: 42 }, (_, i) => ({ Project: `${A[i % 6]} ${B[(i * 4 + Math.floor(i / 6)) % 9]}${i > 35 ? ' 2' : ''}`, d: DEPT[(i * 5) % 9], Region: REGION[r.int(0, 2)], Person: WHO[i % 8], Role: ROLE[i % 3], from: i < 26 ? 0 : r.int(1, 5), q: r(), kp: r.int(1, 4), ms: r.int(2, 8), per: r.int(2, 5), gap: r() < 0.4 ? 0.25 + r() * 0.6 : 0 })), run = {};
+  const log = MONTHS.flatMap((Month, m) => projects.filter((p) => m >= p.from).map((p) => {
+    const age = m - p.from, spi = r() < 0.12 ? 85 : Math.round(Math.min(118, 52 + p.q * 48 + r() * 16 + m)), ms = Math.min(p.ms, 2 + age), none = Math.min(ms, Math.max(0, Math.round(ms * p.gap) - Math.floor(age / 4))), empty = Math.round((100 * none) / ms), nu = r() < 0.25 + p.q * 0.5 ? 1 : 0, prog = Math.min(100, Math.round((14 + age * 11) * (0.6 + p.q * 0.6))), up = (run[p.Project] = (run[p.Project] || 0) + nu);
+    /* Score of the real report: 10 points for each milestone up to 5, then 50 points when less than half of them are empty, or 25. */
+    return { Month, Year: 2026, Project: p.Project, Department: p.d[0], Sector: p.d[1], Region: p.Region, Person: p.Person, Role: p.Role, SPI: spi, Range: spi > 85 ? 'Above 85%' : spi === 85 ? 'At 85%' : 'Below 85%', prog, empty, none, Fields: none ? 'Has empty milestones' : 'All have tasks', up, nu, est: 3, kpi: p.kp, ms, task: (ms - none) * p.per, score: Math.min(ms, 5) * 10 + (empty < 50 ? 50 : 25) };
+  }));
+  return { log, MONTHS };
+})();

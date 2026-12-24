@@ -3,15 +3,15 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
-  <img src="assets/overview-light.svg" width="480" alt="Twelve Power BI reports for work, sales, people and marketing. Five dashboards in one picture: projects, sales, ads, HR and leadership reports. 12 live dashboards in the browser. 12 technical guides.">
+  <img src="assets/overview-light.svg" width="480" alt="Sixteen Power BI reports for work, sales, people and marketing. Five dashboards in one picture: projects, sales, ads, HR and leadership reports. 16 live dashboards in the browser. 16 technical guides.">
 </picture>
 </p>
 
-Power BI dashboards for work, sales, people and marketing questions. You can click all twelve in the browser, and read how each one is made.
+Power BI dashboards for work, sales, people and marketing questions. You can click all sixteen in the browser, and read how each one is made.
 
 - **Problem:** Leaders need to see what is late, what it costs and who owns it, without searching through files.
-- **What I did:** Built the data models, the calculations and the pages. Twelve reports have a live demo with a guided tour. The private work dashboards use made-up data.
-- **Result:** 12 live demos, 12 technical guides, and one full data pipeline with 99 measures.
+- **What I did:** Built the data models, the calculations and the pages. Sixteen reports have a live demo with a guided tour. The private work dashboards use made-up data.
+- **Result:** 16 live demos, 16 technical guides, and one full data pipeline with 99 measures.
 
 **[▶ Try the live dashboards](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/)** · **[See the data pipeline project](service-leakage-pipeline-semantic-model)**
 
@@ -31,9 +31,11 @@ Built for a multi-entity healthcare group on SharePoint, Teams and Dataverse dat
 |---|---|---|---|
 | **[Leadership Practice Compliance](enterprise-case-studies/leadership-practice-compliance/README.md)** | 8 pages · 112 visuals | Committee governance: agenda, meeting schedule, attendance, reports and meeting tasks; executive and core reporting compliance; review-submission compliance | Dataverse committee tables + SharePoint report-submission and report-calendar lists; submission, review and meeting plans made with DAX |
 | **[Projects Portfolio](enterprise-case-studies/projects-portfolio/README.md)** | 19 pages · 168 visuals | Strategic project portfolio: revenue vs non-revenue projects, expected revenue, entity and owner profiles, completion by business unit, milestones and monthly updates | Projects, sub-tasks, milestones, monthly updates, target assumptions, entity/department and KPI–objective mapping |
-| **News & Communications** | 9 pages · 93 visuals | Planned vs published news per department and region, execution rate, approval status, engagement | SharePoint news pages and planning lists |
+| **[Project Control Audit](enterprise-case-studies/project-control-audit/README.md)** | 1 page · 20 visuals | Monthly audit of all projects: project score, SPI, empty milestones, real against expected updates | Daily project log in SharePoint + project tables; score made with DAX |
+| **[Report Submission Compliance](enterprise-case-studies/report-submission-compliance/README.md)** | 2 pages · 86 visuals | On-time, late and missing report files of each function, with a score out of 80 points for each file | Content plans and file lists of each function; due dates made with DAX |
+| **[News and Engagement](enterprise-case-studies/news-engagement/README.md)** | 9 pages · 93 visuals | Planned vs published news per department, approval status, views and engagement rate | Workbooks, Dataverse, SharePoint news pages and search |
 | **[Teams Activity](enterprise-case-studies/teams-activity/README.md)** | 3 pages · 24 visuals | User and channel activity across Microsoft Teams, with a metric selector | Microsoft 365 usage reports |
-| **SharePoint Management** | 2 pages | Library inventory and content summary per site | SharePoint REST / site inventory |
+| **[SharePoint Structure](enterprise-case-studies/sharepoint-structure/README.md)** | 2 pages · 6 visuals | Inventory of all sites, libraries and folders, down to 6 levels | SharePoint REST, read by one Power Query scanner |
 | **[Steering Management](enterprise-case-studies/steering-management/README.md)** | 4 pages · 58 visuals | Steering-committee topics, categories and sub-tasks consolidated across teams | SharePoint lists, consolidated in Power Query |
 | **[Strategic Teams & SharePoint Checklist](enterprise-case-studies/teams-sharepoint-checklist/README.md)** | 5 pages · 28 visuals | How far each department's processes are documented in Teams and SharePoint | Process-per-department checklist |
 

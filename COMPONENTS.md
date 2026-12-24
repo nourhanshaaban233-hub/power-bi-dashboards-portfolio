@@ -178,7 +178,7 @@ The table has no relationship with the other tables. It only carries the choice.
 | Format of each measure | Kept | One format, unless you add a dynamic format |
 | Own logic for each choice | No | Yes |
 
-> **Used in:** [Teams Activity](enterprise-case-studies/teams-activity/TECHNICAL.md) and [Chocolate Sales](chocolate-sales-training/TECHNICAL.md).
+> **Used in:** [Teams Activity](enterprise-case-studies/teams-activity/TECHNICAL.md), [Project Control Audit](enterprise-case-studies/project-control-audit/TECHNICAL.md) and [Chocolate Sales](chocolate-sales-training/TECHNICAL.md).
 
 ## 10. Conditional colours
 

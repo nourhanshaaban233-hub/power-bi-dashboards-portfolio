@@ -9,6 +9,10 @@ Production dashboards I designed and built for a multi-entity healthcare group, 
 | 🧭 | **[Steering Management](steering-management/README.md)** | 4 · 58 | What is the steering committee working on, and what is at risk? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html) |
 | ✅ | **[Teams & SharePoint Checklist](teams-sharepoint-checklist/README.md)** | 5 · 28 | How well do departments document and run their processes in Teams & SharePoint? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html) |
 | 💬 | **[Teams Activity](teams-activity/README.md)** | 3 · 24 | Who uses Teams, and which teams and channels are alive? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html) |
+| 🧮 | **[Project Control Audit](project-control-audit/README.md)** | 1 · 20 | Which projects are weak, and who sends no updates? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/project-control-audit/prototype.html) |
+| 📬 | **[Report Submission Compliance](report-submission-compliance/README.md)** | 2 · 86 | Did every function send its reports on time, with the right name? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/report-submission-compliance/prototype.html) |
+| 📰 | **[News and Engagement](news-engagement/README.md)** | 9 · 93 | Which planned news is missing, and what do people read? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/news-engagement/prototype.html) |
+| 🗂️ | **[SharePoint Structure](sharepoint-structure/README.md)** | 2 · 6 | What is in every SharePoint site, and what should be cleaned? | [▶ open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/sharepoint-structure/prototype.html) |
 
 ## The common architecture
 
