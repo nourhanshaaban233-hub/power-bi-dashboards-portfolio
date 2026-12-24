@@ -1,0 +1,28 @@
+table 'Month-Quarter'
+
+	column 'Month-Quarter'
+		dataType: string
+		sortByColumn: 'Month-Quarter Order'
+		sourceColumn: [Value1]
+
+	column 'Month-Quarter Fields'
+		dataType: string
+		isHidden
+		sortByColumn: 'Month-Quarter Order'
+		sourceColumn: [Value2]
+
+	column 'Month-Quarter Order'
+		dataType: int64
+		isHidden
+		sourceColumn: [Value3]
+
+	column Period = IF([Month-Quarter] = "M", "Month", "Quarter")
+		dataType: string
+
+	partition 'Month-Quarter' = calculated
+		mode: import
+		source =
+				{
+				    ("M", NAMEOF('calendar'[Month]), 0),
+				    ("Q", NAMEOF('calendar'[Quarter Year]), 1)
+				}

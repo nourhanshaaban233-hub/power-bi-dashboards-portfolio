@@ -1,0 +1,28 @@
+table Metrics
+
+	column Metrics
+		dataType: string
+		sortByColumn: 'Metrics Order'
+		sourceColumn: [Value1]
+
+	column 'Metrics Fields'
+		dataType: string
+		isHidden
+		sortByColumn: 'Metrics Order'
+		sourceColumn: [Value2]
+
+	column 'Metrics Order'
+		dataType: int64
+		isHidden
+		sourceColumn: [Value3]
+
+	partition Metrics = calculated
+		mode: import
+		source =
+				{
+				    ("Sales", NAMEOF('_Measures'[Sales]), 0),
+				    ("Unit", NAMEOF('_Measures'[Units Sold]), 1),
+				    ("Profit", NAMEOF('_Measures'[Profit]), 2),
+				    ("Profit %", NAMEOF('_Measures'[Sales Margin %]), 3),
+				    ("Shipments", NAMEOF('_Measures'[Shipments]), 4)
+				}

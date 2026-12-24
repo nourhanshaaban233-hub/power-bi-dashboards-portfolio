@@ -1,0 +1,45 @@
+table users
+
+	measure Country_No_Blank = REMOVEFILTERS(users[country])
+
+	column user_id
+		dataType: string
+		sourceColumn: user_id
+
+	column user_gender
+		dataType: string
+		sourceColumn: user_gender
+
+	column user_age
+		dataType: int64
+		sourceColumn: user_age
+
+	column age_group
+		dataType: string
+		sourceColumn: age_group
+
+	column country
+		dataType: string
+		sourceColumn: country
+
+	column location
+		dataType: string
+		sourceColumn: location
+
+	column interests
+		dataType: string
+		sourceColumn: interests
+
+	column Country_Filtered = IF(ISBLANK(users[country]), "Unknown", users[country])
+		dataType: string
+
+	partition users = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Data\users.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"user_id", type text}, {"user_gender", type text}, {"user_age", Int64.Type}, {"age_group", type text}, {"country", type text}, {"location", type text}, {"interests", type text}}),
+				    #"Removed Blank Rows" = Table.SelectRows(#"Changed Type", each not List.IsEmpty(List.RemoveMatchingItems(Record.FieldValues(_), {"", null})))
+				in
+				    #"Removed Blank Rows"

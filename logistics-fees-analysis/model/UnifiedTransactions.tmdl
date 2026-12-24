@@ -1,0 +1,586 @@
+table UnifiedTransactions
+
+	column ID
+		dataType: int64
+		sourceColumn: ID
+
+	column 'IST CODE'
+		dataType: string
+		sourceColumn: IST CODE
+
+	column TruckCode
+		dataType: string
+		sourceColumn: TruckCode
+
+	column FeesName
+		dataType: string
+		sourceColumn: FeesName
+
+	column QuotationNo
+		dataType: string
+		sourceColumn: QuotationNo
+
+	column OperationService
+		dataType: string
+		sourceColumn: OperationService
+
+	column FeesGroup
+		dataType: string
+		sourceColumn: FeesGroup
+
+	column Category
+		dataType: string
+		sourceColumn: Category
+
+	column PaymentRequest
+		dataType: string
+		sourceColumn: PaymentRequest
+
+	column FeesType
+		dataType: string
+		sourceColumn: FeesType
+
+	column FeesID
+		dataType: int64
+		sourceColumn: FeesID
+
+	column EstimatedCurrency
+		dataType: string
+		sourceColumn: EstimatedCurrency
+
+	column EstimatedAmount
+		dataType: int64
+		sourceColumn: EstimatedAmount
+
+	column EstimatedAmountRated
+		dataType: int64
+		sourceColumn: EstimatedAmountRated
+
+	column ActualCurrency
+		dataType: string
+		sourceColumn: ActualCurrency
+
+	column ActualAmount
+		dataType: double
+		sourceColumn: ActualAmount
+
+	column ActualAmountRated
+		dataType: double
+		sourceColumn: ActualAmountRated
+
+	column ActualPostingDate
+		dataType: dateTime
+		sourceColumn: ActualPostingDate
+
+	column AccrualCurrency
+		dataType: string
+		sourceColumn: AccrualCurrency
+
+	column AccrualAmount
+		dataType: double
+		sourceColumn: AccrualAmount
+
+	column AccrualAmountRated
+		dataType: double
+		sourceColumn: AccrualAmountRated
+
+	column AccrualPostingDate
+		dataType: dateTime
+		sourceColumn: AccrualPostingDate
+
+	column CDCurrency
+		dataType: string
+		sourceColumn: CDCurrency
+
+	column CDAmount
+		dataType: int64
+		sourceColumn: CDAmount
+
+	column CDAmountRated
+		dataType: int64
+		sourceColumn: CDAmountRated
+
+	column CDPostingDate
+		dataType: string
+		sourceColumn: CDPostingDate
+
+	column OperationStatus
+		dataType: string
+		sourceColumn: OperationStatus
+
+	column OpenDate
+		dataType: string
+		sourceColumn: OpenDate
+
+	column PLDate
+		dataType: dateTime
+		sourceColumn: PLDate
+
+	column ItemLedgerName
+		dataType: string
+		sourceColumn: ItemLedgerName
+
+	column AccountCode
+		dataType: int64
+		sourceColumn: AccountCode
+
+	column MainClient
+		dataType: string
+		sourceColumn: MainClient
+
+	column ContractCreditParty
+		dataType: string
+		sourceColumn: ContractCreditParty
+
+	column PaymentTerm
+		dataType: string
+		sourceColumn: PaymentTerm
+
+	column CreditVendor
+		dataType: string
+		sourceColumn: CreditVendor
+
+	column UniqueInvoiceNumber
+		dataType: int64
+		sourceColumn: UniqueInvoiceNumber
+
+	column InvoiceNumber
+		dataType: string
+		sourceColumn: InvoiceNumber
+
+	column InvoiceDate
+		dataType: dateTime
+		sourceColumn: InvoiceDate
+
+	column DueDate
+		dataType: dateTime
+		sourceColumn: DueDate
+
+	column PaymentDate
+		dataType: string
+		sourceColumn: PaymentDate
+
+	column InvoiceCurrency
+		dataType: string
+		sourceColumn: InvoiceCurrency
+
+	column ShipmentType
+		dataType: string
+		sourceColumn: ShipmentType
+
+	column ShippingLine
+		dataType: string
+		sourceColumn: ShippingLine
+
+	column Agent
+		dataType: string
+		sourceColumn: Agent
+
+	column Trucker
+		dataType: string
+		sourceColumn: Trucker
+
+	column BLNumber
+		dataType: int64
+		sourceColumn: BLNumber
+
+	column ContainerNumber
+		dataType: string
+		sourceColumn: ContainerNumber
+
+	column ContainerType
+		dataType: string
+		sourceColumn: ContainerType
+
+	column PickupPlace
+		dataType: string
+		sourceColumn: PickupPlace
+
+	column ClientPlanet
+		dataType: string
+		sourceColumn: ClientPlanet
+
+	column POL
+		dataType: string
+		sourceColumn: POL
+
+	column SalesMan
+		dataType: string
+		sourceColumn: SalesMan
+
+	column OperationMan
+		dataType: string
+		sourceColumn: OperationMan
+
+	column BranchStorageLocation
+		dataType: string
+		sourceColumn: BranchStorageLocation
+
+	column Activity
+		dataType: string
+		sourceColumn: Activity
+
+	column CostCenter
+		dataType: string
+		sourceColumn: CostCenter
+
+	column DriverName
+		dataType: string
+		sourceColumn: DriverName
+
+	column DriverFinance365Ref
+		dataType: int64
+		sourceColumn: DriverFinance365Ref
+
+	column TruckType
+		dataType: string
+		sourceColumn: TruckType
+
+	column TruckingOrderCode
+		dataType: int64
+		sourceColumn: TruckingOrderCode
+
+	column PayableID
+		dataType: int64
+		sourceColumn: PayableID
+
+	column Index
+		dataType: int64
+		sourceColumn: Index
+
+	column Type
+		dataType: string
+		sourceColumn: Type
+
+	column 'BI shipping line booking no.'
+		dataType: string
+		sourceColumn: BI shipping line booking no.
+
+	column 'تاريخ التصفية'
+		dataType: string
+		sourceColumn: تاريخ التصفية
+
+	column 'تاريخ اصدار الفاتورة'
+		dataType: string
+		sourceColumn: تاريخ اصدار الفاتورة
+
+	column 'TRUCKER 2'
+		dataType: string
+		sourceColumn: TRUCKER
+
+	column main
+		dataType: string
+		sourceColumn: main
+
+	column sub
+		dataType: string
+		sourceColumn: sub
+
+	column FROM
+		dataType: string
+		sourceColumn: FROM
+
+	column TO
+		dataType: string
+		sourceColumn: TO
+
+	column 'TOTAL REV.'
+		dataType: double
+		sourceColumn: TOTAL REV.
+
+	column 'GROSS PROFIT'
+		dataType: double
+		sourceColumn: GROSS PROFIT
+
+	column 'TOTAL EXP.'
+		dataType: double
+		sourceColumn: TOTAL EXP.
+
+	column TruckDiffFlagColumn =
+			VAR currID  = UnifiedTransactions[IST CODE]
+			VAR currFee = UnifiedTransactions[FeesName]
+			VAR currCar = UnifiedTransactions[GetTruckName]
+			VAR currType = UnifiedTransactions[Type]
+
+			VAR erpTruck =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[GetTruckName] ),
+			        FILTER (
+			            UnifiedTransactions,
+			            UnifiedTransactions[IST CODE] = currID &&
+			            UnifiedTransactions[GetTruckName] = currCar &&
+			            UnifiedTransactions[FeesName] = currFee &&
+			            UnifiedTransactions[Type] = "ERP" &&  Not ISBLANK(UnifiedTransactions[GetTruckName] )
+			        )
+			    )
+
+			VAR cloudTruck =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[GetTruckName] ),
+			        FILTER (
+			            UnifiedTransactions,
+			            UnifiedTransactions[GetTruckName] = currCar &&
+
+			            UnifiedTransactions[IST CODE] = currID &&
+			            UnifiedTransactions[FeesName] = currFee &&
+			            UnifiedTransactions[Type] = "Cloud" &&  Not ISBLANK(UnifiedTransactions[GetTruckName] )
+			        )
+			    )
+
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    ISBLANK ( erpTruck ) && NOT ISBLANK ( cloudTruck ), "Missing in ERP",
+			    NOT ISBLANK ( cloudTruck ) && ISBLANK ( erpTruck ), "Missing in Cloud",
+			    erpTruck <> cloudTruck, "Mismatch",
+			    "Match"
+			)
+		dataType: string
+
+	column AmountDiffFlagColumn =
+			VAR currID  = UnifiedTransactions[IST CODE]
+			VAR currFee = UnifiedTransactions[FeesName]
+			VAR currCar = UnifiedTransactions[GetTruckName]
+			VAR currAmt = UnifiedTransactions[ActualAmount]
+			VAR currType = UnifiedTransactions[Type]
+
+			VAR erpAmt =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[ActualAmount] ),
+			        FILTER (
+			            UnifiedTransactions,
+			            UnifiedTransactions[IST CODE] = currID &&
+			            UnifiedTransactions[FeesName] = currFee &&
+			            UnifiedTransactions[GetTruckName] = currCar &&
+			            UnifiedTransactions[Type] = "ERP"
+			        )
+			    )
+
+			VAR cloudAmt =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[ActualAmount] ),
+			        FILTER (
+			            UnifiedTransactions,
+			            UnifiedTransactions[IST CODE] = currID &&
+			            UnifiedTransactions[FeesName] = currFee &&
+			            UnifiedTransactions[GetTruckName] = currCar &&
+			            UnifiedTransactions[Type] = "Cloud"
+			        )
+			    )
+
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    ISBLANK ( erpAmt ) && NOT ISBLANK ( cloudAmt ), "Missing in ERP",
+			    NOT ISBLANK ( erpAmt ) && ISBLANK ( cloudAmt ), "Missing in Cloud",
+			    erpAmt <> cloudAmt, "Mismatch",
+			    "Match"
+			)
+		dataType: string
+
+	column GetTruckName =
+			If(UnifiedTransactions[Type]="ERP",UnifiedTransactions[TruckCode]  ,
+			UnifiedTransactions[TruckNO])
+		dataType: string
+
+	column TruckNO
+		dataType: string
+		sourceColumn: TruckNO
+
+	column FeesTypeResolved =
+			VAR currID   = UnifiedTransactions[IST CODE]
+			VAR currFee  = UnifiedTransactions[FeesName]
+			VAR currCar  = UnifiedTransactions[GetTruckName]
+			VAR currAmt  = UnifiedTransactions[ActualAmount]
+			VAR currType = UnifiedTransactions[Type]
+
+			-- ERP matches including ActualAmount
+			VAR erpMatches =
+			    FILTER (
+			        UnifiedTransactions,
+			        UnifiedTransactions[IST CODE] = currID &&
+			        UnifiedTransactions[FeesName] = currFee &&
+			        UnifiedTransactions[GetTruckName] = currCar &&
+			        UnifiedTransactions[Type] = "ERP"
+			    )
+
+			VAR matchCount = COUNTROWS ( erpMatches )
+
+			-- Get a deterministic resolved value
+			VAR resolvedFeesType =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[FeesType] ),
+			        erpMatches
+			    )
+
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    currType = "ERP", UnifiedTransactions[FeesType],   -- keep ERP value
+			    matchCount = 0, "Missing",
+			    NOT ISBLANK ( resolvedFeesType ), resolvedFeesType,
+			    "Ambiguous"
+			)
+		dataType: string
+
+	column OperationStatusResolved =
+			VAR currID   = UnifiedTransactions[IST CODE]
+			VAR currFee  = UnifiedTransactions[FeesName]
+			VAR currCar  = UnifiedTransactions[GetTruckName]
+			VAR currType = UnifiedTransactions[Type]
+
+			VAR erpMatches =
+			    FILTER (
+			        UnifiedTransactions,
+			        UnifiedTransactions[IST CODE] = currID &&
+			        UnifiedTransactions[FeesName] = currFee &&
+			        UnifiedTransactions[GetTruckName] = currCar &&
+			        UnifiedTransactions[Type] = "ERP"
+			    )
+
+			VAR resolvedValue =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[OperationStatus] ),
+			        erpMatches
+			    )
+
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    currType = "ERP", UnifiedTransactions[OperationStatus],
+			    ISBLANK ( resolvedValue ), "Missing",
+			    resolvedValue
+			)
+		dataType: string
+
+	column BranchResolved =
+			VAR currID   = UnifiedTransactions[IST CODE]
+			VAR currFee  = UnifiedTransactions[FeesName]
+			VAR currCar  = UnifiedTransactions[GetTruckName]
+			VAR currType = UnifiedTransactions[Type]
+
+			VAR erpMatches =
+			    FILTER (
+			        UnifiedTransactions,
+			        UnifiedTransactions[IST CODE] = currID &&
+			        UnifiedTransactions[FeesName] = currFee &&
+			        UnifiedTransactions[GetTruckName] = currCar &&
+			        UnifiedTransactions[Type] = "ERP"
+			    )
+
+			VAR resolvedValue =
+			    CALCULATE (
+			        FIRSTNONBLANK ( UnifiedTransactions[BranchStorageLocation], 1 ),
+			        erpMatches
+			    )
+
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    currType = "ERP", UnifiedTransactions[BranchStorageLocation],
+			    ISBLANK ( resolvedValue ), "Missing",
+			    resolvedValue
+			)
+		dataType: string
+
+	column PLDateResolved =
+			VAR currID   = UnifiedTransactions[IST CODE]
+			VAR currFee  = UnifiedTransactions[FeesName]
+			VAR currCar  = UnifiedTransactions[GetTruckName]
+			VAR currType = UnifiedTransactions[Type]
+
+			VAR erpMatches =
+			    FILTER (
+			        UnifiedTransactions,
+			        UnifiedTransactions[IST CODE] = currID &&
+			        UnifiedTransactions[FeesName] = currFee &&
+			        UnifiedTransactions[GetTruckName] = currCar &&
+			        UnifiedTransactions[Type] = "ERP"
+			    )
+
+			VAR resolvedValue =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[PLDate] ),
+			        erpMatches
+			    )
+
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    currType = "ERP", UnifiedTransactions[PLDate],
+			    ISBLANK ( resolvedValue ), BLANK(),
+			    resolvedValue
+			)
+		dataType: dateTime
+
+	column InvoiceDateResolved =
+			VAR currID   = UnifiedTransactions[IST CODE]
+			VAR currFee  = UnifiedTransactions[FeesName]
+			VAR currCar  = UnifiedTransactions[GetTruckName]
+			VAR currType = UnifiedTransactions[Type]
+
+			VAR erpMatches =
+			    FILTER (
+			        UnifiedTransactions,
+			        UnifiedTransactions[IST CODE] = currID &&
+			        UnifiedTransactions[FeesName] = currFee &&
+			        UnifiedTransactions[GetTruckName] = currCar &&
+			        UnifiedTransactions[Type] = "ERP"
+			    )
+
+			VAR resolvedValue =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[InvoiceDate] ),
+			        erpMatches
+			    )
+
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    currType = "ERP", UnifiedTransactions[InvoiceDate],
+			    ISBLANK ( resolvedValue ), BLANK(),
+			    resolvedValue
+			)
+		dataType: dateTime
+
+	column CategoryResolved =
+			VAR currID   = UnifiedTransactions[IST CODE]
+			VAR currFee  = UnifiedTransactions[FeesName]
+			VAR currCar  = UnifiedTransactions[GetTruckName]
+			VAR currType = UnifiedTransactions[Type]
+
+			VAR erpMatches =
+			    FILTER (
+			        UnifiedTransactions,
+			        UnifiedTransactions[IST CODE] = currID &&
+			        UnifiedTransactions[FeesName] = currFee &&
+			        UnifiedTransactions[GetTruckName] = currCar &&
+			        UnifiedTransactions[Type] = "ERP"
+			    )
+
+			VAR resolvedValue =
+			    CALCULATE (
+			        MAX ( UnifiedTransactions[Category] ),
+			        erpMatches
+			    )
+
+			RETURN
+			SWITCH (
+			    TRUE(),
+			    currType = "ERP", UnifiedTransactions[Category],
+			    ISBLANK ( resolvedValue ), "Missing",
+			    resolvedValue
+			)
+		dataType: string
+
+	column oldFeesName
+		dataType: string
+		sourceColumn: oldFeesName
+
+	partition UnifiedTransactions = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({ERP, Cloud})
+				in
+				    Source

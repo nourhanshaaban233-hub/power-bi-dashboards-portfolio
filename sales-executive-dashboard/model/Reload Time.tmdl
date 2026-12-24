@@ -1,0 +1,18 @@
+table 'Reload Time'
+
+	measure 'Last Reload' = "Last Reload: " & MAX('Reload Time'[Reload])
+
+	column Reload
+		dataType: dateTime
+		sourceColumn: Reload
+
+	partition 'Reload Time' = m
+		mode: import
+		source =
+				let
+				    Source = DateTime.FixedLocalNow(),
+				    #"Converted to Table" = #table(1, {{Source}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Converted to Table",{{"Column1", "Reload"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Reload", type datetime}})
+				in
+				    #"Changed Type"

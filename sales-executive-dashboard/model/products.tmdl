@@ -1,0 +1,28 @@
+table products
+
+	column Product
+		dataType: string
+		sourceColumn: Product
+
+	column Category
+		dataType: string
+		sourceColumn: Category
+
+	column Price
+		dataType: double
+		sourceColumn: Price
+
+	column Cost
+		dataType: double
+		sourceColumn: Cost
+
+	partition products = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataSource1), null, true),
+				    products_Table = Source{[Item="products",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(products_Table,{{"Cost", type number}, {"Price", type number}, {"Product", type text}, {"Category", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Cost", "Cost"}})
+				in
+				    #"Renamed Columns"

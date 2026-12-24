@@ -56,30 +56,53 @@ The date table is not from a file. It is made with DAX.
 
 ## 3. DAX
 
-**Headcount and rate**
-
-```dax
-TotalEmployees    = COUNT ( DimEmployee[EmployeeID] )
-InactiveEmployees = CALCULATE ( [TotalEmployees], DimEmployee[Attrition] = "yes" )
-% Attrition Rate  = [InactiveEmployees] / [TotalEmployees]
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I1["<b>Input: employees</b><br/>ID, attrition, salary<br/>hire date"]
+    I2["<b>Input: reviews</b><br/>Scores, review date"]
+    A["<b>Layer 1 · Base</b><br/>TotalEmployees<br/>AverageSalary<br/>COUNT, AVERAGE"]
+    B["<b>Layer 1 · Scores</b><br/>Self rating, last review<br/>MAX"]
+    E["<b>Layer 2 · Filter</b><br/>Active, inactive<br/>CALCULATE"]
+    H["<b>Layer 2 · Other link</b><br/>Employees by hire date<br/>and satisfaction<br/>USERELATIONSHIP"]
+    R["<b>Layer 3 · Rate</b><br/>Attrition rate<br/>inactive / total"]
+    O1["<b>Output</b><br/>Cards, hiring trend<br/>attrition charts"]
+    O2["<b>Output</b><br/>Page of<br/>one employee"]
+    I1 --> A --> E --> R --> O1
+    A --> H --> O1
+    I2 --> B --> H
+    H --> O2
+    B --> O2
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I1,I2 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A,B k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class E,H k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class R k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O1,O2 k4
 ```
 
-**Turn on an inactive relationship** for one measure. The hiring trend needs the hire date, not the review date:
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Base** | `TotalEmployees` | `COUNT` | `EmployeeID` | 1,470 |
+| **1 · Base** | `AverageSalary` | `AVERAGE` | `Salary` | Average pay |
+| **1 · Base** | `LastReviewDate` | `IF` `MAX` `BLANK` | `ReviewDate` | A date, or "No Review has happened" |
+| **2 · Filter** | `ActiveEmployees`, `InactiveEmployees` | `CALCULATE` | `TotalEmployees` + `Attrition` | 1,233 and 237 |
+| **2 · Other link** | `TotalEmployeesDate` | `CALCULATE` `USERELATIONSHIP` | `TotalEmployees` + hire date | People by hire year |
+| **2 · Other link** | `JobSatisfaction`, `WorkLifeBalance`… | `CALCULATE` `MAX` `USERELATIONSHIP` | Score + level table | Score from 1 to 5 |
+| **3 · Rate** | `% Attrition Rate` | – | `InactiveEmployees` / `TotalEmployees` | 16.1% |
+| **3 · Rate** | `% Attrition Rate Date` | `DIVIDE` | The same two, by hire date | Rate for each year |
 
-```dax
-TotalEmployeesDate =
-CALCULATE ( [TotalEmployees], USERELATIONSHIP ( DimDate[Date], DimEmployee[HireDate] ) )
+**Why another link?** One date table filters the review date. `USERELATIONSHIP` turns on the hire date for one measure only.
 
-JobSatisfaction =
-CALCULATE (
-    MAX ( FactPerformanceRating[JobSatisfaction] ),
-    USERELATIONSHIP ( FactPerformanceRating[JobSatisfaction], DimSatisfiedLevel[SatisfactionID] )
-)
-```
+`MAX` gives the score of one person in one year. For a group it shows the highest score, not the average.
 
-`MAX` gives the score of one person in one year. For a group of people it shows the highest score, not the average.
+**Date table:** made with `CALENDAR` and `ADDCOLUMNS`, from the first to the last hire year. The financial year starts in April.
 
-**Date table:** `ADDCOLUMNS ( CALENDAR ( … ) )` from the first to the last hire year. The variable `_fiscalStart = 4` moves the financial year.
+The full code is in the **[model folder](model)**, as TMDL files.
 
 ### Common DAX functions
 

@@ -1,0 +1,26 @@
+table 'Parameter 3'
+
+	column Parameter
+		dataType: string
+		sortByColumn: 'Parameter Order'
+		sourceColumn: [Value1]
+
+	column 'Parameter Fields'
+		dataType: string
+		isHidden
+		sortByColumn: 'Parameter Order'
+		sourceColumn: [Value2]
+
+	column 'Parameter Order'
+		dataType: int64
+		isHidden
+		sourceColumn: [Value3]
+
+	partition 'Parameter 3' = calculated
+		mode: import
+		source =
+				{
+				    ("CTR Rate", NAMEOF('ad_events'[CTR Rate]), 0),
+				    ("Engagement Rate", NAMEOF('ad_events'[Engagement Rate]), 1),
+				    ("Conversion Rate", NAMEOF('ad_events'[Conversion Rate]), 2)
+				}

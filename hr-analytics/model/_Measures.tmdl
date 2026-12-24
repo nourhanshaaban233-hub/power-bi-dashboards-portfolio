@@ -1,0 +1,92 @@
+table _Measures
+
+	measure TotalEmployees = COUNT(DimEmployee[EmployeeID])
+		formatString: 0
+
+	measure ActiveEmployees = CALCULATE([TotalEmployees], DimEmployee[Attrition] = "no")
+		formatString: 0
+
+	measure InactiveEmployees = CALCULATE([TotalEmployees], DimEmployee[Attrition] = "yes")
+		formatString: 0
+
+	measure '% Attrition Rate' = [InactiveEmployees] / [TotalEmployees]
+		formatString: 0.0%;-0.0%;0.0%
+
+	measure TotalEmployeesDate = CALCULATE([TotalEmployees], USERELATIONSHIP(DimDate[Date], DimEmployee[HireDate]))
+		formatString: 0
+
+	measure AverageSalary = AVERAGE(DimEmployee[Salary])
+		formatString: \$#,0;-\$#,0;\$#,0
+
+	measure LastReviewDate =
+			IF(
+			MAX(FactPerformanceRating[ReviewDate]) = BLANK(),
+			"No Review has happened",
+			MAX(FactPerformanceRating[ReviewDate])
+			)
+		formatString: mm/dd/yyyy
+
+	measure NextReviewDate =
+			var HireOrReview =
+			    IF(
+			        MAX(FactPerformanceRating[ReviewDate]) = BLANK(),
+			        MAX(DimEmployee[HireDate]) + 365,
+			        MAX(FactPerformanceRating[ReviewDate]) + 365
+			    )
+			Return
+			HireOrReview + 365
+		formatString: Mm/dd/yyyy
+
+	measure JobSatisfaction =
+			CALCULATE(
+			MAX(FactPerformanceRating[JobSatisfaction]),
+			USERELATIONSHIP(FactPerformanceRating[JobSatisfaction], DimSatisfiedLevel[SatisfactionID])
+			)
+		formatString: 0
+		displayFolder: Satisfaction
+
+	measure EnvironmentSatisfaction = MAX(FactPerformanceRating[EnvironmentSatisfaction])
+		formatString: 0
+		displayFolder: Satisfaction
+
+	measure RelationshipSatisfaction =
+			CALCULATE(
+			MAX(FactPerformanceRating[RelationshipSatisfaction]),
+			USERELATIONSHIP(FactPerformanceRating[RelationshipSatisfaction], DimSatisfiedLevel[SatisfactionID])
+			)
+		formatString: 0
+		displayFolder: Satisfaction
+
+	measure WorkLifeBalance =
+			CALCULATE(
+			MAX(FactPerformanceRating[WorkLifeBalance]),
+			USERELATIONSHIP(FactPerformanceRating[WorkLifeBalance], DimSatisfiedLevel[SatisfactionID])
+			)
+		formatString: 0
+		displayFolder: Satisfaction
+
+	measure SelfRating = MAX(FactPerformanceRating[SelfRating])
+		formatString: 0
+		displayFolder: Rating
+
+	measure ManagerRating =
+			CALCULATE(
+			MAX(FactPerformanceRating[ManagerRating]),
+			USERELATIONSHIP(FactPerformanceRating[ManagerRating], DimRatingLevel[RatingID]))
+		formatString: 0
+		displayFolder: Rating
+
+	measure InactiveEmployeesDate = CALCULATE([InactiveEmployees], USERELATIONSHIP(DimEmployee[HireDate], DimDate[Date]))
+		formatString: 0
+
+	measure '% Attrition Rate Date' = DIVIDE([InactiveEmployeesDate], [TotalEmployeesDate])
+		formatString: 0.0%;-0.0%;0.0%
+
+	column Column
+		dataType: int64
+		isHidden
+		sourceColumn: [Column]
+
+	partition _Measures = calculated
+		mode: import
+		source = Row("Column", BLANK())

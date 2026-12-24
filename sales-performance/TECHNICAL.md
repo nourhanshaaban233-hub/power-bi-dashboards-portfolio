@@ -45,23 +45,39 @@ The source was already clean, so no rows are removed. **Next step:** set the dat
 
 ## 3. DAX
 
-The file has no measures. It uses three calculated columns, and the charts add them up:
-
-```dax
-Revenue      = RELATED ( Products[Price] ) * Sales[Units Sold]
-Cost         = RELATED ( Products[Cost] )  * Sales[Units Sold]
-Gross Profit = Sales[Revenue] - Sales[Cost]
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    S0["<b>Input</b><br/>Units sold<br/>price, cost"]
+    S1["<b>Layer 1 · Read</b><br/>Revenue, Cost<br/>RELATED × units"]
+    S2["<b>Layer 2 · Subtract</b><br/>Gross Profit<br/>revenue - cost"]
+    S3["<b>Layer 3 · Add up</b><br/>Total for each bar<br/>SUM"]
+    S4["<b>Output</b><br/>Cards, trend<br/>and rankings"]
+    S0 --> S1 --> S2 --> S3 --> S4
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class S0 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class S1 k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class S2 k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class S3 k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class S4 k4
 ```
 
-`RELATED` reads the price of the product through the relationship, for each row of `Sales`.
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Read** | `Revenue` | `RELATED` | Price of the product × units | Money for each sale |
+| **1 · Read** | `Cost` | `RELATED` | Cost of the product × units | Cost for each sale |
+| **2 · Subtract** | `Gross Profit` | – | `Revenue` - `Cost` | Profit for each sale |
+| **3 · Add up** | Automatic sum in the chart | `SUM` | One of the three columns | $23.3M revenue, $6.5M profit |
 
-**The same with measures.** Nothing is stored in the model, and the format is set once:
+The file has no measures: these are three calculated columns.
 
-```dax
-Revenue Total  = SUMX ( Sales, Sales[Units Sold] * RELATED ( Products[Price] ) )
-Cost Total     = SUMX ( Sales, Sales[Units Sold] * RELATED ( Products[Cost] ) )
-Gross Margin % = DIVIDE ( [Revenue Total] - [Cost Total], [Revenue Total] )
-```
+**Next step, the same with measures:** `SUMX` and `RELATED` give the totals with nothing stored in the model, and `DIVIDE` gives the margin (28%).
+
+The full code is in the **[model folder](model)**, as TMDL files.
 
 ### Common DAX functions
 
@@ -69,8 +85,8 @@ Gross Margin % = DIVIDE ( [Revenue Total] - [Cost Total], [Revenue Total] )
 |---|---|---|
 | `RELATED` | Reads a value from the linked table | Price and cost of the product |
 | `SUM` | Adds a column | The charts use it automatically: revenue, cost, profit |
-| `SUMX` | Calculates each row, then adds | The better version with measures, shown above |
-| `DIVIDE` | Divides, with no error for zero | Gross margin, shown above |
+| `SUMX` | Calculates each row, then adds | The version with measures |
+| `DIVIDE` | Divides, with no error for zero | Gross margin |
 
 ## 4. How each component is made
 

@@ -1,0 +1,111 @@
+table DimEmployee
+
+	column EmployeeID
+		dataType: string
+		sourceColumn: EmployeeID
+
+	column FirstName
+		dataType: string
+		sourceColumn: FirstName
+
+	column LastName
+		dataType: string
+		sourceColumn: LastName
+
+	column Gender
+		dataType: string
+		sourceColumn: Gender
+
+	column Age
+		dataType: int64
+		sourceColumn: Age
+
+	column BusinessTravel
+		dataType: string
+		sourceColumn: BusinessTravel
+
+	column Department
+		dataType: string
+		sourceColumn: Department
+
+	column 'DistanceFromHome (KM)'
+		dataType: int64
+		sourceColumn: DistanceFromHome (KM)
+
+	column State
+		dataType: string
+		sourceColumn: State
+
+	column Ethnicity
+		dataType: string
+		sourceColumn: Ethnicity
+
+	column Education
+		dataType: int64
+		sourceColumn: Education
+
+	column EducationField
+		dataType: string
+		sourceColumn: EducationField
+
+	column JobRole
+		dataType: string
+		sourceColumn: JobRole
+
+	column MaritalStatus
+		dataType: string
+		sourceColumn: MaritalStatus
+
+	column Salary
+		dataType: decimal
+		sourceColumn: Salary
+
+	column StockOptionLevel
+		dataType: int64
+		sourceColumn: StockOptionLevel
+
+	column OverTime
+		dataType: string
+		sourceColumn: OverTime
+
+	column HireDate
+		dataType: dateTime
+		sourceColumn: HireDate
+
+	column Attrition
+		dataType: string
+		sourceColumn: Attrition
+
+	column YearsAtCompany
+		dataType: int64
+		sourceColumn: YearsAtCompany
+
+	column YearsInMostRecentRole
+		dataType: int64
+		sourceColumn: YearsInMostRecentRole
+
+	column YearsSinceLastPromotion
+		dataType: int64
+		sourceColumn: YearsSinceLastPromotion
+
+	column YearsWithCurrManager
+		dataType: int64
+		sourceColumn: YearsWithCurrManager
+
+	column AgeBins
+		dataType: string
+		sourceColumn: AgeBins
+
+	column FullName = DimEmployee[FirstName] & " " & DimEmployee[LastName]
+		dataType: string
+
+	partition DimEmployee = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://assets.datacamp.com/production/repositories/6064/datasets/4d911570b8f76531d5a1f8be6ff19a746bd1be71/Employee.csv"),[Delimiter=",", Columns=23, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"EmployeeID", type text}, {"FirstName", type text}, {"LastName", type text}, {"Gender", type text}, {"Age", Int64.Type}, {"BusinessTravel", type text}, {"Department", type text}, {"DistanceFromHome (KM)", Int64.Type}, {"State", type text}, {"Ethnicity", type text}, {"Education", Int64.Type}, {"EducationField", type text}, {"JobRole", type text}, {"MaritalStatus", type text}, {"Salary", Currency.Type}, {"StockOptionLevel", Int64.Type}, {"OverTime", type text}, {"HireDate", type date}, {"Attrition", type text}, {"YearsAtCompany", Int64.Type}, {"YearsInMostRecentRole", Int64.Type}, {"YearsSinceLastPromotion", Int64.Type}, {"YearsWithCurrManager", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "AgeBins", each if [Age] < 20 then "<20" else if [Age] < 30 then "20-29" else if [Age] < 40 then "30-39" else if [Age] < 50 then "40-49" else "50>")
+				in
+				    #"Added Custom"

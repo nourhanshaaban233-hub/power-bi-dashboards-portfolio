@@ -1,0 +1,19 @@
+table DimEducationLevel
+
+	column EducationLevelID
+		dataType: int64
+		sourceColumn: EducationLevelID
+
+	column EducationLevel
+		dataType: string
+		sourceColumn: EducationLevel
+
+	partition DimEducationLevel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://assets.datacamp.com/production/repositories/6064/datasets/48c153f648e330fad41674c71802f64b64f94598/EducationLevel.csv"),[Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"EducationLevelID", Int64.Type}, {"EducationLevel", type text}})
+				in
+				    #"Changed Type"

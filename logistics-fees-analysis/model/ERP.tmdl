@@ -1,0 +1,276 @@
+table ERP
+
+	column ID
+		dataType: int64
+		sourceColumn: ID
+
+	column 'IST CODE'
+		dataType: string
+		sourceColumn: IST CODE
+
+	column QuotationNo
+		dataType: string
+		sourceColumn: QuotationNo
+
+	column OperationService
+		dataType: string
+		sourceColumn: OperationService
+
+	column FeesGroup
+		dataType: string
+		sourceColumn: FeesGroup
+
+	column Category
+		dataType: string
+		sourceColumn: Category
+
+	column PaymentRequest
+		dataType: string
+		sourceColumn: PaymentRequest
+
+	column FeesType
+		dataType: string
+		sourceColumn: FeesType
+
+	column FeesName
+		dataType: string
+		sourceColumn: FeesName
+
+	column FeesID
+		dataType: int64
+		sourceColumn: FeesID
+
+	column EstimatedCurrency
+		dataType: string
+		sourceColumn: EstimatedCurrency
+
+	column EstimatedAmount
+		dataType: int64
+		sourceColumn: EstimatedAmount
+
+	column EstimatedAmountRated
+		dataType: int64
+		sourceColumn: EstimatedAmountRated
+
+	column ActualCurrency
+		dataType: string
+		sourceColumn: ActualCurrency
+
+	column ActualAmount
+		dataType: double
+		sourceColumn: ActualAmount
+
+	column ActualAmountRated
+		dataType: double
+		sourceColumn: ActualAmountRated
+
+	column ActualPostingDate
+		dataType: dateTime
+		sourceColumn: ActualPostingDate
+
+	column AccrualCurrency
+		dataType: string
+		sourceColumn: AccrualCurrency
+
+	column AccrualAmount
+		dataType: double
+		sourceColumn: AccrualAmount
+
+	column AccrualAmountRated
+		dataType: double
+		sourceColumn: AccrualAmountRated
+
+	column AccrualPostingDate
+		dataType: dateTime
+		sourceColumn: AccrualPostingDate
+
+	column CDCurrency
+		dataType: string
+		sourceColumn: CDCurrency
+
+	column CDAmount
+		dataType: int64
+		sourceColumn: CDAmount
+
+	column CDAmountRated
+		dataType: int64
+		sourceColumn: CDAmountRated
+
+	column CDPostingDate
+		dataType: string
+		sourceColumn: CDPostingDate
+
+	column OperationStatus
+		dataType: string
+		sourceColumn: OperationStatus
+
+	column OpenDate
+		dataType: string
+		sourceColumn: OpenDate
+
+	column PLDate
+		dataType: dateTime
+		sourceColumn: PLDate
+
+	column ItemLedgerName
+		dataType: string
+		sourceColumn: ItemLedgerName
+
+	column AccountCode
+		dataType: int64
+		sourceColumn: AccountCode
+
+	column MainClient
+		dataType: string
+		sourceColumn: MainClient
+
+	column ContractCreditParty
+		dataType: string
+		sourceColumn: ContractCreditParty
+
+	column PaymentTerm
+		dataType: string
+		sourceColumn: PaymentTerm
+
+	column CreditVendor
+		dataType: string
+		sourceColumn: CreditVendor
+
+	column UniqueInvoiceNumber
+		dataType: int64
+		sourceColumn: UniqueInvoiceNumber
+
+	column InvoiceNumber
+		dataType: string
+		sourceColumn: InvoiceNumber
+
+	column InvoiceDate
+		dataType: dateTime
+		sourceColumn: InvoiceDate
+
+	column DueDate
+		dataType: dateTime
+		sourceColumn: DueDate
+
+	column PaymentDate
+		dataType: string
+		sourceColumn: PaymentDate
+
+	column InvoiceCurrency
+		dataType: string
+		sourceColumn: InvoiceCurrency
+
+	column ShipmentType
+		dataType: string
+		sourceColumn: ShipmentType
+
+	column ShippingLine
+		dataType: string
+		sourceColumn: ShippingLine
+
+	column Agent
+		dataType: string
+		sourceColumn: Agent
+
+	column Trucker
+		dataType: string
+		sourceColumn: Trucker
+
+	column BLNumber
+		dataType: int64
+		sourceColumn: BLNumber
+
+	column ContainerNumber
+		dataType: string
+		sourceColumn: ContainerNumber
+
+	column ContainerType
+		dataType: string
+		sourceColumn: ContainerType
+
+	column PickupPlace
+		dataType: string
+		sourceColumn: PickupPlace
+
+	column ClientPlanet
+		dataType: string
+		sourceColumn: ClientPlanet
+
+	column POL
+		dataType: string
+		sourceColumn: POL
+
+	column SalesMan
+		dataType: string
+		sourceColumn: SalesMan
+
+	column OperationMan
+		dataType: string
+		sourceColumn: OperationMan
+
+	column BranchStorageLocation
+		dataType: string
+		sourceColumn: BranchStorageLocation
+
+	column Activity
+		dataType: string
+		sourceColumn: Activity
+
+	column CostCenter
+		dataType: string
+		sourceColumn: CostCenter
+
+	column DriverName
+		dataType: string
+		sourceColumn: DriverName
+
+	column DriverFinance365Ref
+		dataType: int64
+		sourceColumn: DriverFinance365Ref
+
+	column TruckType
+		dataType: string
+		sourceColumn: TruckType
+
+	column TruckingOrderCode
+		dataType: int64
+		sourceColumn: TruckingOrderCode
+
+	column TruckCode
+		dataType: string
+		sourceColumn: TruckCode
+
+	column PayableID
+		dataType: int64
+		sourceColumn: PayableID
+
+	column Source = "ERP"
+		dataType: string
+
+	column Index
+		dataType: int64
+		sourceColumn: Index
+
+	column Type
+		dataType: string
+		sourceColumn: Type
+
+	partition ERP = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Data\ERP.xlsx"), null, true),
+				    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ID", Int64.Type}, {"OperationNo", type text}, {"QuotationNo", type text}, {"OperationService", type text}, {"FeesGroup", type text}, {"Category", type text}, {"PaymentRequest", type text}, {"FeesType", type text}, {"FeesName", type text}, {"FeesID", Int64.Type}, {"EstimatedCurrency", type text}, {"EstimatedAmount", Int64.Type}, {"EstimatedAmountRated", Int64.Type}, {"ActualCurrency", type text}, {"ActualAmount", type number}, {"ActualAmountRated", type number}, {"ActualPostingDate", type date}, {"AccrualCurrency", type text}, {"AccrualAmount", type number}, {"AccrualAmountRated", type number}, {"AccrualPostingDate", type date}, {"CDCurrency", type text}, {"CDAmount", Int64.Type}, {"CDAmountRated", Int64.Type}, {"CDPostingDate", type any}, {"OperationStatus", type text}, {"OpenDate", type any}, {"PLDate", type date}, {"ItemLedgerName", type text}, {"AccountCode", Int64.Type}, {"MainClient", type text}, {"ContractCreditParty", type text}, {"PaymentTerm", type text}, {"CreditVendor", type text}, {"UniqueInvoiceNumber", Int64.Type}, {"InvoiceNumber", type text}, {"TaxID", Int64.Type}, {"SubledgerCode", Int64.Type}, {"InvoiceDate", type date}, {"DueDate", type date}, {"PaymentDate", type any}, {"InvoiceCurrency", type text}, {"ShipmentType", type text}, {"ShippingLine", type text}, {"Agent", type any}, {"Trucker", type text}, {"BLNumber", Int64.Type}, {"ContainerNumber", type text}, {"ContainerType", type text}, {"PickupPlace", type text}, {"ClientPlanet", type text}, {"POL", type text}, {"SalesMan", type text}, {"OperationMan", type text}, {"BranchStorageLocation", type text}, {"Activity", type text}, {"CostCenter", type text}, {"DriverName", type text}, {"DriverFinance365Ref", Int64.Type}, {"TruckType", type text}, {"TruckingOrderCode", Int64.Type}, {"TruckCode", type text}, {"PayableID", Int64.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"OperationNo", "IST CODE"}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Renamed Columns",null,"Other",Replacer.ReplaceValue,{"TruckCode"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Replaced Value",{"SubledgerCode", "TaxID"}),
+				    #"Added Index" = Table.AddIndexColumn(#"Removed Columns", "Index", 0, 1, Int64.Type),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Added Index",{"ID", "IST CODE", "TruckCode", "FeesName", "QuotationNo", "OperationService", "FeesGroup", "Category", "PaymentRequest", "FeesType", "FeesID", "EstimatedCurrency", "EstimatedAmount", "EstimatedAmountRated", "ActualCurrency", "ActualAmount", "ActualAmountRated", "ActualPostingDate", "AccrualCurrency", "AccrualAmount", "AccrualAmountRated", "AccrualPostingDate", "CDCurrency", "CDAmount", "CDAmountRated", "CDPostingDate", "OperationStatus", "OpenDate", "PLDate", "ItemLedgerName", "AccountCode", "MainClient", "ContractCreditParty", "PaymentTerm", "CreditVendor", "UniqueInvoiceNumber", "InvoiceNumber", "InvoiceDate", "DueDate", "PaymentDate", "InvoiceCurrency", "ShipmentType", "ShippingLine", "Agent", "Trucker", "BLNumber", "ContainerNumber", "ContainerType", "PickupPlace", "ClientPlanet", "POL", "SalesMan", "OperationMan", "BranchStorageLocation", "Activity", "CostCenter", "DriverName", "DriverFinance365Ref", "TruckType", "TruckingOrderCode", "PayableID", "Index"}),
+				    #"Added Custom" = Table.AddColumn(#"Reordered Columns", "Type", each "ERP"),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Added Custom","OFFICIEL RECEIPT","OFFICIEL RECEIPT",Replacer.ReplaceText,{"Category"})
+
+
+				in
+				    #"Replaced Value1"

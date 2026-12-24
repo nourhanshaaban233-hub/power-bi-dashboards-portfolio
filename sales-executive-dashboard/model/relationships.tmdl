@@ -1,0 +1,11 @@
+relationship 'shipments Sales Person to people'
+	fromColumn: shipments.'Sales Person'
+	toColumn: people.'Sales person'
+
+relationship 'shipments Product to products'
+	fromColumn: shipments.Product
+	toColumn: products.Product
+
+relationship 'shipments Date to calendar'
+	fromColumn: shipments.Date
+	toColumn: calendar.Date

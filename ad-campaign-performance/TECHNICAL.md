@@ -49,24 +49,49 @@ flowchart LR
 
 ## 3. DAX
 
-**Count one kind of event:**
-
-```dax
-Impressions = COUNTROWS ( FILTER ( ad_events, ad_events[event_type] = "Impression" ) )
-Clicks      = COUNTROWS ( FILTER ( ad_events, ad_events[event_type] = "Click" ) )
-Engagements = [Clicks] + [Shares] + [Comments]
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["<b>Input: events</b><br/>1 row for each view<br/>click, share…"]
+    I2["<b>Input: campaigns</b><br/>Budget"]
+    A["<b>Layer 1 · Count</b><br/>Impressions, Clicks<br/>Comments, Shares<br/>Purchases<br/>COUNTROWS, FILTER"]
+    B["<b>Layer 2 · Add</b><br/>Engagements<br/>clicks + shares<br/>+ comments"]
+    R["<b>Layer 3 · Rate</b><br/>CTR, engagement<br/>conversion, purchase"]
+    M["<b>Layer 1 · Budget</b><br/>SUM"]
+    V["<b>Layer 2 · Average</b><br/>Budget per campaign<br/>DIVIDE"]
+    P["<b>Field parameters</b><br/>The reader chooses<br/>NAMEOF"]
+    O["<b>Output</b><br/>Cards and<br/>8 visuals"]
+    I --> A --> B --> R --> P --> O
+    A --> R
+    I2 --> M --> V --> O
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I,I2 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A,M k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B,P k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class R,V k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O k4
 ```
 
-**Rates:** `CTR Rate` is clicks / impressions, `Engagement Rate` is engagements / impressions, `Purchase Rate` is purchases / impressions, and `Conversion Rate` is purchases / clicks.
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Count** | `Impressions`, `Clicks`, `Comments`, `Shares`, `Purchases` | `COUNTROWS` `FILTER` | `event_type` | Number of events: 340K views, 40K clicks |
+| **1 · Budget** | `Total Budget` | `SUM` | `campaigns` | $2.54M |
+| **2 · Add** | `Engagements` | – | `Clicks` + `Shares` + `Comments` | 46K |
+| **2 · Average** | `Avg. Budget per Campaign` | `DIVIDE` `COUNTROWS` | `Total Budget`, campaigns | $50.7K |
+| **3 · Rate** | `CTR Rate` | – | `Clicks` / `Impressions` | 11.8% |
+| **3 · Rate** | `Engagement Rate` | – | `Engagements` / `Impressions` | 13.6% |
+| **3 · Rate** | `Conversion Rate` | – | `Purchases` / `Clicks` | 5.07% |
+| **3 · Rate** | `Purchase Rate` | – | `Purchases` / `Impressions` | 0.60% |
+| **Column** | `Hour of Day` | `HOUR` | `timestamp` | 0 to 23 |
+| **Column** | `Country_Filtered` | `IF` `ISBLANK` | `country` | The country, or "Unknown" |
 
-**A faster way** to write the same count. The filter works on one column and not on the whole table:
+**Faster:** `CALCULATE` with a filter on one column gives the same count as `FILTER` on the whole table, and reads less data.
 
-```dax
-Impressions = CALCULATE ( COUNTROWS ( ad_events ), ad_events[event_type] = "Impression" )
-CTR Rate    = DIVIDE ( [Clicks], [Impressions] )
-```
-
-**Calculated columns:** `Hour of Day = HOUR ( ad_events[timestamp] )` for the hour chart, and `Country_Filtered` changes an empty country to "Unknown".
+The full code is in the **[model folder](model)**, as TMDL files.
 
 ### Common DAX functions
 
@@ -84,14 +109,28 @@ CTR Rate    = DIVIDE ( [Clicks], [Impressions] )
 
 This is the main idea of the page: three small switches change eight visuals.
 
-```dax
-Parameter =
-{
-    ( "Comments",        NAMEOF ( 'ad_events'[Comments] ),        0 ),
-    ( "Impressions",     NAMEOF ( 'ad_events'[Impressions] ),     1 ),
-    ( "Purchase Rate",   NAMEOF ( 'ad_events'[Purchase Rate] ),   2 ),
-    ( "Engagement Rate", NAMEOF ( 'ad_events'[Engagement Rate] ), 3 )
-}
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    A["<b>Input: button slicer</b><br/>Comments, Impressions<br/>Purchase or Engagement Rate"]
+    B["<b>Parameter table</b><br/>Name, field, order<br/>NAMEOF"]
+    C0["<b>Output: 3 visuals</b><br/>Card, gender, age"]
+    C1["<b>Output: 2 visuals</b><br/>Weekday, country"]
+    C2["<b>Output: 3 visuals</b><br/>2 matrices, hour"]
+    X["<b>Title of the chart</b><br/>Shows the choice"]
+    A --> B
+    B --> C0
+    B --> C1
+    B --> C2
+    B --> X
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class A k0
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class X k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class C0,C1,C2 k4
 ```
 
 | Parameter | Measures to choose | Visuals that change |
@@ -124,7 +163,7 @@ Parameter =
 | `timestamp` is the biggest column, about 12 MB | Date and time together have very many different values | Keep a date column and an hour column |
 | `Time Hour` adds about 2.8 MB | `Hour of Day` already gives the hour | Remove it |
 | `event_id` is not used in a visual | A column with only unique values can't be made small | Remove it |
-| `FILTER` on the whole table | It reads 400,000 rows for each measure | Use the faster form in part 3 |
+| `FILTER` on the whole table | It reads 400,000 rows for each measure | Use `CALCULATE` with a filter on one column |
 
 ## 7. Known limits
 

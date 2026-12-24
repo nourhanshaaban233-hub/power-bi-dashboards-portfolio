@@ -1,0 +1,84 @@
+table ad_events
+
+	measure Impressions = COUNTROWS(FILTER(ad_events,ad_events[event_type] = "Impression"))
+		formatString: 0
+
+	measure Clicks = COUNTROWS(FILTER(ad_events,ad_events[event_type] = "Click"))
+		formatString: 0
+
+	measure Shares = COUNTROWS(FILTER(ad_events,ad_events[event_type] = "Share"))
+		formatString: 0
+
+	measure Purchases = COUNTROWS(FILTER(ad_events,ad_events[event_type] = "Purchase"))
+		formatString: 0
+
+	measure Engagements = [Clicks]+[Shares]+[Comments]
+		formatString: 0
+
+	measure Comments = COUNTROWS(FILTER(ad_events,ad_events[event_type]= "Comment"))
+		formatString: 0
+
+	measure 'Total Budget' = SUM(campaigns[total_budget])
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+
+	measure 'Purchase Rate' = ([Purchases]/[Impressions]) *100
+		formatString: 0.00%;-0.00%;0.00%
+
+	measure 'CTR Rate' = ([Clicks]/[Impressions]) * 100
+		formatString: 0.00%;-0.00%;0.00%
+
+	measure 'Avg. Budget per Campaign' = DIVIDE([Total Budget], COUNTROWS(campaigns))
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+
+	measure 'Conversion Rate' = ([Purchases]/[Clicks]) * 100
+		formatString: 0.00%;-0.00%;0.00%
+
+	measure 'Engagement Rate' = ([Engagements]/[Impressions]) * 100
+		formatString: 0.0%;-0.0%;0.0%
+
+	column event_id
+		dataType: int64
+		sourceColumn: event_id
+
+	column ad_id
+		dataType: int64
+		sourceColumn: ad_id
+
+	column user_id
+		dataType: string
+		sourceColumn: user_id
+
+	column timestamp
+		dataType: dateTime
+		sourceColumn: timestamp
+
+	column day_of_week
+		dataType: string
+		sourceColumn: day_of_week
+
+	column event_type
+		dataType: string
+		sourceColumn: event_type
+
+	column 'Time Hour'
+		dataType: dateTime
+		sourceColumn: Time Hour
+
+	column 'Hour of Day' = HOUR(ad_events[timestamp])
+		dataType: int64
+
+	partition ad_events = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Data\ad_events.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"event_id", Int64.Type}, {"ad_id", Int64.Type}, {"user_id", type text}, {"timestamp", type datetime}, {"day_of_week", type text}, {"time_of_day", type text}, {"event_type", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"time_of_day"}),
+				    #"Duplicated Column" = Table.DuplicateColumn(#"Removed Columns", "timestamp", "timestamp - Copy"),
+				    #"Split Column by Delimiter" = Table.SplitColumn(Table.TransformColumnTypes(#"Duplicated Column", {{"timestamp - Copy", type text}}, "en-US"), "timestamp - Copy", Splitter.SplitTextByEachDelimiter({" "}, QuoteStyle.Csv, false), {"timestamp - Copy.1", "timestamp - Copy.2"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Split Column by Delimiter",{{"timestamp - Copy.1", type date}, {"timestamp - Copy.2", type time}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Changed Type1",{"timestamp - Copy.1"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns1",{{"timestamp - Copy.2", "Time Hour"}})
+				in
+				    #"Renamed Columns"

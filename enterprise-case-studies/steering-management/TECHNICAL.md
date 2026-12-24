@@ -4,7 +4,7 @@
 
 4 pages · 2 field parameters · drill-through · no bookmarks.
 
-> **What is real here.** Pages, visuals, buttons and parameters are listed from my report. The report is private, so the code blocks marked **Pattern** show the technique with simple names. They are not a copy of the private file.
+> **What is real here.** Pages, visuals, buttons and parameters are listed from my report. The report is private, so its code is not published. The diagrams show the layers, the functions, the input and the output.
 
 ## 1. Model
 
@@ -48,17 +48,39 @@ The queries of this report are private, so this part shows the main steps and no
 
 ## 3. DAX
 
-| Measure | What it does |
-|---|---|
-| `TopicsThisMonth` | Topics chosen for the meeting of this month |
-| `ClosedTopics` | Topics that are closed |
-| `CountUpdates` | Updates in the chosen period |
-
-```dax
--- Pattern
-Closed Topics =
-CALCULATE ( DISTINCTCOUNT ( Topics[TopicID] ), Topics[Discussion Status] = "Closed" )
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["<b>Input: topics</b><br/>Status, priority<br/>month"]
+    I2["<b>Input: updates</b><br/>1 row for each update"]
+    A["<b>Layer 1 · Count</b><br/>Topics<br/>DISTINCTCOUNT"]
+    B["<b>Layer 2 · Filter</b><br/>This month, closed<br/>CALCULATE"]
+    U["<b>Layer 1 · Count</b><br/>Updates<br/>COUNTROWS"]
+    P["<b>Field parameter</b><br/>Sector, category<br/>priority…"]
+    O["<b>Output</b><br/>Cards, bars<br/>and rings"]
+    I --> A --> B --> O
+    I2 --> U --> P --> O
+    A --> P
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I,I2 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A,U k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class P k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O k4
 ```
+
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Count** | Number of topics | `DISTINCTCOUNT` | Topic ID | Topics, each one once |
+| **1 · Count** | `CountUpdates` | `COUNTROWS` | Updates + dates | Number of updates |
+| **2 · Filter** | `TopicsThisMonth` | `CALCULATE` | Topics + month | Topics of the meeting |
+| **2 · Filter** | `ClosedTopics` | `CALCULATE` | Topics + status | Closed topics |
+
+The formulas are private. The measures and pages are from the report. The functions are the usual ones for this kind of measure.
 
 ### Common DAX functions
 

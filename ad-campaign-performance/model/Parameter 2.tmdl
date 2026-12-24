@@ -1,0 +1,26 @@
+table 'Parameter 2'
+
+	column Parameter
+		dataType: string
+		sortByColumn: 'Parameter Order'
+		sourceColumn: [Value1]
+
+	column 'Parameter Fields'
+		dataType: string
+		isHidden
+		sortByColumn: 'Parameter Order'
+		sourceColumn: [Value2]
+
+	column 'Parameter Order'
+		dataType: int64
+		isHidden
+		sourceColumn: [Value3]
+
+	partition 'Parameter 2' = calculated
+		mode: import
+		source =
+				{
+				    ("Impressions", NAMEOF('ad_events'[Impressions]), 0),
+				    ("Purchases", NAMEOF('ad_events'[Purchases]), 1),
+				    ("Engagements", NAMEOF('ad_events'[Engagements]), 2)
+				}

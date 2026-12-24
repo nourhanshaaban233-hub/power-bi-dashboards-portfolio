@@ -1,0 +1,468 @@
+table _Measures
+
+	measure 'Total sales person' = DISTINCTCOUNT(shipments[Sales Person])
+		formatString: 0
+		displayFolder: Sales
+
+	measure Sales = SUM(shipments[Sales])
+		formatString: #,0.00
+		displayFolder: Sales
+
+	measure 'Sales MTD' =
+			    CALCULATE(
+			[Sales],
+			DATESMTD('calendar'[Date])
+			)
+		displayFolder: Sales
+
+	measure 'Sales PMTD' =
+			    CALCULATE(
+			[Sales MTD],
+			DATEADD('calendar'[Date], -1, MONTH)
+			)
+		displayFolder: Sales
+
+	measure Profit = [Sales] - [Cost]
+		displayFolder: Profit
+
+	measure 'Sales Margin %' = DIVIDE([Profit],[Sales])
+		displayFolder: Sales
+
+	measure 'Profit MTD' =
+			    CALCULATE(
+			[Profit],
+			DATESMTD('calendar'[Date])
+			)
+		displayFolder: Profit
+
+	measure 'Profit % MTD' =
+			    CALCULATE(
+			[Sales Margin %],
+			DATESMTD('calendar'[Date])
+			)
+		displayFolder: Profit
+
+	measure 'Profit PMTD' =
+			    CALCULATE(
+			[Profit MTD],
+			DATEADD('calendar'[Date], -1, MONTH)
+			)
+		displayFolder: Profit
+
+	measure 'Prev Profit % MTD' =
+			    CALCULATE(
+			[Profit % MTD],
+			DATEADD('calendar'[Date], -1, MONTH)
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Profit
+
+	measure Cost =
+			      CALCULATE(
+			    SUMX(shipments,shipments[Units] * RELATED(products[Cost])
+			    )
+			)
+		formatString: #,0.0
+		displayFolder: Cost
+
+	measure 'Employee Ranking' =
+			    RANKX(
+			    ALLSELECTED(people[Sales person]),
+			    [Sales]
+			)
+		formatString: 0
+		displayFolder: Rank
+
+	measure Rank1_Name =
+			// Calculate the name of the top-ranked salesperson.
+
+			// Define a variable 'RankTbl' to store a table that includes each salesperson and their corresponding rank based on sales performance.
+			VAR RankTbl =
+			    ADDCOLUMNS(
+			        ALLSELECTED(people[Sales person]),  // Consider all selected salespersons.
+			        "@Rank",                            // Add a column named '@Rank'.
+			            RANKX(
+			                ALLSELECTED(people[Sales person]),  // Calculate rank across all selected salespersons.
+			                [Sales]                           // Based on their total sales.
+			            )
+			    )
+
+			// Define a variable 'Rank1Employee' to find the name of the salesperson ranked number 1.
+			VAR Rank1Employee =
+			    CALCULATE(
+			        MAX(people[Sales person]),  // Find the maximum (which will be unique) salesperson name from the 'people' table.
+			        FILTER(
+			            RankTbl,             // Filter the 'RankTbl' to include only rows where the rank is 1.
+			            [@Rank] = 1
+			        )
+			    )
+
+			// Return the name of the top-ranked salesperson.
+			RETURN
+			    Rank1Employee
+		displayFolder: Rank
+
+	measure Rank2_Name =
+			VAR RankTbl =
+			    ADDCOLUMNS(
+			        ALLSELECTED(people[Sales person]),
+			        "@Rank",
+			            RANKX(
+			                ALLSELECTED(people[Sales person]),
+			                [Sales]
+			            )
+			    )
+
+			VAR Rank2Employee =
+			    CALCULATE(
+			        MAX(people[Sales person]),
+			        FILTER(
+			            RankTbl,
+			            [@Rank] = 2
+			        )
+			    )
+
+			RETURN
+			    Rank2Employee
+		displayFolder: Rank
+
+	measure Rank3_Name =
+			VAR RankTbl =
+			    ADDCOLUMNS(
+			        ALLSELECTED(people[Sales person]),
+			        "@Rank",
+			            RANKX(
+			                ALLSELECTED(people[Sales person]),
+			                [Sales]
+			            )
+			    )
+
+			VAR Rank3Employee =
+			    CALCULATE(
+			        MAX(people[Sales person]),
+			        FILTER(
+			            RankTbl,
+			            [@Rank] = 3
+			        )
+			    )
+
+			RETURN
+			    Rank3Employee
+		displayFolder: Rank
+
+	measure Sales2 = SUM(shipments[Sales])
+		displayFolder: Sales
+
+	measure 'MTD Variance %' =
+			    DIVIDE(
+			    ([Sales MTD] - [Sales PMTD]),
+			    [Sales PMTD],
+			    0
+			)
+		displayFolder: Variance
+
+	measure 'MTD Profit Variance %' =
+			    DIVIDE(
+			    ([Profit MTD] - [Profit PMTD]),
+			    [Profit PMTD],
+			    0
+			)
+		displayFolder: Variance
+
+	measure 'Variance Profit %' = [Profit % MTD] - [Prev Profit % MTD]
+		displayFolder: Variance
+
+	measure 'Average Sales' =
+			    CALCULATE(
+			    AVERAGEX(shipments,
+			            AVERAGE(shipments[Sales])),
+			            ALL('calendar'[Month-Year])
+
+			)
+		displayFolder: Sales
+
+	measure 'Units Sold' = SUM(shipments[Units])
+		formatString: #,0
+		displayFolder: Units
+
+	measure 'Unit Sold MTD' =
+			    CALCULATE(
+			[Units Sold],
+			DATESMTD('calendar'[Date])
+			)
+		formatString: 0
+		displayFolder: Units
+
+	measure 'Prev Unit Sold MTD' =
+			    CALCULATE(
+			[Unit Sold MTD],
+			DATEADD('calendar'[Date], -1, MONTH)
+			)
+		formatString: 0
+		displayFolder: Units
+
+	measure 'MTD Unit Sold Variance %' =
+			    DIVIDE(
+			    ([Unit Sold MTD] - [Prev Unit Sold MTD]),
+			    [Prev Unit Sold MTD],
+			    0
+			)
+		displayFolder: Variance
+
+	measure 'Rank 2 Sales' =
+			VAR RankTbl =
+			    ADDCOLUMNS(
+			        ALLSELECTED(people[Sales person]),
+			        "@Rank",
+			            RANKX(
+			                ALLSELECTED(people[Sales person]),
+			                [Sales]
+			            )
+			    )
+
+			VAR Rank2Sales =
+			    CALCULATE(
+			        SUM(shipments[Sales]),
+			        FILTER(
+			            RankTbl,
+			            [@Rank] = 2
+			        )
+			    )
+
+			RETURN
+			    Rank2Sales
+		displayFolder: Rank
+
+	measure Shipments = COUNTROWS(shipments)
+		formatString: #,0
+		displayFolder: Units
+
+	measure 'Low-box shipments' =
+			    CALCULATE(
+			    COUNTROWS(shipments),
+			    shipments[Units] < 50
+			)
+		formatString: 0
+		displayFolder: Units
+
+	measure 'Low-box description' = "Those are the shipments with box count under 50"
+		displayFolder: Units
+
+	measure 'Rank 1 Sales' =
+			// Calculate the total sales for the top-ranked salesperson.
+
+			// Define a variable 'RankTbl' to store a table that includes each salesperson and their corresponding rank based on sales performance.
+			VAR RankTbl =
+			    ADDCOLUMNS(
+			        ALLSELECTED(people[Sales person]),  // Consider all selected salespersons.
+			        "@Rank",                            // Add a column named '@Rank'.
+			            RANKX(
+			                ALLSELECTED(people[Sales person]),  // Calculate rank across all selected salespersons.
+			                [Sales]                           // Based on their total sales.
+			            )
+			    )
+
+			// Define a variable 'Rank1Sales' to calculate the total sales for the salesperson ranked number 1.
+			VAR Rank1Sales =
+			    CALCULATE(
+			        SUM(shipments[Sales]),    // Calculate the sum of sales from the 'shipments' table.
+			        FILTER(
+			            RankTbl,             // Filter the 'RankTbl' to include only rows where the rank is 1.
+			            [@Rank] = 1
+			        )
+			    )
+
+			// Return the total sales for the top-ranked salesperson.
+			RETURN
+			    Rank1Sales
+		displayFolder: Rank
+
+	measure 'Rank 3 Sales' =
+			VAR RankTbl =
+			    ADDCOLUMNS(
+			        ALLSELECTED(people[Sales person]),
+			        "@Rank",
+			            RANKX(
+			                ALLSELECTED(people[Sales person]),
+			                [Sales]
+			            )
+			    )
+
+			VAR Rank3Sales =
+			    CALCULATE(
+			        SUM(shipments[Sales]),
+			        FILTER(
+			            RankTbl,
+			            [@Rank] = 3
+			        )
+			    )
+
+			RETURN
+			    Rank3Sales
+		displayFolder: Rank
+
+	measure 'Max Shipments' = [Shipments]
+		formatString: 0
+		displayFolder: Units
+
+	measure 'Sales YTD' =
+			    CALCULATE(
+			    [Sales],
+			    DATESYTD('calendar'[Date])
+			)
+		displayFolder: Sales
+
+	measure 'Sales QTD' =
+			    CALCULATE(
+			    [Sales],
+			    DATESQTD('calendar'[Date])
+			)
+		displayFolder: Sales
+
+	measure 'Sales PQTD' =
+			    CALCULATE(
+			    [Sales QTD],
+			    DATEADD('calendar'[Date], -1, QUARTER)
+			)
+		displayFolder: Sales
+
+	measure 'Sales PYTD' =
+			    CALCULATE(
+			    [Sales YTD],
+			    DATEADD('calendar'[Date], -1, YEAR)
+			)
+		displayFolder: Sales
+
+	measure 'Sales Growth %' =
+			IF (
+			    [Sales YTD] <> 0,
+			    DIVIDE([Sales YTD] - [Sales PYTD], [Sales PYTD], 0),
+			    BLANK()
+			)
+		displayFolder: Sales
+
+	measure 'Sales Q Growth %' =
+			IF (
+			    [Sales QTD] <> 0,
+			    DIVIDE([Sales QTD] - [Sales PQTD], [Sales PQTD], 0),
+			    BLANK()
+			)
+		displayFolder: Sales
+
+	measure 'Sales M Growth %' =
+			IF (
+			    [Sales MTD] <> 0,
+			    DIVIDE([Sales MTD] - [Sales PMTD], [Sales PMTD], 0),
+			    BLANK()
+			)
+		displayFolder: Sales
+
+	measure 'Max Sales Weekly Color' =
+			VAR _maxSales =
+			       MAXX(
+			        ALL('calendar'[Weekday Name], 'calendar'[Weekday]),
+			        [Sales]
+			    )
+
+
+			RETURN
+			    IF(
+			        [Sales] = _maxSales, "#5347CE" ,
+			        "#E7EBEF"
+			        )
+		displayFolder: Sales
+
+	measure 'Profit YTD' =
+			    CALCULATE(
+			[Profit],
+			DATESYTD('calendar'[Date])
+			)
+		displayFolder: Profit
+
+	measure 'Unit Sold YTD' =
+			    CALCULATE(
+			[Units Sold],
+			DATESYTD('calendar'[Date])
+			)
+		formatString: 0
+		displayFolder: Units
+
+	measure 'Unit Sold PYTD' =
+			    CALCULATE(
+			[Unit Sold YTD],
+			DATEADD('calendar'[Date], -1, YEAR)
+			)
+		formatString: 0
+		displayFolder: Units
+
+	measure 'Profit Growth %' =
+			IF (
+			    [Profit YTD] <> 0,
+			    DIVIDE([Profit YTD] - [Profit PYTD], [Profit PYTD], 0),
+			    BLANK()
+			)
+		displayFolder: Profit
+
+	measure 'Profit PYTD' =
+			    CALCULATE(
+			    [Profit YTD],
+			    DATEADD('calendar'[Date], -1, YEAR)
+			)
+		displayFolder: Profit
+
+	measure 'Unit Sold Growth %' =
+			IF (
+			    [Unit Sold YTD] <> 0,
+			    DIVIDE([Unit Sold YTD] - [Unit Sold PYTD], [Unit Sold PYTD], 0),
+			    BLANK()
+			)
+		displayFolder: Units
+
+	measure 'Cost YTD' =
+			CALCULATE(
+			    [Cost],
+			    DATESYTD('calendar'[Date])
+			)
+		displayFolder: Cost
+
+	measure 'Cost PYTD' =
+			    CALCULATE(
+			    [Cost YTD],
+			    DATEADD('calendar'[Date], -1, QUARTER)
+			)
+		displayFolder: Cost
+
+	measure 'Cost Growth %' =
+			        IF([Cost YTD] <> 0,
+			DIVIDE([Cost YTD] - [Cost PYTD],  [Cost PYTD], 0),
+			BLANK()
+			)
+		displayFolder: Cost
+
+	measure 'Max Sales Category Color' =
+			VAR _maxSales =
+			       MAXX(
+			        ALL(products[Category]),
+			        [Sales]
+			    )
+
+
+			RETURN
+			    IF(
+			        [Sales] = _maxSales, "#5347CE" ,
+			        "#E7EBEF"
+			        )
+		displayFolder: Sales
+
+	measure 'Title Sales Month Quarter' = "Sales per Team by " & MAX('Month-Quarter'[Period])
+		displayFolder: Sales
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WMlSKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", Int64.Type}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"

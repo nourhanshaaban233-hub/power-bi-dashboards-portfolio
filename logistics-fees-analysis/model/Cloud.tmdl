@@ -1,0 +1,169 @@
+table Cloud
+
+	column 'BI shipping line booking no.'
+		dataType: string
+		sourceColumn: BI shipping line booking no.
+
+	column 'تاريخ التصفية'
+		dataType: string
+		sourceColumn: تاريخ التصفية
+
+	column 'تاريخ اصدار الفاتورة'
+		dataType: string
+		sourceColumn: تاريخ اصدار الفاتورة
+
+	column 'IST CODE'
+		dataType: string
+		sourceColumn: IST CODE
+
+	column TRUCKER
+		dataType: string
+		sourceColumn: TRUCKER
+
+	column TruckNO
+		dataType: string
+		sourceColumn: TruckNO
+
+	column main
+		dataType: string
+		sourceColumn: main
+
+	column sub
+		dataType: string
+		sourceColumn: sub
+
+	column FROM
+		dataType: string
+		sourceColumn: FROM
+
+	column TO
+		dataType: string
+		sourceColumn: TO
+
+	column 'TOTAL REV.'
+		dataType: double
+		sourceColumn: TOTAL REV.
+
+	column 'GROSS PROFIT'
+		dataType: double
+		sourceColumn: GROSS PROFIT
+
+	column 'TOTAL EXP.'
+		dataType: double
+		sourceColumn: TOTAL EXP.
+
+	column oldFeesName
+		dataType: string
+		sourceColumn: oldFeesName
+
+	column ActualAmount
+		dataType: double
+		sourceColumn: ActualAmount
+
+	column Source = "Cloud"
+		dataType: string
+
+	column Type
+		dataType: string
+		sourceColumn: Type
+
+	column BranchStorageLocation
+		dataType: string
+		sourceColumn: BranchStorageLocation
+
+	column FeesName
+		dataType: string
+		sourceColumn: FeesName
+
+	column Category
+		dataType: string
+		sourceColumn: Category
+
+	column FeesType
+		dataType: string
+		sourceColumn: FeesType
+
+	partition Cloud = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Data\Trucking Online.xlsx"), null, true),
+				    Table1_Table = Source{[Item="Table1",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Table1_Table,{{"final approve", type text}, {"CRM", type text}, {"IST CODE", type text}, {"ERP", Int64.Type}, {"ref- number", type text}, {"OPERATION#(lf) DATE", type date}, {"GENSET", type any}, {"BI shipping line #(lf)booking no.", type any}, {"END OF #(lf)SERVICE", type date}, {"تاريخ التصفية", type any}, {"تاريخ اصدار الفاتورة", type any}, {"TRUCKER", type text}, {"TRUCK NO. IN #(lf)CASE OWN TRUCK", type text}, {"20", Int64.Type}, {"40", type any}, {"2*20", Int64.Type}, {"45", type any}, {"CTR NUM", type text}, {"SHIPPING #(lf)LINE", type text}, {"main", type text}, {"sub", type text}, {"FROM", type text}, {"TO", type text}, {"Trucking", type number}, {"Biata", type any}, {"Official receipts", type number}, {"Other Revenue", Int64.Type}, {"Genset Revenue", type any}, {"TOTAL REV.", type number}, {"SUBCONTRACTOR COST", Int64.Type}, {"Official receipts2", type number}, {"خدمات مندوب", Int64.Type}, {"مصاريف اخرى مندوب", type number}, {"سولار توتال", Int64.Type}, {"فرق سولار", Int64.Type}, {"رجعات سائقين", Int64.Type}, {"بياته سائقين", Int64.Type}, {"تصاريح ميناء", Int64.Type}, {"كارتات طريق", Int64.Type}, {"مصاريف اخرى سائقين", Int64.Type}, {"مصاريف مولدات", type any}, {"TOTAL EXP.", type number}, {"GROSS PROFIT", type number}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type",{"final approve", "CRM", "ERP", "IST CODE", "ref- number", "OPERATION#(lf) DATE", "GENSET", "BI shipping line #(lf)booking no.", "END OF #(lf)SERVICE", "تاريخ التصفية", "تاريخ اصدار الفاتورة", "TRUCKER", "TRUCK NO. IN #(lf)CASE OWN TRUCK", "20", "40", "2*20", "45", "CTR NUM", "SHIPPING #(lf)LINE", "main", "sub", "FROM", "TO", "Trucking", "Biata", "Official receipts", "Other Revenue", "Genset Revenue", "TOTAL REV.", "SUBCONTRACTOR COST", "Official receipts2", "خدمات مندوب", "مصاريف اخرى مندوب", "سولار توتال", "فرق سولار", "رجعات سائقين", "بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات", "TOTAL EXP.", "GROSS PROFIT"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"ERP"}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Columns",{"final approve", "CRM", "ref- number", "BI shipping line #(lf)booking no.", "IST CODE", "OPERATION#(lf) DATE", "GENSET", "END OF #(lf)SERVICE", "تاريخ التصفية", "تاريخ اصدار الفاتورة", "TRUCKER", "TRUCK NO. IN #(lf)CASE OWN TRUCK", "20", "40", "2*20", "45", "CTR NUM", "SHIPPING #(lf)LINE", "main", "sub", "FROM", "TO", "Trucking", "Biata", "Official receipts", "Other Revenue", "Genset Revenue", "TOTAL REV.", "SUBCONTRACTOR COST", "Official receipts2", "خدمات مندوب", "مصاريف اخرى مندوب", "سولار توتال", "فرق سولار", "رجعات سائقين", "بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات", "TOTAL EXP.", "GROSS PROFIT"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Reordered Columns1",{{"GENSET", type text}}),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Changed Type1",{"final approve", "CRM", "ref- number", "BI shipping line #(lf)booking no.", "IST CODE", "GENSET", "OPERATION#(lf) DATE", "END OF #(lf)SERVICE", "تاريخ التصفية", "تاريخ اصدار الفاتورة", "TRUCKER", "TRUCK NO. IN #(lf)CASE OWN TRUCK", "20", "40", "2*20", "45", "CTR NUM", "SHIPPING #(lf)LINE", "main", "sub", "FROM", "TO", "Trucking", "Biata", "Official receipts", "Other Revenue", "Genset Revenue", "TOTAL REV.", "SUBCONTRACTOR COST", "Official receipts2", "خدمات مندوب", "مصاريف اخرى مندوب", "سولار توتال", "فرق سولار", "رجعات سائقين", "بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات", "TOTAL EXP.", "GROSS PROFIT"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns2",{"GENSET"}),
+				    #"Reordered Columns3" = Table.ReorderColumns(#"Removed Columns1",{"final approve", "CRM", "ref- number", "OPERATION#(lf) DATE", "END OF #(lf)SERVICE", "BI shipping line #(lf)booking no.", "IST CODE", "تاريخ التصفية", "تاريخ اصدار الفاتورة", "TRUCKER", "TRUCK NO. IN #(lf)CASE OWN TRUCK", "20", "40", "2*20", "45", "CTR NUM", "SHIPPING #(lf)LINE", "main", "sub", "FROM", "TO", "Trucking", "Biata", "Official receipts", "Other Revenue", "Genset Revenue", "TOTAL REV.", "SUBCONTRACTOR COST", "Official receipts2", "خدمات مندوب", "مصاريف اخرى مندوب", "سولار توتال", "فرق سولار", "رجعات سائقين", "بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات", "TOTAL EXP.", "GROSS PROFIT"}),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Reordered Columns3",{"final approve", "CRM", "ref- number", "OPERATION#(lf) DATE", "END OF #(lf)SERVICE"}),
+				    #"Reordered Columns4" = Table.ReorderColumns(#"Removed Columns2",{"BI shipping line #(lf)booking no.", "تاريخ التصفية", "تاريخ اصدار الفاتورة", "IST CODE", "TRUCKER", "TRUCK NO. IN #(lf)CASE OWN TRUCK", "20", "40", "2*20", "45", "CTR NUM", "SHIPPING #(lf)LINE", "main", "sub", "FROM", "TO", "Trucking", "Biata", "Official receipts", "Other Revenue", "Genset Revenue", "TOTAL REV.", "SUBCONTRACTOR COST", "Official receipts2", "خدمات مندوب", "مصاريف اخرى مندوب", "سولار توتال", "فرق سولار", "رجعات سائقين", "بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات", "TOTAL EXP.", "GROSS PROFIT"}),
+				    #"Sorted Rows" = Table.Sort(#"Reordered Columns4",{{"TRUCKER", Order.Ascending}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Sorted Rows",null,"Other",Replacer.ReplaceValue,{"TRUCK NO. IN #(lf)CASE OWN TRUCK"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value",null,"unidentified",Replacer.ReplaceValue,{"TRUCKER"}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1","1000","DEMO-IN-1000",Replacer.ReplaceText,{"IST CODE"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Replaced Value2",{{"TRUCK NO. IN #(lf)CASE OWN TRUCK", "TruckNO"}}),
+				    #"Replaced Value3" = Table.ReplaceValue(#"Renamed Columns",null,0,Replacer.ReplaceValue,{"40"}),
+				    #"Removed Columns3" = Table.RemoveColumns(#"Replaced Value3",{"45", "2*20", "40", "20", "CTR NUM", "SHIPPING #(lf)LINE"}),
+				    #"Replaced Value4" = Table.ReplaceValue(#"Removed Columns3",null,"unidentified",Replacer.ReplaceValue,{"main"}),
+				    #"Replaced Value5" = Table.ReplaceValue(#"Replaced Value4",null,"unidentified",Replacer.ReplaceValue,{"sub"}),
+				    #"Replaced Value6" = Table.ReplaceValue(#"Replaced Value5",null,"unidentified",Replacer.ReplaceValue,{"FROM"}),
+				    #"Replaced Value7" = Table.ReplaceValue(#"Replaced Value6",null,"unidentified",Replacer.ReplaceValue,{"TO"}),
+				    #"Replaced Value8" = Table.ReplaceValue(#"Replaced Value7",null,0,Replacer.ReplaceValue,{"Trucking"}),
+				    #"Replaced Value9" = Table.ReplaceValue(#"Replaced Value8",null,0,Replacer.ReplaceValue,{"Biata"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Replaced Value9",{{"Biata", Int64.Type}}),
+				    #"Replaced Value10" = Table.ReplaceValue(#"Changed Type2",null,0,Replacer.ReplaceValue,{"Official receipts"}),
+				    #"Replaced Value11" = Table.ReplaceValue(#"Replaced Value10",null,0,Replacer.ReplaceValue,{"Other Revenue"}),
+				    #"Replaced Value12" = Table.ReplaceValue(#"Replaced Value11",null,0,Replacer.ReplaceValue,{"Genset Revenue"}),
+				    #"Reordered Columns5" = Table.ReorderColumns(#"Replaced Value12",{"BI shipping line #(lf)booking no.", "تاريخ التصفية", "تاريخ اصدار الفاتورة", "IST CODE", "TRUCKER", "TruckNO", "main", "sub", "FROM", "TO", "Trucking", "Biata", "Official receipts", "Other Revenue", "Genset Revenue", "SUBCONTRACTOR COST", "Official receipts2", "خدمات مندوب", "مصاريف اخرى مندوب", "سولار توتال", "فرق سولار", "رجعات سائقين", "بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات", "TOTAL REV.", "TOTAL EXP.", "GROSS PROFIT"}),
+				    #"Sorted Rows1" = Table.Sort(#"Reordered Columns5",{{"GROSS PROFIT", Order.Ascending}}),
+				    #"Replaced Value13" = Table.ReplaceValue(#"Sorted Rows1",null,0,Replacer.ReplaceValue,{"SUBCONTRACTOR COST"}),
+				    #"Replaced Value14" = Table.ReplaceValue(#"Replaced Value13",null,0,Replacer.ReplaceValue,{"Official receipts2"}),
+				    #"Replaced Value15" = Table.ReplaceValue(#"Replaced Value14",null,0,Replacer.ReplaceValue,{"خدمات مندوب"}),
+				    #"Replaced Value16" = Table.ReplaceValue(#"Replaced Value15",null,0,Replacer.ReplaceValue,{"مصاريف اخرى مندوب"}),
+				    #"Replaced Value17" = Table.ReplaceValue(#"Replaced Value16",null,0,Replacer.ReplaceValue,{"سولار توتال"}),
+				    #"Replaced Value18" = Table.ReplaceValue(#"Replaced Value17",null,0,Replacer.ReplaceValue,{"فرق سولار"}),
+				    #"Replaced Value19" = Table.ReplaceValue(#"Replaced Value18",null,0,Replacer.ReplaceValue,{"رجعات سائقين"}),
+				    #"Replaced Value20" = Table.ReplaceValue(#"Replaced Value19",null,0,Replacer.ReplaceValue,{"بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات"}),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Replaced Value20",{{"مصاريف مولدات", type number}}),
+				    #"Reordered Columns6" = Table.ReorderColumns(#"Changed Type3",{"BI shipping line #(lf)booking no.", "تاريخ التصفية", "تاريخ اصدار الفاتورة", "IST CODE", "TRUCKER", "TruckNO", "main", "sub", "FROM", "TO", "Trucking", "Biata", "Official receipts", "Other Revenue", "Genset Revenue", "SUBCONTRACTOR COST", "Official receipts2", "خدمات مندوب", "مصاريف اخرى مندوب", "سولار توتال", "فرق سولار", "رجعات سائقين", "بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات", "TOTAL REV.", "GROSS PROFIT", "TOTAL EXP."}),
+				    #"Unpivoted Only Selected Columns" = Table.Unpivot(#"Reordered Columns6", {"Trucking", "Biata", "Official receipts", "Other Revenue", "Genset Revenue", "SUBCONTRACTOR COST", "Official receipts2", "خدمات مندوب", "مصاريف اخرى مندوب", "سولار توتال", "فرق سولار", "رجعات سائقين", "بياته سائقين", "تصاريح ميناء", "كارتات طريق", "مصاريف اخرى سائقين", "مصاريف مولدات"}, "Attribute", "Value"),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Only Selected Columns",{{"Attribute", "FeesName"}, {"Value", "ActualAmount"}}),
+				    #"Reordered Columns7" = Table.ReorderColumns(#"Renamed Columns1",{"BI shipping line #(lf)booking no.", "تاريخ التصفية", "تاريخ اصدار الفاتورة", "TRUCKER", "IST CODE", "TruckNO", "FeesName", "main", "sub", "FROM", "TO", "TOTAL REV.", "GROSS PROFIT", "TOTAL EXP.", "ActualAmount"}),
+				    #"Added Custom" = Table.AddColumn(#"Reordered Columns7", "Type", each "Cloud"),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Added Custom",{{"FeesName", "FeesName"}}),
+				    #"Added Custom1" = Table.AddColumn( #"Renamed Columns2" , "BranchStorageLocation.1", each "ALEXANDRIA"),
+				    #"Added Conditional Column" = Table.AddColumn(#"Added Custom1", "cleanedFeesName", each if [FeesName] = "Official receipts2" then "Official receipts" else [FeesName]),
+				   // Add Category
+				#"Added Category" =
+				    Table.AddColumn(
+				        #"Added Conditional Column" ,
+				        "Category",
+				        each
+				            if [FeesName] = "Genset Revenue" or [FeesName] = "مصاريف مولدات" then "GENSET"
+				            else if [FeesName] = "Official receipts" or [FeesName] = "Official receipts2" then "OFFICIEL RECEIPT"
+				            else "TRUCKING"
+				    ),
+
+				// Add FeesType
+				#"Added FeesType" =
+				    Table.AddColumn(
+				        #"Added Category",
+				        "FeesType",
+				        each
+				            if List.Contains(
+				                {"Official receipts2","SUBCONTRACTOR COST","خدمات مندوب","مصاريف اخرى مندوب","سولار توتال","فرق سولار","رجعات سائقين","بياته سائقين","تصاريح ميناء","كارتات طريق","مصاريف اخرى سائقين","مصاريف مولدات"},
+				                [FeesName]
+				            ) then "Expense"
+				            else if List.Contains(
+				                {"Genset Revenue","Official receipts","Trucking","Biata","Other Revenue"},
+				                [FeesName]
+				            ) then "Revenue"
+				            else "None"
+				    ),
+				    #"Renamed Columns3" = Table.RenameColumns(#"Added FeesType",{{"FeesName", "oldFeesName"}, {"cleanedFeesName", "FeesName"}, {"BranchStorageLocation.1", "BranchStorageLocation"}})
+
+
+				in
+				    #"Renamed Columns3"

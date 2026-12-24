@@ -1,0 +1,18 @@
+table people
+
+	column 'Sales person'
+		dataType: string
+		sourceColumn: Sales person
+
+	column Team
+		dataType: string
+		sourceColumn: Team
+
+	partition people = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataSource1), null, true),
+				    people_Table = Source{[Item="people",Kind="Table"]}[Data]
+				in
+				    people_Table

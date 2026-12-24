@@ -1,0 +1,44 @@
+relationship 'FactPerformanceRating EmployeeID to DimEmployee'
+	fromColumn: FactPerformanceRating.EmployeeID
+	toColumn: DimEmployee.EmployeeID
+
+relationship 'FactPerformanceRating ReviewDate to DimDate'
+	fromColumn: FactPerformanceRating.ReviewDate
+	toColumn: DimDate.Date
+
+relationship 'DimEmployee HireDate to DimDate'
+	isActive: false
+	fromColumn: DimEmployee.HireDate
+	toColumn: DimDate.Date
+
+relationship 'DimEmployee Education to DimEducationLevel'
+	fromColumn: DimEmployee.Education
+	toColumn: DimEducationLevel.EducationLevelID
+
+relationship 'FactPerformanceRating EnvironmentSatisfaction to DimSatisfiedLevel'
+	fromColumn: FactPerformanceRating.EnvironmentSatisfaction
+	toColumn: DimSatisfiedLevel.SatisfactionID
+
+relationship 'FactPerformanceRating JobSatisfaction to DimSatisfiedLevel'
+	isActive: false
+	fromColumn: FactPerformanceRating.JobSatisfaction
+	toColumn: DimSatisfiedLevel.SatisfactionID
+
+relationship 'FactPerformanceRating RelationshipSatisfaction to DimSatisfiedLevel'
+	isActive: false
+	fromColumn: FactPerformanceRating.RelationshipSatisfaction
+	toColumn: DimSatisfiedLevel.SatisfactionID
+
+relationship 'FactPerformanceRating WorkLifeBalance to DimSatisfiedLevel'
+	isActive: false
+	fromColumn: FactPerformanceRating.WorkLifeBalance
+	toColumn: DimSatisfiedLevel.SatisfactionID
+
+relationship 'FactPerformanceRating SelfRating to DimRatingLevel'
+	fromColumn: FactPerformanceRating.SelfRating
+	toColumn: DimRatingLevel.RatingID
+
+relationship 'FactPerformanceRating ManagerRating to DimRatingLevel'
+	isActive: false
+	fromColumn: FactPerformanceRating.ManagerRating
+	toColumn: DimRatingLevel.RatingID

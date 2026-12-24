@@ -1,0 +1,25 @@
+table Parameter
+
+	column Parameter
+		dataType: string
+		sortByColumn: 'Parameter Order'
+		sourceColumn: [Value1]
+
+	column 'Parameter Fields'
+		dataType: string
+		isHidden
+		sortByColumn: 'Parameter Order'
+		sourceColumn: [Value2]
+
+	column 'Parameter Order'
+		dataType: int64
+		isHidden
+		sourceColumn: [Value3]
+
+	partition Parameter = calculated
+		mode: import
+		source =
+				{
+				    ("Product", NAMEOF('Sales'[Product]), 0),
+				    ("Sales Person", NAMEOF('Sales'[Sales Person]), 1)
+				}

@@ -157,23 +157,34 @@ flowchart LR
     class NO c6
 ```
 
-```dax
-Leaked Services =
-IF (
-    ISCROSSFILTERED ( 'Fact Billing' ),
-    CALCULATE (
-        [_Leaked Lines],
-        TREATAS (
-            CALCULATETABLE (
-                VALUES ( 'Fact Billing'[Episode_Key] ),
-                TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
-            ),
-            FactServiceLeakage[episode_key]
-        )
-    ),
-    [_Leaked Lines]
-)
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["<b>Input: billing filter</b><br/>Doctor, payer<br/>or service"]
+    I2["<b>Input: date slicer</b><br/>Service date"]
+    A["<b>Layer 1 · Test</b><br/>Is billing filtered?<br/>ISCROSSFILTERED"]
+    D["<b>Layer 2 · Dates</b><br/>Billing visits of<br/>these dates<br/>TREATAS, VALUES"]
+    E["<b>Layer 3 · Visits</b><br/>Send the visit keys<br/>to leakage<br/>CALCULATETABLE, TREATAS"]
+    M["<b>Layer 4 · Count</b><br/>Leaked lines<br/>CALCULATE"]
+    O["<b>Output</b><br/>Leaked Services"]
+    N["<b>No billing filter</b><br/>All leaked lines"]
+    I --> A
+    A -->|yes| D --> E --> M --> O
+    I2 --> D
+    A -->|no| N --> O
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I,I2 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class D,E k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class M,N k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O k4
 ```
+
+The code is in [leakage-measures.tmdl](semantic-model/leakage-measures.tmdl).
 
 | Part | Why |
 |---|---|

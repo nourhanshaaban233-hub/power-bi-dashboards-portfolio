@@ -56,17 +56,38 @@ It is done two times, so each person has 3 × 3 = **9 rows**. The DAX part shows
 
 ## 3. DAX
 
-Each person has 9 rows, so a normal count would be 9 times too high. `DISTINCTCOUNT` counts each person once:
-
-```dax
-Ex Employees =
-CALCULATE ( DISTINCTCOUNT ( HRData[Employee Number] ), HRData[Attrition] = "Yes" )
-
-TurnOverRatio =
-[Ex Employees] / DISTINCTCOUNT ( HRData[Employee Number] )
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["<b>Input: HRData</b><br/>13,230 rows<br/>9 for each person"]
+    A["<b>Layer 1 · Count</b><br/>All people<br/>DISTINCTCOUNT"]
+    B["<b>Layer 2 · Filter</b><br/>Current, former<br/>CALCULATE"]
+    R["<b>Layer 3 · Rate</b><br/>Turnover ratio<br/>former / all"]
+    O["<b>Output</b><br/>Cards, donut"]
+    I --> A --> B --> R --> O
+    A --> R
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class R k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O k4
 ```
 
-Result: 237 of 1,470 people, or 16.1%. An average is still right, because every person has the same number of rows.
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Count** | All people | `DISTINCTCOUNT` | `Employee Number` | 1,470 |
+| **2 · Filter** | Current people | `CALCULATE` `DISTINCTCOUNT` | People + `Attrition` = No | 1,233 |
+| **2 · Filter** | Former people | `CALCULATE` `DISTINCTCOUNT` | People + `Attrition` = Yes | 237 |
+| **3 · Rate** | `TurnOverRatio` | – | Former / all people | 16.1% |
+
+**Why `DISTINCTCOUNT`?** Each person has 9 rows after the unpivot, so a normal count would be 9 times too high. An average is still right, because every person has the same number of rows.
+
+The full code is in the **[model folder](model)**, as TMDL files.
 
 ### Common DAX functions
 
@@ -78,12 +99,22 @@ Result: 237 of 1,470 people, or 16.1%. An average is still right, because every 
 
 ## 4. Field parameter
 
-```dax
-Parameter =
-{
-    ( "Department",     NAMEOF ( 'HRData'[Department] ),     0 ),
-    ( "Marital Status", NAMEOF ( 'HRData'[Marital Status] ), 1 )
-}
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    A["<b>Input: button slicer</b><br/>Department<br/>Marital status"]
+    B["<b>Parameter table</b><br/>Name, field, order<br/>NAMEOF"]
+    C0["<b>Output: donut</b><br/>Turnover ratio"]
+    C1["<b>Output: bars</b><br/>Satisfaction rank"]
+    A --> B
+    B --> C0
+    B --> C1
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class A k0
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B k2
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class C0,C1 k4
 ```
 
 | Visual | Where the parameter is |

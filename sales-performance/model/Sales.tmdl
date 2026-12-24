@@ -1,0 +1,41 @@
+table Sales
+
+	column Time
+		dataType: dateTime
+		sourceColumn: Time
+
+	column Product
+		dataType: int64
+		sourceColumn: Product
+
+	column Customer
+		dataType: int64
+		sourceColumn: Customer
+
+	column Representative
+		dataType: int64
+		sourceColumn: Representative
+
+	column 'Units Sold'
+		dataType: int64
+		sourceColumn: Units Sold
+
+	column Revenue = related(Products[Price])*Sales[Units Sold]
+		dataType: int64
+
+	column Cost = related(Products[Cost])*Sales[Units Sold]
+		dataType: int64
+
+	column 'Gross Profit' = Sales[Revenue] - Sales[Cost]
+		dataType: int64
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Data\Future Tech Enterprises.xlsx"), null, true),
+				    Sales_Sheet = Source{[Item="Sales",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sales_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Time", type any}, {"Product", Int64.Type}, {"Customer", Int64.Type}, {"Representative", Int64.Type}, {"Units Sold", Int64.Type}})
+				in
+				    #"Changed Type"

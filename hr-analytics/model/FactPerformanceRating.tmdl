@@ -1,0 +1,55 @@
+table FactPerformanceRating
+
+	column PerformanceID
+		dataType: string
+		sourceColumn: PerformanceID
+
+	column EmployeeID
+		dataType: string
+		sourceColumn: EmployeeID
+
+	column ReviewDate
+		dataType: dateTime
+		sourceColumn: ReviewDate
+
+	column EnvironmentSatisfaction
+		dataType: int64
+		sourceColumn: EnvironmentSatisfaction
+
+	column JobSatisfaction
+		dataType: int64
+		sourceColumn: JobSatisfaction
+
+	column RelationshipSatisfaction
+		dataType: int64
+		sourceColumn: RelationshipSatisfaction
+
+	column TrainingOpportunitiesWithinYear
+		dataType: int64
+		sourceColumn: TrainingOpportunitiesWithinYear
+
+	column TrainingOpportunitiesTaken
+		dataType: int64
+		sourceColumn: TrainingOpportunitiesTaken
+
+	column WorkLifeBalance
+		dataType: int64
+		sourceColumn: WorkLifeBalance
+
+	column SelfRating
+		dataType: int64
+		sourceColumn: SelfRating
+
+	column ManagerRating
+		dataType: int64
+		sourceColumn: ManagerRating
+
+	partition FactPerformanceRating = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://assets.datacamp.com/production/repositories/6064/datasets/d04261ece4afec96cd3ef43bd810ca636b2ec462/PerformanceRating.csv"),[Delimiter=",", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PerformanceID", type text}, {"EmployeeID", type text}, {"ReviewDate", type date}, {"EnvironmentSatisfaction", Int64.Type}, {"JobSatisfaction", Int64.Type}, {"RelationshipSatisfaction", Int64.Type}, {"TrainingOpportunitiesWithinYear", Int64.Type}, {"TrainingOpportunitiesTaken", Int64.Type}, {"WorkLifeBalance", Int64.Type}, {"SelfRating", Int64.Type}, {"ManagerRating", Int64.Type}})
+				in
+				    #"Changed Type"

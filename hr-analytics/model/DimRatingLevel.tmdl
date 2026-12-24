@@ -1,0 +1,19 @@
+table DimRatingLevel
+
+	column RatingID
+		dataType: int64
+		sourceColumn: RatingID
+
+	column RatingLevel
+		dataType: string
+		sourceColumn: RatingLevel
+
+	partition DimRatingLevel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://assets.datacamp.com/production/repositories/6064/datasets/bb7b95f431126cc696e0e36b273df91cb7672d87/RatingLevel.csv"),[Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"RatingID", Int64.Type}, {"RatingLevel", type text}})
+				in
+				    #"Changed Type"

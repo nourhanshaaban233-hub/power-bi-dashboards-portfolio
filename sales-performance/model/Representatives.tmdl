@@ -1,0 +1,28 @@
+table Representatives
+
+	column 'Rep ID'
+		dataType: int64
+		sourceColumn: Rep ID
+
+	column Name
+		dataType: string
+		sourceColumn: Name
+
+	column Age
+		dataType: int64
+		sourceColumn: Age
+
+	column City
+		dataType: string
+		sourceColumn: City
+
+	partition Representatives = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Data\Future Tech Enterprises.xlsx"), null, true),
+				    Representatives_Sheet = Source{[Item="Representatives",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Representatives_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Rep ID", Int64.Type}, {"Name", type text}, {"Age", Int64.Type}, {"City", type text}})
+				in
+				    #"Changed Type"

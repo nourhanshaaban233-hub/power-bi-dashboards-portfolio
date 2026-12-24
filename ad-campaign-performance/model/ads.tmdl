@@ -1,0 +1,39 @@
+table ads
+
+	column ad_id
+		dataType: int64
+		sourceColumn: ad_id
+
+	column campaign_id
+		dataType: int64
+		sourceColumn: campaign_id
+
+	column ad_platform
+		dataType: string
+		sourceColumn: ad_platform
+
+	column ad_type
+		dataType: string
+		sourceColumn: ad_type
+
+	column target_gender
+		dataType: string
+		sourceColumn: target_gender
+
+	column target_age_group
+		dataType: string
+		sourceColumn: target_age_group
+
+	column target_interests
+		dataType: string
+		sourceColumn: target_interests
+
+	partition ads = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Data\ads.csv"),[Delimiter=",", Columns=7, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ad_id", Int64.Type}, {"campaign_id", Int64.Type}, {"ad_platform", type text}, {"ad_type", type text}, {"target_gender", type text}, {"target_age_group", type text}, {"target_interests", type text}})
+				in
+				    #"Changed Type"

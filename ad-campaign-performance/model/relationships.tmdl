@@ -1,0 +1,11 @@
+relationship 'ad_events ad_id to ads'
+	fromColumn: ad_events.ad_id
+	toColumn: ads.ad_id
+
+relationship 'ads campaign_id to campaigns'
+	fromColumn: ads.campaign_id
+	toColumn: campaigns.campaign_id
+
+relationship 'ad_events user_id to users'
+	fromColumn: ad_events.user_id
+	toColumn: users.user_id

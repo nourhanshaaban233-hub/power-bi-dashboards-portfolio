@@ -1,0 +1,63 @@
+table Sales
+
+	measure Measure = CALCULATE(SUM(Sales[Amount]),Sales[Order Status]="Cancelled",ALL(Sales))
+
+	measure Measure2 = SUM(Sales[Amount])
+
+	measure Measure3 = CALCULATE(SUM(Sales[Amount]))
+
+	measure 'Avg Revenue/Order' = DIVIDE(SUM(Sales[Amount]) , CALCULATE(COUNTROWS(Sales),ALL()))
+
+	measure 'Selected Metric Value' =
+			VAR SelectedMetric = SELECTEDVALUE('Metrics table'[Metric])
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    SelectedMetric = "Total Revenue", SUM(Sales[Amount]),
+			    SelectedMetric = "Total Orders", COUNTROWS(Sales),
+			    BLANK())
+
+	column 'Sales Person'
+		dataType: string
+		sourceColumn: Sales Person
+
+	column Product
+		dataType: string
+		sourceColumn: Product
+
+	column Country
+		dataType: string
+		sourceColumn: Country
+
+	column Date
+		dataType: dateTime
+		sourceColumn: Date
+
+	column Amount
+		dataType: double
+		sourceColumn: Amount
+
+	column Boxes
+		dataType: int64
+		sourceColumn: Boxes
+
+	column 'Order Status'
+		dataType: string
+		sourceColumn: Order Status
+
+	column 'Box Size Category' =
+			    IF ( [Boxes] <= 100, "Small",
+			    IF ( [Boxes] <= 500, "Medium", "Large" )
+			)
+		dataType: string
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Data\sample-chocolate-sales-data-1.xlsx"), null, true),
+				    data_Sheet = Source{[Item="data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(data_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Sales Person", type text}, {"Product", type text}, {"Country", type text}, {"Date", type date}, {"Amount", type number}, {"Boxes", Int64.Type}, {"Order Status", type text}})
+				in
+				    #"Changed Type"

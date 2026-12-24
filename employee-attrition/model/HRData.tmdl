@@ -1,0 +1,160 @@
+table HRData
+
+	measure Current_Empolyee = CALCULATE(DISTINCTCOUNT(HRData[Employee Number]),HRData[Attrition]="No")
+		formatString: 0
+
+	measure Ex_Empolyee2 = CALCULATE(DISTINCTCOUNT(HRData[Employee Number]),HRData[Attrition]="Yes")
+		formatString: 0
+
+	measure TurnOverRatio = [Ex_Empolyee2]/DISTINCTCOUNT(HRData[Employee Number])
+		formatString: 0.00%;-0.00%;0.00%
+
+	column 'Employee Number'
+		dataType: int64
+		sourceColumn: Employee Number
+
+	column 'Business Travel'
+		dataType: string
+		sourceColumn: Business Travel
+
+	column Attrition
+		dataType: string
+		sourceColumn: Attrition
+
+	column 'CF_attrition label'
+		dataType: string
+		sourceColumn: CF_attrition label
+
+	column Age
+		dataType: int64
+		sourceColumn: Age
+
+	column 'CF_age band'
+		dataType: string
+		sourceColumn: CF_age band
+
+	column 'Education Field'
+		dataType: string
+		sourceColumn: Education Field
+
+	column Department
+		dataType: string
+		sourceColumn: Department
+
+	column Gender
+		dataType: string
+		sourceColumn: Gender
+
+	column 'Job Role'
+		dataType: string
+		sourceColumn: Job Role
+
+	column 'Job Level'
+		dataType: int64
+		sourceColumn: Job Level
+
+	column 'Marital Status'
+		dataType: string
+		sourceColumn: Marital Status
+
+	column 'Over Time'
+		dataType: string
+		sourceColumn: Over Time
+
+	column 'Training Times Last Year'
+		dataType: int64
+		sourceColumn: Training Times Last Year
+
+	column 'Daily Rate'
+		dataType: int64
+		sourceColumn: Daily Rate
+
+	column 'Distance From Home'
+		dataType: int64
+		sourceColumn: Distance From Home
+
+	column Education
+		dataType: string
+		sourceColumn: Education
+
+	column 'Hourly Rate'
+		dataType: int64
+		sourceColumn: Hourly Rate
+
+	column 'Monthly Income'
+		dataType: int64
+		sourceColumn: Monthly Income
+
+	column 'Monthly Rate'
+		dataType: int64
+		sourceColumn: Monthly Rate
+
+	column 'Num Companies Worked'
+		dataType: int64
+		sourceColumn: Num Companies Worked
+
+	column 'Percent Salary Hike'
+		dataType: int64
+		sourceColumn: Percent Salary Hike
+
+	column 'Standard Hours'
+		dataType: int64
+		sourceColumn: Standard Hours
+
+	column 'Stock Option Level'
+		dataType: int64
+		sourceColumn: Stock Option Level
+
+	column 'Total Working Years'
+		dataType: int64
+		sourceColumn: Total Working Years
+
+	column 'Years At Company'
+		dataType: int64
+		sourceColumn: Years At Company
+
+	column 'Years In Current Role'
+		dataType: int64
+		sourceColumn: Years In Current Role
+
+	column 'Years Since Last Promotion'
+		dataType: int64
+		sourceColumn: Years Since Last Promotion
+
+	column 'Years With Curr Manager'
+		dataType: int64
+		sourceColumn: Years With Curr Manager
+
+	column Categoty
+		dataType: string
+		sourceColumn: Categoty
+
+	column EmployeeScore
+		dataType: int64
+		sourceColumn: EmployeeScore
+
+	column 'Satisfication Type'
+		dataType: string
+		sourceColumn: Satisfication Type
+
+	column SastificationRank
+		dataType: int64
+		sourceColumn: SastificationRank
+
+	partition HRData = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Data\HR Data.xlsx"), null, true),
+				    Table1_Table = Source{[Item="Table1",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Table1_Table,{{"Attrition", type text}, {"Business Travel", type text}, {"CF_age band", type text}, {"CF_attrition label", type text}, {"Department", type text}, {"Education Field", type text}, {"emp no", type text}, {"Employee Number", Int64.Type}, {"Gender", type text}, {"Job Role", type text}, {"Marital Status", type text}, {"Over Time", type text}, {"Over18", type text}, {"Training Times Last Year", Int64.Type}, {"Age", Int64.Type}, {"CF_current Employee", Int64.Type}, {"Daily Rate", Int64.Type}, {"Distance From Home", Int64.Type}, {"Education", type text}, {"Employee Count", Int64.Type}, {"Environment Satisfaction", Int64.Type}, {"Hourly Rate", Int64.Type}, {"Job Involvement", Int64.Type}, {"Job Level", Int64.Type}, {"Job Satisfaction", Int64.Type}, {"Monthly Income", Int64.Type}, {"Monthly Rate", Int64.Type}, {"Num Companies Worked", Int64.Type}, {"Percent Salary Hike", Int64.Type}, {"Performance Rating", Int64.Type}, {"Relationship Satisfaction", Int64.Type}, {"Standard Hours", Int64.Type}, {"Stock Option Level", Int64.Type}, {"Total Working Years", Int64.Type}, {"Work Life Balance", Int64.Type}, {"Years At Company", Int64.Type}, {"Years In Current Role", Int64.Type}, {"Years Since Last Promotion", Int64.Type}, {"Years With Curr Manager", Int64.Type}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type",{"emp no", "Employee Number", "Business Travel", "Attrition", "CF_current Employee", "CF_attrition label", "Age", "CF_age band", "Education Field", "Department", "Gender", "Job Role", "Marital Status", "Over Time", "Over18", "Training Times Last Year", "Daily Rate", "Distance From Home", "Education", "Employee Count", "Environment Satisfaction", "Hourly Rate", "Job Involvement", "Job Level", "Job Satisfaction", "Monthly Income", "Monthly Rate", "Num Companies Worked", "Percent Salary Hike", "Performance Rating", "Relationship Satisfaction", "Standard Hours", "Stock Option Level", "Total Working Years", "Work Life Balance", "Years At Company", "Years In Current Role", "Years Since Last Promotion", "Years With Curr Manager"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"emp no", "CF_current Employee", "Over18", "Employee Count"}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Columns",{"Employee Number", "Business Travel", "Attrition", "CF_attrition label", "Age", "CF_age band", "Education Field", "Department", "Gender", "Job Role", "Job Level", "Marital Status", "Over Time", "Training Times Last Year", "Daily Rate", "Distance From Home", "Education", "Hourly Rate", "Job Involvement", "Environment Satisfaction", "Job Satisfaction", "Monthly Income", "Monthly Rate", "Num Companies Worked", "Percent Salary Hike", "Performance Rating", "Relationship Satisfaction", "Standard Hours", "Stock Option Level", "Total Working Years", "Work Life Balance", "Years At Company", "Years In Current Role", "Years Since Last Promotion", "Years With Curr Manager"}),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Reordered Columns1",{"Employee Number", "Business Travel", "Attrition", "CF_attrition label", "Age", "CF_age band", "Education Field", "Department", "Gender", "Job Role", "Job Level", "Marital Status", "Over Time", "Training Times Last Year", "Daily Rate", "Distance From Home", "Education", "Job Involvement", "Work Life Balance", "Performance Rating", "Environment Satisfaction", "Relationship Satisfaction", "Job Satisfaction", "Hourly Rate", "Monthly Income", "Monthly Rate", "Num Companies Worked", "Percent Salary Hike", "Standard Hours", "Stock Option Level", "Total Working Years", "Years At Company", "Years In Current Role", "Years Since Last Promotion", "Years With Curr Manager"}),
+				    #"Unpivoted Columns" = Table.UnpivotOtherColumns(#"Reordered Columns2", {"Employee Number", "Business Travel", "Attrition", "CF_attrition label", "Age", "CF_age band", "Education Field", "Department", "Gender", "Job Role", "Job Level", "Marital Status", "Over Time", "Training Times Last Year", "Daily Rate", "Distance From Home", "Education", "Environment Satisfaction", "Relationship Satisfaction", "Job Satisfaction", "Hourly Rate", "Monthly Income", "Monthly Rate", "Num Companies Worked", "Percent Salary Hike", "Standard Hours", "Stock Option Level", "Total Working Years", "Years At Company", "Years In Current Role", "Years Since Last Promotion", "Years With Curr Manager"}, "Attribute", "Value"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Unpivoted Columns",{{"Attribute", "Categoty"}, {"Value", "Score"}}),
+				    #"Unpivoted Columns1" = Table.UnpivotOtherColumns(#"Renamed Columns", {"Employee Number", "Business Travel", "Attrition", "CF_attrition label", "Age", "CF_age band", "Education Field", "Department", "Gender", "Job Role", "Job Level", "Marital Status", "Over Time", "Training Times Last Year", "Daily Rate", "Distance From Home", "Education", "Hourly Rate", "Monthly Income", "Monthly Rate", "Num Companies Worked", "Percent Salary Hike", "Standard Hours", "Stock Option Level", "Total Working Years", "Years At Company", "Years In Current Role", "Years Since Last Promotion", "Years With Curr Manager", "Categoty", "Score"}, "Attribute", "Value"),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Unpivoted Columns1",{{"Attribute", "Satisfication Type"}, {"Value", "SastificationRank"}, {"Score", "EmployeeScore"}})
+				in
+				    #"Renamed Columns1"

@@ -1,0 +1,14 @@
+table 'Metrics table'
+
+	column Metric
+		dataType: string
+		sourceColumn: [Metric]
+
+	partition 'Metrics table' = calculated
+		mode: import
+		source =
+				DATATABLE(
+				"Metric", STRING,
+				{
+				    {"Total Revenue"},
+				    {"Total Orders"}})

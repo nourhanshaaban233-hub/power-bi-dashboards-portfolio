@@ -1,0 +1,44 @@
+table 'Country Insights'
+
+	column Country
+		dataType: string
+		sourceColumn: Sales[Country]
+
+	column 'Total Revenue'
+		dataType: double
+		sourceColumn: [Total Revenue]
+
+	column 'Total Orders'
+		dataType: int64
+		sourceColumn: [Total Orders]
+
+	column 'Avg Revenue/Order'
+		dataType: double
+		sourceColumn: [Avg Revenue/Order]
+
+	column '% Small Orders'
+		dataType: double
+		sourceColumn: [% Small Orders]
+
+	column '% Medium Orders'
+		dataType: double
+		sourceColumn: [% Medium Orders]
+
+	column '% Large Orders'
+		dataType: double
+		sourceColumn: [% Large Orders]
+
+	partition 'Country Insights' = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    SUMMARIZE(Sales, Sales[Country]),
+
+				    "Total Revenue",CALCULATE(SUM(Sales[Amount])),
+				    "Total Orders", CALCULATE(COUNTROWS(Sales)),
+				    "Avg Revenue/Order", DIVIDE(CALCULATE(SUM(Sales[Amount])), CALCULATE(COUNTROWS(Sales))),
+
+				    "% Small Orders", ROUND(DIVIDE(CALCULATE(COUNTROWS(Sales), Sales[Box Size Category] = "Small"), CALCULATE(COUNTROWS(Sales)))*100, 2),
+				    "% Medium Orders", ROUND(DIVIDE(CALCULATE(COUNTROWS(Sales), Sales[Box Size Category] = "Medium"), CALCULATE(COUNTROWS(Sales)))*100, 2),
+				    "% Large Orders", ROUND(DIVIDE(CALCULATE(COUNTROWS(Sales), Sales[Box Size Category] = "Large"), CALCULATE(COUNTROWS(Sales)))*100, 2)
+				)

@@ -1,0 +1,11 @@
+relationship 'Sales Customer to Customers'
+	fromColumn: Sales.Customer
+	toColumn: Customers.'Customer ID'
+
+relationship 'Sales Product to Products'
+	fromColumn: Sales.Product
+	toColumn: Products.'Product ID'
+
+relationship 'Sales Representative to Representatives'
+	fromColumn: Sales.Representative
+	toColumn: Representatives.'Rep ID'

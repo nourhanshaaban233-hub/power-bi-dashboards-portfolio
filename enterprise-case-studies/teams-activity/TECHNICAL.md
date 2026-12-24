@@ -4,7 +4,7 @@
 
 3 pages · metric switch with a disconnected table · no bookmarks.
 
-> **What is real here.** Pages, visuals and tables are listed from my report. The report is private, so the code blocks marked **Pattern** show the technique with simple names. They are not a copy of the private file.
+> **What is real here.** Pages, visuals and tables are listed from my report. The report is private, so its code is not published. The diagrams show the layers, the functions, the input and the output.
 
 ## 1. Model
 
@@ -44,21 +44,41 @@ flowchart LR
 
 The queries of this report are private, so this part shows the main steps and not the full list.
 
-## 3. The posts / replies switch
+## 3. DAX: the posts / replies switch
 
-Three charts (top 10 users, levels, departments) use the measure `Selected Metric Value`. The switch is a button slicer on a table with no relationship:
-
-```dax
--- Pattern
-Selected Metric Value =
-SWITCH (
-    SELECTEDVALUE ( 'Metric Selector'[Metric], "Posts" ),
-    "Posts",   SUM ( 'User Activity'[Posts] ),
-    "Replies", SUM ( 'User Activity'[Replies] )
-)
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["<b>Input: activity</b><br/>Posts, replies"]
+    M["<b>Input: choice</b><br/>Metric Selector<br/>a table with no link"]
+    A["<b>Layer 1 · Add</b><br/>Posts, Replies<br/>SUM"]
+    B["<b>Layer 2 · Read</b><br/>Which button?<br/>SELECTEDVALUE"]
+    W["<b>Layer 3 · Choose</b><br/>Selected Metric Value<br/>SWITCH"]
+    O["<b>Output</b><br/>Top 10 users<br/>levels, departments"]
+    I --> A --> W
+    M --> B --> W
+    W --> O
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I,M k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class W k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O k4
 ```
 
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Add** | Posts, replies | `SUM` | User activity | Two totals |
+| **2 · Read** | The choice | `SELECTEDVALUE` | `Metric Selector` | "Posts" or "Replies" |
+| **3 · Choose** | `Selected Metric Value` | `SWITCH` | Layer 1 and layer 2 | One number for three charts |
+
 **Is it a field parameter?** No. It is a separate table and a measure. A field parameter could do the same with fewer steps. [Compare the two ways](../../COMPONENTS.md#9-metric-switch-with-a-disconnected-table)
+
+The formulas are private. The measures and pages are from the report. The functions are the usual ones for this kind of measure.
 
 ### Common DAX functions
 

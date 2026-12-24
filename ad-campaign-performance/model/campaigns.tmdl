@@ -1,0 +1,35 @@
+table campaigns
+
+	column campaign_id
+		dataType: int64
+		sourceColumn: campaign_id
+
+	column name
+		dataType: string
+		sourceColumn: name
+
+	column start_date
+		dataType: string
+		sourceColumn: start_date
+
+	column end_date
+		dataType: string
+		sourceColumn: end_date
+
+	column duration_days
+		dataType: int64
+		sourceColumn: duration_days
+
+	column total_budget
+		dataType: double
+		sourceColumn: total_budget
+
+	partition campaigns = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("C:\Data\campaigns.csv"),[Delimiter=",", Columns=6, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"campaign_id", Int64.Type}, {"name", type text}, {"start_date", type text}, {"end_date", type text}, {"duration_days", Int64.Type}, {"total_budget", type number}})
+				in
+				    #"Changed Type"

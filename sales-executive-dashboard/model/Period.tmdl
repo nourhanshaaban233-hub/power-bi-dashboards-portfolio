@@ -1,0 +1,26 @@
+table Period
+
+	column Period
+		dataType: string
+		sortByColumn: 'Period Order'
+		sourceColumn: [Value1]
+
+	column 'Period Fields'
+		dataType: string
+		isHidden
+		sortByColumn: 'Period Order'
+		sourceColumn: [Value2]
+
+	column 'Period Order'
+		dataType: int64
+		isHidden
+		sourceColumn: [Value3]
+
+	partition Period = calculated
+		mode: import
+		source =
+				{
+				    ("Q", NAMEOF('calendar'[Quarter Year]), 0),
+				    ("M", NAMEOF('calendar'[Month-Year]), 1),
+				    ("D", NAMEOF('calendar'[Date]), 2)
+				}

@@ -1,0 +1,19 @@
+table DimSatisfiedLevel
+
+	column SatisfactionID
+		dataType: int64
+		sourceColumn: SatisfactionID
+
+	column SatisfactionLevel
+		dataType: string
+		sourceColumn: SatisfactionLevel
+
+	partition DimSatisfiedLevel = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://assets.datacamp.com/production/repositories/6064/datasets/9d05df97a3992db867fe012222b8fea222cb6ffb/SatisfiedLevel.csv"),[Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SatisfactionID", Int64.Type}, {"SatisfactionLevel", type text}})
+				in
+				    #"Changed Type"

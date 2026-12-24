@@ -58,40 +58,44 @@ flowchart LR
 
 ## 3. DAX: find the gaps
 
-The key of a fee is **job code + fee name + truck**. For each row, the column looks for the same key in both systems and compares the amounts:
-
-```dax
-AmountDiffFlag =
-VAR currID  = UnifiedTransactions[Job Code]
-VAR currFee = UnifiedTransactions[FeesName]
-VAR currCar = UnifiedTransactions[GetTruckName]
-VAR erpAmt =
-    CALCULATE (
-        MAX ( UnifiedTransactions[ActualAmount] ),
-        FILTER (
-            UnifiedTransactions,
-            UnifiedTransactions[Job Code] = currID
-                && UnifiedTransactions[FeesName] = currFee
-                && UnifiedTransactions[GetTruckName] = currCar
-                && UnifiedTransactions[Type] = "ERP"
-        )
-    )
-VAR cloudAmt = … -- the same with Type = "Cloud"
-RETURN
-    SWITCH (
-        TRUE (),
-        ISBLANK ( erpAmt ) && NOT ISBLANK ( cloudAmt ), "Missing in ERP",
-        NOT ISBLANK ( erpAmt ) && ISBLANK ( cloudAmt ), "Missing in Cloud",
-        erpAmt <> cloudAmt, "Mismatch",
-        "Match"
-    )
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["<b>Input: 1 row</b><br/>Job, fee, truck<br/>amount, system"]
+    K1["<b>Layer 1 · Key</b><br/>One truck column<br/>IF"]
+    E["<b>Layer 2 · Look up</b><br/>Amount in ERP<br/>CALCULATE, MAX, FILTER"]
+    C1["<b>Layer 2 · Look up</b><br/>Amount in Cloud<br/>CALCULATE, MAX, FILTER"]
+    W["<b>Layer 3 · Compare</b><br/>Same, different<br/>or missing?<br/>SWITCH, ISBLANK"]
+    Y["<b>Layer 4 · Fill</b><br/>Fee type, branch, date<br/>from the ERP row<br/>COUNTROWS, SWITCH"]
+    O["<b>Output: flag</b><br/>Match, Mismatch<br/>Missing in ERP<br/>Missing in Cloud"]
+    O2["<b>Output</b><br/>Slicers<br/>and charts"]
+    I --> K1
+    K1 --> E --> W
+    K1 --> C1 --> W
+    W --> O --> O2
+    E --> Y --> O2
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class K1 k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class E,C1 k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class W,Y k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O,O2 k4
 ```
 
-(Shortened. The full formula is in the file.)
-
-**Fill the empty details:** Cloud has no fee type or invoice date. `FeesTypeResolved`, `BranchResolved`, `InvoiceDateResolved` and four more columns take them from the ERP row with the same key, or write "Missing".
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Key** | `GetTruckName` | `IF` | Truck column of ERP or of Cloud | One truck name |
+| **2 · Look up** | ERP amount, Cloud amount | `CALCULATE` `MAX` `FILTER` | Same job, fee and truck in the other system | Two amounts, or empty |
+| **3 · Compare** | `AmountDiffFlagColumn`, `TruckDiffFlagColumn` | `SWITCH` `TRUE` `ISBLANK` | The two results of layer 2 | Match, Mismatch, Missing |
+| **4 · Fill** | `FeesTypeResolved`, `BranchResolved`, `InvoiceDateResolved`… | `COUNTROWS` `CALCULATE` `MAX` `SWITCH` | The ERP row with the same key | The detail, or "Missing" |
 
 **Why calculated columns here?** The flags are used in slicers, and a slicer needs a column, not a measure.
+
+The full code is in the **[model folder](model)**, as TMDL files.
 
 ### Common DAX functions
 
@@ -116,12 +120,22 @@ RETURN
 
 **In the live demo:** codes and amounts are made up. The match rate gauge and the count of lines by flag are new. In Power BI, the rate is a measure:
 
-```dax
-Match Rate =
-DIVIDE (
-    CALCULATE ( COUNTROWS ( UnifiedTransactions ), UnifiedTransactions[AmountDiffFlag] = "Match" ),
-    COUNTROWS ( UnifiedTransactions )
-)
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    S0["<b>Input</b><br/>Amount flag"]
+    S1["<b>Layer 1 · Count</b><br/>Lines with Match<br/>CALCULATE, COUNTROWS"]
+    S2["<b>Layer 2 · Rate</b><br/>Match / all lines<br/>DIVIDE"]
+    S3["<b>Output</b><br/>Gauge"]
+    S0 --> S1 --> S2 --> S3
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class S0 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class S1 k1
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class S2 k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class S3 k4
 ```
 
 ## 5. Speed and quality

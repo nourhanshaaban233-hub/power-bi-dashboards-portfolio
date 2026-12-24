@@ -51,51 +51,49 @@ The date table for 2022 and 2023 is made with DAX.
 
 ## 3. DAX
 
-**Date table** with columns for sorting. `Month-Year` is a text, so it is sorted by the number `MonthYearNum`:
-
-```dax
-calendar =
-ADDCOLUMNS (
-    CALENDAR ( DATE ( 2022, 1, 1 ), DATE ( 2023, 12, 31 ) ),
-    "Year", YEAR ( [Date] ),
-    "Month", FORMAT ( [Date], "mmm" ),
-    "Month-Year", YEAR ( [Date] ) & "-" & FORMAT ( [Date], "mmm" ),
-    "MonthYearNum", YEAR ( [Date] ) & FORMAT ( MONTH ( [Date] ), "00" ),
-    "Quarter Year", YEAR ( [Date] ) & "-" & "Q" & QUARTER ( [Date] )
-    -- and 9 more columns
-)
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["<b>Input</b><br/>Sales, units<br/>product cost"]
+    I2["<b>Input: calendar</b><br/>Marked date table"]
+    A["<b>Layer 1 · Base</b><br/>Sales, Units, Cost<br/>SUM, SUMX, RELATED"]
+    P["<b>Layer 2 · Profit</b><br/>Profit, Margin %<br/>DIVIDE"]
+    T["<b>Layer 3 · To date</b><br/>YTD, QTD, MTD<br/>CALCULATE<br/>DATESYTD, DATESQTD, DATESMTD"]
+    B["<b>Layer 4 · Before</b><br/>PYTD, PQTD, PMTD<br/>DATEADD"]
+    R["<b>Layer 5 · Growth</b><br/>Growth %<br/>IF, DIVIDE"]
+    O["<b>Output</b><br/>Cards with the<br/>period before"]
+    N["<b>Rank and colour</b><br/>RANKX, ALLSELECTED<br/>MAXX, ALL"]
+    O2["<b>Output</b><br/>Best person,<br/>best day"]
+    I --> A --> P --> T --> B --> R --> O
+    I2 --> T
+    T --> R
+    A --> N --> O2
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I,I2 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A,P k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class T,B k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class R,N k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O,O2 k4
 ```
 
-**Time intelligence.** Each measure uses the one before it:
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Base** | `Sales`, `Units Sold` | `SUM` | `shipments` | Totals |
+| **1 · Base** | `Cost` | `SUMX` `RELATED` | Units × cost of the product | Total cost |
+| **2 · Profit** | `Profit`, `Sales Margin %` | `DIVIDE` | `Sales`, `Cost` | Profit and 32% margin |
+| **3 · To date** | `Sales YTD`, `Sales QTD`, `Sales MTD` | `CALCULATE` `DATESYTD` `DATESQTD` `DATESMTD` | `Sales` + date table | Total from the start of the period |
+| **4 · Before** | `Sales PYTD`, `Sales PQTD`, `Sales PMTD` | `CALCULATE` `DATEADD` | The measure of layer 3 | The same, one period earlier |
+| **5 · Growth** | `Sales Growth %` | `IF` `DIVIDE` `BLANK` | Layer 3 and layer 4 | Growth %, or empty if there are no sales |
+| **Rank** | `Rank1_Name`, `Rank2_Name`, `Rank3_Name` | `ADDCOLUMNS` `RANKX` `ALLSELECTED` `FILTER` | `Sales` for each person | Name of the best people |
+| **Colour** | `Max Sales Weekly Color` | `MAXX` `ALL` `IF` | `Sales` for each day | Strong colour for the best day |
 
-```dax
-Sales          = SUM ( shipments[Sales] )
-Sales YTD      = CALCULATE ( [Sales], DATESYTD ( 'calendar'[Date] ) )
-Sales PYTD     = CALCULATE ( [Sales YTD], DATEADD ( 'calendar'[Date], -1, YEAR ) )
-Sales Growth % =
-IF (
-    [Sales YTD] <> 0,
-    DIVIDE ( [Sales YTD] - [Sales PYTD], [Sales PYTD], 0 ),
-    BLANK ()
-)
-```
+**One pattern, used again:** layers 3 to 5 are the same for sales, profit, cost and units. Each measure uses the one before it, so a rule is written once.
 
-The same pattern gives quarter (`DATESQTD`) and month (`DATESMTD`), and the same for profit, cost and units.
-
-**Name of the best sales person.** The ranks are made in a variable and then filtered:
-
-```dax
-Rank2_Name =
-VAR RankTbl =
-    ADDCOLUMNS (
-        ALLSELECTED ( people[Sales person] ),
-        "@Rank", RANKX ( ALLSELECTED ( people[Sales person] ), [Sales] )
-    )
-RETURN
-    CALCULATE ( MAX ( people[Sales person] ), FILTER ( RankTbl, [@Rank] = 2 ) )
-```
-
-`ALLSELECTED` keeps the filters of the reader, so the ranking follows the year that is chosen.
+The full code is in the **[model folder](model)**, as TMDL files.
 
 ### Common DAX functions
 
@@ -114,12 +112,24 @@ RETURN
 
 ## 4. Field parameters
 
-```dax
-Month-Quarter =
-{
-    ( "M", NAMEOF ( 'calendar'[Month] ), 0 ),
-    ( "Q", NAMEOF ( 'calendar'[Quarter Year] ), 1 )
-}
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    A["<b>Input: button slicer</b><br/>Month or Quarter"]
+    B["<b>Parameter table</b><br/>Name, field, order<br/>NAMEOF"]
+    C0["<b>Output: ribbon chart</b><br/>Sales per team"]
+    X["<b>Layer 2 · Name</b><br/>M becomes Month<br/>IF, MAX<br/>Title of the chart"]
+    A --> B
+    B --> C0
+    B --> X
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class A k0
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class X k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class C0 k4
 ```
 
 | Parameter | Choices | Used in |
@@ -128,11 +138,7 @@ Month-Quarter =
 | `Metrics` | Sales, units, profit, profit %, shipments | A ribbon chart by category that is hidden on the page |
 | `Period` | Quarter, month, day | Ready, not on the page |
 
-**The title follows the choice.** A calculated column changes `M` to `Month`, and a measure writes the title:
-
-```dax
-Title Sales Month Quarter = "Sales per Team by " & MAX ( 'Month-Quarter'[Period] )
-```
+**The title follows the choice.** A calculated column changes `M` to `Month`, and a text measure writes the title. The diagram above shows it.
 
 ## 5. Bookmarks
 

@@ -1,0 +1,33 @@
+expression 'Errors in ERP' =
+		let
+		Source = ERP,
+		  #"Detected Type Mismatches" = let
+		    tableWithOnlyPrimitiveTypes = Table.SelectColumns(Source, Table.ColumnsOfType(Source, {type nullable number, type nullable text, type nullable logical, type nullable date, type nullable datetime, type nullable datetimezone, type nullable time, type nullable duration})),
+		    recordTypeFields = Type.RecordFields(Type.TableRow(Value.Type(tableWithOnlyPrimitiveTypes))),
+		    fieldNames = Record.FieldNames(recordTypeFields),
+		    fieldTypes = List.Transform(Record.ToList(recordTypeFields), each [Type]),
+		    pairs = List.Transform(List.Positions(fieldNames), (i) => {fieldNames{i}, (v) => if v = null or Value.Is(v, fieldTypes{i}) then v else error [Message = "The type of the value does not match the type of the column.", Detail = v], fieldTypes{i}})
+		in
+		    Table.TransformColumns(Source, pairs),
+		  #"Added Index" = Table.AddIndexColumn(#"Detected Type Mismatches", "Row Number" ,1),
+		  #"Kept Errors" = Table.SelectRowsWithErrors(#"Added Index", {"ID", "IST CODE", "QuotationNo", "OperationService", "FeesGroup", "Category", "PaymentRequest", "FeesType", "FeesName", "FeesID", "EstimatedCurrency", "EstimatedAmount", "EstimatedAmountRated", "ActualCurrency", "ActualAmount", "ActualAmountRated", "ActualPostingDate", "AccrualCurrency", "AccrualAmount", "AccrualAmountRated", "AccrualPostingDate", "CDCurrency", "CDAmount", "CDAmountRated", "CDPostingDate", "OperationStatus", "OpenDate", "PLDate", "ItemLedgerName", "AccountCode", "MainClient", "ContractCreditParty", "PaymentTerm", "CreditVendor", "UniqueInvoiceNumber", "InvoiceNumber", "TaxID", "SubledgerCode", "InvoiceDate", "DueDate", "PaymentDate", "InvoiceCurrency", "ShipmentType", "ShippingLine", "Agent", "Trucker", "BLNumber", "ContainerNumber", "ContainerType", "PickupPlace", "ClientPlanet", "POL", "SalesMan", "OperationMan", "BranchStorageLocation", "Activity", "CostCenter", "DriverName", "DriverFinance365Ref", "TruckType", "TruckingOrderCode", "TruckCode", "PayableID"}),
+		    SubledgerCode = #"Kept Errors"{0}[SubledgerCode]
+		in
+		    SubledgerCode
+
+expression 'Errors in ERP (2)' =
+		let
+		Source = ERP,
+		  #"Detected Type Mismatches" = let
+		    tableWithOnlyPrimitiveTypes = Table.SelectColumns(Source, Table.ColumnsOfType(Source, {type nullable number, type nullable text, type nullable logical, type nullable date, type nullable datetime, type nullable datetimezone, type nullable time, type nullable duration})),
+		    recordTypeFields = Type.RecordFields(Type.TableRow(Value.Type(tableWithOnlyPrimitiveTypes))),
+		    fieldNames = Record.FieldNames(recordTypeFields),
+		    fieldTypes = List.Transform(Record.ToList(recordTypeFields), each [Type]),
+		    pairs = List.Transform(List.Positions(fieldNames), (i) => {fieldNames{i}, (v) => if v = null or Value.Is(v, fieldTypes{i}) then v else error [Message = "The type of the value does not match the type of the column.", Detail = v], fieldTypes{i}})
+		in
+		    Table.TransformColumns(Source, pairs),
+		  #"Added Index" = Table.AddIndexColumn(#"Detected Type Mismatches", "Row Number" ,1),
+		  #"Kept Errors" = Table.SelectRowsWithErrors(#"Added Index", {"ID", "IST CODE", "QuotationNo", "OperationService", "FeesGroup", "Category", "PaymentRequest", "FeesType", "FeesName", "FeesID", "EstimatedCurrency", "EstimatedAmount", "EstimatedAmountRated", "ActualCurrency", "ActualAmount", "ActualAmountRated", "ActualPostingDate", "AccrualCurrency", "AccrualAmount", "AccrualAmountRated", "AccrualPostingDate", "CDCurrency", "CDAmount", "CDAmountRated", "CDPostingDate", "OperationStatus", "OpenDate", "PLDate", "ItemLedgerName", "AccountCode", "MainClient", "ContractCreditParty", "PaymentTerm", "CreditVendor", "UniqueInvoiceNumber", "InvoiceNumber", "TaxID", "InvoiceDate", "DueDate", "PaymentDate", "InvoiceCurrency", "ShipmentType", "ShippingLine", "Agent", "Trucker", "BLNumber", "ContainerNumber", "ContainerType", "PickupPlace", "ClientPlanet", "POL", "SalesMan", "OperationMan", "BranchStorageLocation", "Activity", "CostCenter", "DriverName", "DriverFinance365Ref", "TruckType", "TruckingOrderCode", "TruckCode", "PayableID"}),
+		  #"Reordered Columns" = Table.ReorderColumns(#"Kept Errors", {"Row Number", "ID", "IST CODE", "QuotationNo", "OperationService", "FeesGroup", "Category", "PaymentRequest", "FeesType", "FeesName", "FeesID", "EstimatedCurrency", "EstimatedAmount", "EstimatedAmountRated", "ActualCurrency", "ActualAmount", "ActualAmountRated", "ActualPostingDate", "AccrualCurrency", "AccrualAmount", "AccrualAmountRated", "AccrualPostingDate", "CDCurrency", "CDAmount", "CDAmountRated", "CDPostingDate", "OperationStatus", "OpenDate", "PLDate", "ItemLedgerName", "AccountCode", "MainClient", "ContractCreditParty", "PaymentTerm", "CreditVendor", "UniqueInvoiceNumber", "InvoiceNumber", "TaxID", "InvoiceDate", "DueDate", "PaymentDate", "InvoiceCurrency", "ShipmentType", "ShippingLine", "Agent", "Trucker", "BLNumber", "ContainerNumber", "ContainerType", "PickupPlace", "ClientPlanet", "POL", "SalesMan", "OperationMan", "BranchStorageLocation", "Activity", "CostCenter", "DriverName", "DriverFinance365Ref", "TruckType", "TruckingOrderCode", "TruckCode", "PayableID"})
+		in
+		  #"Reordered Columns"

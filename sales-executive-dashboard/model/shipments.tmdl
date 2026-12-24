@@ -1,0 +1,65 @@
+table shipments
+
+	column 'Sales Person'
+		dataType: string
+		sourceColumn: Sales Person
+
+	column Product
+		dataType: string
+		sourceColumn: Product
+
+	column Date
+		dataType: dateTime
+		sourceColumn: Date
+
+	column Sales
+		dataType: double
+		sourceColumn: Sales
+
+	column 'Total Cost' =
+			    CALCULATE(
+			    SUMX(shipments,shipments[Units] * RELATED(products[Cost]))
+			)
+		dataType: double
+
+	column Country
+		dataType: string
+		sourceColumn: Country
+
+	column Team
+		dataType: string
+		sourceColumn: Team
+
+	column Units
+		dataType: int64
+		sourceColumn: Units
+
+	column Column1
+		dataType: string
+		sourceColumn: Column1
+
+	column Column2
+		dataType: string
+		sourceColumn: Column2
+
+	column Column3
+		dataType: string
+		sourceColumn: Column3
+
+	column Price
+		dataType: string
+		sourceColumn: Price
+
+	column Column4
+		dataType: string
+		sourceColumn: Column4
+
+	partition shipments = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataSource1), null, true),
+				    shipments_Table = Source{[Item="shipments",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(shipments_Table,{{"Sales Person", type text}, {"Country", type text}, {"Product", type text}, {"Date", type date}, {"Sales", type number}, {"Units", Int64.Type}})
+				in
+				    #"Changed Type"

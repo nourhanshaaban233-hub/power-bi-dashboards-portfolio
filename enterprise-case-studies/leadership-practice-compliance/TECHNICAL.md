@@ -4,7 +4,7 @@
 
 8 pages · Dataverse and SharePoint in one model · field parameter · bookmarks.
 
-> **What is real here.** Pages, visuals, buttons, relationships and measures are listed from my report. The report is private. Code blocks marked **Pattern** show the technique with simple names. The other formulas are from the first version of the report.
+> **What is real here.** Pages, visuals, buttons, relationships and measures are listed from my report. The report is private, so its code is not published. The diagrams show the layers, the functions, the input and the output.
 
 ## 1. Model
 
@@ -62,38 +62,42 @@ The queries of this report are private, so this part shows the main steps and no
 
 ## 3. DAX
 
-```dax
-Planned Reports   = DISTINCTCOUNT ( 'Report Calendar'[ReportID] )
-Submitted Reports = DISTINCTCOUNT ( 'Reports Submission'[ReportID] )
-Pending           = [Planned Reports] - [Submitted Reports]
-Compliance        = DIVIDE ( [Submitted Reports], [Planned Reports] ) * 100
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["<b>Input: report calendar</b><br/>What is planned"]
+    I2["<b>Input: submissions</b><br/>What was sent"]
+    A["<b>Layer 1 · Count</b><br/>Planned reports<br/>DISTINCTCOUNT"]
+    B["<b>Layer 1 · Count</b><br/>Submitted reports<br/>DISTINCTCOUNT"]
+    S1["<b>Layer 2 · Subtract</b><br/>Pending"]
+    R["<b>Layer 3 · Rate</b><br/>Compliance %<br/>DIVIDE"]
+    O["<b>Output</b><br/>Cards, gauges<br/>department table"]
+    I --> A --> S1 --> O
+    I2 --> B --> S1
+    A --> R
+    B --> R --> O
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I,I2 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A,B k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class S1 k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class R k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O k4
 ```
 
-`DISTINCTCOUNT` is used because the same report can be sent two times.
+| Layer | Measure or column | Function | Input | Output |
+|---|---|---|---|---|
+| **1 · Count** | Planned reports | `DISTINCTCOUNT` | Report calendar | Reports that are expected |
+| **1 · Count** | Submitted reports | `DISTINCTCOUNT` | Submissions | Each report once, also if it was sent two times |
+| **2 · Subtract** | Pending | – | Planned - submitted | Reports to follow up |
+| **3 · Rate** | Compliance | `DIVIDE` | Submitted / planned | % |
+| **Column** | `CommitteeLabel` | `SWITCH` `RELATED` | Stage, region, BU, frequency | The same name on all pages |
+| **Column** | `Duplicate` | `CALCULATE` `COUNTROWS` `ALLEXCEPT` | `CommitteeLabel` | Finds two committees with the same name |
 
-**Name of a committee.** A calculated column writes the name from the stage, region and frequency with one rule, so all pages show the same name:
-
-```dax
--- One part of the formula
-VAR StageLabel =
-    SWITCH (
-        [Stage],
-        "Stage 1", [BU] & "_" & [Frequency],
-        "Stage 2", [Region] & "_" & [Frequency],
-        "Stage 3", "Group" & "_" & [Frequency],
-        "Stage 4", "Group" & "_" & [Frequency],
-        [BU] & "_" & [Frequency]
-    )
-```
-
-**Find doubles.** This column counts the committees with the same name:
-
-```dax
-Duplicate =
-CALCULATE ( COUNTROWS ( Committees ), ALLEXCEPT ( Committees, Committees[CommitteeLabel] ) )
-```
-
-Newer measures use the plan: `AllPlannedReports`, `ActualPlannedReports`, `Total Submitted Reports`, `%Delayed`, `NotSubmittedDelayed`, `UpcomingReports`, and four measures for the reviewers.
+This is the first version of the report. Newer measures count on the plan table: `AllPlannedReports`, `Total Submitted Reports`, `%Delayed`, `NotSubmittedDelayed`, `UpcomingReports`.
 
 ### Common DAX functions
 

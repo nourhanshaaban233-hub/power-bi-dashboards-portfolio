@@ -1,0 +1,90 @@
+table calendar
+
+	column Date
+		dataType: dateTime
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		sourceColumn: [Year]
+
+	column 'Month Num'
+		dataType: int64
+		sourceColumn: [Month Num]
+
+	column Month
+		dataType: string
+		sortByColumn: 'Month Num'
+		sourceColumn: [Month]
+
+	column 'Month-Year'
+		dataType: string
+		sortByColumn: MonthYearNum
+		sourceColumn: [Month-Year]
+
+	column MonthYearNum
+		dataType: int64
+		sourceColumn: [MonthYearNum]
+
+	column WeekNum
+		dataType: int64
+		sourceColumn: [WeekNum]
+
+	column Weekday
+		dataType: int64
+		sourceColumn: [Weekday]
+
+	column Week
+		dataType: string
+		sortByColumn: WeekNum
+		sourceColumn: [Week]
+
+	column 'Weekday Name'
+		dataType: string
+		sortByColumn: Weekday
+		sourceColumn: [Weekday Name]
+
+	column Day
+		dataType: int64
+		sourceColumn: [Day]
+
+	column Quarter
+		dataType: string
+		sortByColumn: QuarterNum
+		sourceColumn: [Quarter]
+
+	column 'Quarter Year'
+		dataType: string
+		sortByColumn: QuarterYearNum
+		sourceColumn: [Quarter Year]
+
+	column QuarterYearNum
+		dataType: int64
+		sourceColumn: [QuarterYearNum]
+
+	column QuarterNum
+		dataType: int64
+		sourceColumn: [QuarterNum]
+
+	partition calendar = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				   CALENDAR(DATE(2022,1,1),DATE(2023,12,31)),
+
+				    "Year", YEAR([Date]),
+				    "Month Num", MONTH([Date]),
+				    "Month", FORMAT([Date],"mmm"),
+				    "Month-Year", YEAR([Date]) & "-" & FORMAT([Date],"mmm"),
+				    "MonthYearNum", YEAR([Date]) &  FORMAT(MONTH([Date]),"00"),
+				    "QuarterNum", QUARTER([Date]),
+				    "Quarter", "Q" & QUARTER([Date]),
+				    "Quarter Year", YEAR([Date]) & "-" & "Q" & QUARTER([Date]),
+				    "QuarterYearNum", YEAR([Date]) &  QUARTER([Date]),
+				    "WeekNum", WEEKNUM([Date]),
+				    "Weekday", WEEKDAY([Date]),
+				    "Week", "W" & WEEKNUM([Date]),
+				    "Weekday Name", FORMAT(WEEKDAY([Date]),"ddd"),
+				    "Day", DAY([Date])
+
+				)
