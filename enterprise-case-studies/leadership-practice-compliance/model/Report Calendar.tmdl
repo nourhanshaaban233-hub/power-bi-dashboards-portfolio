@@ -1,0 +1,39 @@
+table 'Report Calendar'
+
+	measure 'Planned Reports' =
+			CALCULATE(
+			    DISTINCTCOUNT('Report Calendar'[ReportID]),
+			    'Report Calendar'[virtual] = 0
+			)
+
+	measure 'Submitted Reports' =
+			            CALCULATE(
+			    DISTINCTCOUNT('Report Submissions'[ReportNameId])
+			)
+
+	measure Pending =
+			CALCULATE(
+			     [Planned Reports]
+			-[Submitted Reports])
+
+	measure Compliance =
+			DIVIDE(
+			  [Submitted Reports],
+			   [Planned Reports])
+			* 100
+
+	measure '%Pending' = [Pending]/[Planned Reports]
+
+	measure '%Submitted' = [Submitted Reports]/[Planned Reports]
+
+	column DayOrder =
+			SWITCH(
+			    'Report Calendar'[Dayname],
+			    "Monday", 2,
+			    "Tuesday", 3,
+			    "Wednesday", 4,
+			    "Thursday", 5,
+			    "Friday", 6,
+			    "Saturday", 7,
+			    "Sunday", 1
+			)

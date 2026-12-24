@@ -1,0 +1,53 @@
+table Calendar
+
+	measure CountMilestones =
+			VAR FilteredCount = COUNTROWS(Milestones)
+			RETURN IF(ISBLANK(FilteredCount), 0, FilteredCount)
+
+	measure CountTasks =
+			VAR FilteredCount = COUNTROWS(Tasks)
+			RETURN IF(FilteredCount = 0, 0, FilteredCount)
+
+	measure CountUpdates =
+			VAR FilteredCount = COUNTROWS(Updates)
+			RETURN IF(ISBLANK(FilteredCount), 0, FilteredCount)
+
+	measure CountEscalations =
+			VAR FilteredCount =
+			    DISTINCTCOUNT( Escalations[Escalation ID] )
+			RETURN
+			    IF(
+			        ISBLANK( FilteredCount ),
+			        0,
+			        FilteredCount
+			    )
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				VAR MinDate =
+				    CALCULATE(
+				        MIN(Milestones[Milestone Baseline Start]),
+				        REMOVEFILTERS(Milestones)  -- Removes any context filtering from Milestones
+				    )
+				VAR MaxDate =
+				    CALCULATE(
+				        MAX(Milestones[Milestone Baseline End]),
+				        REMOVEFILTERS(Milestones)  -- Ensures you account for all milestone dates
+				    )
+				VAR BufferDays = 30  -- Optional buffer to extend beyond the latest end date
+				RETURN
+				    ADDCOLUMNS(
+				        CALENDAR(MinDate, MaxDate + BufferDays),  -- Ensures full range is covered
+				        "Year", YEAR([Date]),
+				        "Month", FORMAT([Date], "MMMM"),
+				        "MonthNumber", MONTH([Date]),
+				        "Quarter", "Q" & FORMAT([Date], "Q"),
+				        "Weekday", FORMAT([Date], "dddd"),
+				        "WeekdayNumber", WEEKDAY([Date], 2),  -- 2 ensures Monday = 1, Sunday = 7
+				        "IsWeekend", IF(WEEKDAY([Date], 2) > 5, "Yes", "No"),
+				        "YearMonth", FORMAT([Date], "YYYY-MM"),
+				        "IsToday", IF([Date] = TODAY(), "Yes", "No"),
+				        "IsPast", IF([Date] < TODAY(), "Yes", "No"),
+				        "IsFuture", IF([Date] > TODAY(), "Yes", "No")
+				    )

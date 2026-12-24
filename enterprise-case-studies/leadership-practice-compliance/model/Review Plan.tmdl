@@ -1,0 +1,103 @@
+table 'Review Plan'
+
+	measure Total_Submissions_Assigned =
+			CALCULATE(
+			DISTINCTCOUNT('Review Plan'[ReportName]) + 0)
+
+	measure Total_Reviews_Completed =
+			CALCULATE(
+			    DISTINCTCOUNT('Review Plan'[ReportName]),
+			    'Review Plan'[HasReviewed] = TRUE()
+			)+0
+
+	measure Total_Reviews_Pending =
+			CALCULATE(
+			 FORMAT(-[Total_Reviews_Completed] + [Total_Submissions_Assigned], "0")
+			)+0
+
+	measure Overall_Review_Completion_Rate = DIVIDE([Total_Reviews_Completed], [Total_Submissions_Assigned], 0)
+
+	measure Actual_Reports_To_Review =
+			VAR UniqueReports =
+			DISTINCTCOUNT('Review Plan'[ReportName])
+
+			VAR ReviewedReports =
+			CALCULATE(
+			    DISTINCTCOUNT('Review Plan'[ReportName]),
+			    'Review Plan'[HasReviewed] = TRUE()
+			)
+
+			RETURN
+			"Unique Reports: " & FORMAT(UniqueReports, "0") &
+			" | Reviewed: " & FORMAT(ReviewedReports, "0") &
+			" | Pending: " & FORMAT(UniqueReports - ReviewedReports, "0")
+
+	partition 'Review Plan' = calculated
+		mode: import
+		source =
+				// Step 1: Get all reviewers and their reports
+				VAR Reviewers =
+				    SELECTCOLUMNS(
+				        Reviewers,
+				        "Reviewer", Reviewers[Reviewers name],
+				        "Department", Reviewers[Department],
+				        "ReviewerReportID", Reviewers[ID],  // Renamed to avoid ambiguity
+				        "ReportName", Reviewers[ReportID]
+				    )
+
+				// Step 2: Get all submitted reports
+				VAR Submissions =
+				    SELECTCOLUMNS(
+				        FILTER(
+				            'Submission Plan',
+				            [IsSubmitted] = TRUE()
+				        ),
+				        "SubmissionReportID", [ID],  // Report ID from submissions
+				        "SubmissionID", [SubmissionID],  // Actual submission ID
+				        "SubmissionDate", [ActualSubmissionDate],
+				        "relatedyear" ,[ActualSubmissionYear],
+				        "Relatedmonth",[ActualSubmissionMonth]
+				    )
+
+				// Step 3: Create reviewer-submission pairs (matching on Report ID)
+				VAR AllPairs =
+				SELECTCOLUMNS(
+				    FILTER(
+				        CROSSJOIN(Reviewers, Submissions),
+				        [ReviewerReportID] = [SubmissionReportID]  // Match reviewer's report with submission's report
+				    ),
+				    "Reviewer", [Reviewer],
+				    "Department", [Department],
+				    "ReportName", [ReportName],
+				    "SubmissionID", [SubmissionID],
+				    "SubmissionDate", [SubmissionDate],
+				      "relatedyear" ,[relatedyear],
+				        "Relatedmonth",[Relatedmonth]
+				)
+
+				// Step 4: Check review status
+				VAR WithReviewStatus =
+				ADDCOLUMNS(
+				    AllPairs,
+				    "HasReviewed",
+				        VAR SubID = [SubmissionID]
+				        VAR ReviewerName = [Reviewer]
+
+				        RETURN
+				        COUNTROWS(
+				            FILTER(
+				                'Report Reviews',
+				                'Report Reviews'[Reports] = SubID &&
+				                'Report Reviews'[Reviewers] = ReviewerName
+				            )
+				        ) > 0
+				)
+
+				// Step 5: Add status column
+				VAR FinalTable =
+				ADDCOLUMNS(
+				    WithReviewStatus,
+				    "Status", IF([HasReviewed], "Reviewed", "Pending Review")
+				)
+
+				RETURN FinalTable

@@ -1,0 +1,9 @@
+table 'Review Split'
+
+	partition 'Review Split' = calculated
+		mode: import
+		source =
+				{
+				    ("Per Reviewer", NAMEOF('Review Plan'[Reviewer]), 0),
+				    ("Per ReportName", NAMEOF('Review Plan'[ReportName]), 1)
+				}

@@ -2,7 +2,7 @@
 
 [← Report page](README.md) · [Live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html) · [Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html?tour) · [Component guide](../COMPONENTS.md)
 
-Import mode · 2 sources in one table · 116,615 rows · calculated columns find the gaps. Everything here is from the file you can download.
+Import mode · 2 sources in one table · 116,615 rows · calculated columns find the gaps. Everything here is from the real report file.
 
 ## 1. Model
 

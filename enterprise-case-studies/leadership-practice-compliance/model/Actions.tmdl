@@ -1,0 +1,19 @@
+table Actions
+
+	measure ApprovedAction =
+			CALCULATE(
+			    COUNTROWS(Actions),
+			    Actions[Status 2] = "Approved"
+			)
+
+	measure PendingAction =
+			CALCULATE(
+			    COUNTROWS(Actions),
+			    Actions[Status 2] = "Pending"
+			)
+
+	measure DoneAction =
+			CALCULATE(
+			    COUNTROWS(Actions),
+			    Actions[Status 2] = "Done"
+			)

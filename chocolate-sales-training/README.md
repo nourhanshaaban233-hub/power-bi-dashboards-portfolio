@@ -8,7 +8,7 @@ A 5-page report I built as the **hands-on example for my Power BI course**. Each
 
 *Power BI · 5 pages, 39 visuals · Teaching example, beginner to intermediate*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Chocolate%20Sales%20Training%20Report.pbix)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Model code](model)
 
 The demo uses the same sample data as the file, in a newer design. It leaves out the last practice page (Successful orders). The file opens in Power BI Desktop (free).
 

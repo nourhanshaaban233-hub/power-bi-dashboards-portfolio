@@ -1,0 +1,66 @@
+table Milestones
+
+	column 'Milestone Baseline End' =
+			CALCULATE(
+			    MAX(Tasks[Due Date]),
+			    FILTER(
+			        Tasks,
+			     Tasks[MilestoneKey] = [Milestones]&& Tasks[ProjectKey]=[ProjectKey]
+			    )
+			)
+
+	column 'Milestone Baseline Start' =
+			CALCULATE(
+			    MIN(Tasks[Start Date]),
+			    FILTER(
+			        Tasks,
+			     Tasks[MilestoneKey] = [Milestones]&& Tasks[ProjectKey]=[ProjectKey]
+			    )
+			)
+
+	column 'Milestone Actual start' =
+			CALCULATE(
+			    MIN(Tasks[Actual Start Date]),
+			    FILTER(
+			       Tasks,
+			         Tasks[MilestoneKey] = [Milestones]&& Tasks[ProjectKey]=[ProjectKey]
+			    )
+			)
+
+	column 'Milestone Actual End' =
+			CALCULATE(
+			    MAX(Tasks[Actual End Date]),
+			    FILTER(
+			       Tasks,
+			         Tasks[MilestoneKey] = [Milestones]&& Tasks[ProjectKey]=[ProjectKey]
+			    )
+			)
+
+	column ProjectName = RELATED(Projects[ProjectName])
+
+	column ProjectDepartment = RELATED(Projects[DepartmentName])
+
+	column MilestoneCalculatedStatus =
+			IF(
+			    ISBLANK([Milestone Actual End]) && ISBLANK([Milestone Baseline End]),
+			    "Unassigned",  // Return "Unassigned" if both fields are empty
+			    IF(
+			        ISBLANK([Milestone Actual End]),
+			        IF(
+			            [Milestone Baseline End] < TODAY(),
+			            "Late",
+			            IF(
+			                [Milestone Baseline End] - TODAY() <= 7,
+			                "At Risk",
+			                "In Progress"
+			            )
+			        ),
+			        IF(
+			            [Milestone Actual End] <= [Milestone Baseline End],
+			            "Done On Time",
+			            "Done Late"
+			        )
+			    )
+			)
+
+	column 'Duration (Days)' = DATEDIFF(Milestones[Milestone Baseline Start], Milestones[Milestone Baseline End] , DAY)

@@ -1,0 +1,18 @@
+table Reviewers
+
+	measure 'Planned reviewers' =
+			CALCULATE(
+			   DISTINCTCOUNT(Reviewers[Reviewers name])
+			)
+
+	measure 'Actual reviewers' =
+			CALCULATE(
+			    DISTINCTCOUNT('Report Reviews'[Reviewers])
+			)
+
+	measure 'Pending Reviewers' =
+			CALCULATE(
+			     [Planned reviewers]
+			-[Actual reviewers])
+
+	measure 'Reviewers Compliance' = FORMAT(DIVIDE([Actual reviewers], [Planned reviewers], 0), "0%")

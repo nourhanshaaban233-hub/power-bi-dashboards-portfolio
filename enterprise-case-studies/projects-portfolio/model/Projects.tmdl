@@ -1,0 +1,410 @@
+table Projects
+
+	measure AchievementSummary =
+			VAR ProjectID =
+			    SELECTEDVALUE( Projects[ProjectID] )
+			VAR Category  =
+			    SELECTEDVALUE( Projects[ProjectCategory] )
+
+			-- Guard: if no single project is in context, return blank (or a generic message)
+			RETURN
+			IF (
+			    ISBLANK(ProjectID),
+			    BLANK(),
+			    VAR TargetValue =
+			        CALCULATE(
+			            SUM( Revenue[Value] ),
+			            Revenue[Type(A/T)] = "Target",
+			            Revenue[ProjectKey] = ProjectID
+			            -- If your Calendar table drives time filters through an inactive rel, use:
+
+			        )
+			    VAR ActualValue =
+			        CALCULATE(
+			            SUM( Revenue[Value] ),
+			            Revenue[Type(A/T)] = "Actual",
+			            Revenue[ProjectKey] = ProjectID
+
+			        )
+
+			    -- Formatting (inline)
+			    VAR FormatTarget =
+			        SWITCH(
+			            TRUE(),
+			            ISBLANK(TargetValue), BLANK(),
+			            TargetValue = 0, "0",
+			            ABS(TargetValue) >= 1000000000, FORMAT(TargetValue / 1000000000, "0.##") & "B",
+			            ABS(TargetValue) >= 1000000,    FORMAT(TargetValue / 1000000, "0.##") & "M",
+			            ABS(TargetValue) >= 1000,       FORMAT(TargetValue / 1000, "0.##") & "K",
+			            FORMAT(TargetValue, "#,##0")
+			        )
+			    VAR FormatActual =
+			        SWITCH(
+			            TRUE(),
+			            ISBLANK(ActualValue), BLANK(),
+			            ActualValue = 0, "0",
+			            ABS(ActualValue) >= 1000000000, FORMAT(ActualValue / 1000000000, "0.##") & "B",
+			            ABS(ActualValue) >= 1000000,    FORMAT(ActualValue / 1000000, "0.##") & "M",
+			            ABS(ActualValue) >= 1000,       FORMAT(ActualValue / 1000, "0.##") & "K",
+			            FORMAT(ActualValue, "#,##0")
+			        )
+
+			    VAR HasTarget = NOT ISBLANK(TargetValue)
+			    VAR HasActual = NOT ISBLANK(ActualValue)
+
+			    VAR Achievement =
+			        IF(
+			            HasTarget && HasActual,
+			            IF( TargetValue <> 0, ROUND( DIVIDE(ActualValue, TargetValue) * 100, 1 ), 0 ),
+			            BLANK()
+			        )
+
+			    RETURN
+			    SWITCH(
+			        TRUE(),
+			        Category = "Non Revenue Generating",
+			            "This is a Non-Revenue project.",
+			        NOT HasTarget && NOT HasActual,
+			            "No actual or target values provided.",
+			        NOT HasTarget,
+			            "Target not provided. Actual is " & FormatActual & ".",
+			        NOT HasActual,
+			            "Actual not provided. Target is " & FormatTarget & ".",
+			        TRUE,
+			            "Achieved " & FORMAT(Achievement, "0.0") &
+			            "% of the target (Actual " & FormatActual & ", Target " & FormatTarget & ")."
+			    )
+			)
+
+	measure CountDelayedProjects =
+			CALCULATE(
+			    COUNT(Projects[Projects]),
+			    FILTER(
+			        Projects,
+			        Projects[ProjectStatus] = "Delayed"
+
+			    )
+			)
+
+	measure FinalVariance =
+			VAR ProjectContext = SELECTEDVALUE(Projects[ProjectID])  -- Ensure a project is selected
+			VAR BaselineEnd =SELECTEDVALUE(Projects[ProjectDueDate])   -- Get Baseline End Date
+			VAR ActualEnd = SELECTEDVALUE(Projects[ActualEndDate])  -- Get Actual End Date
+			VAR TodayDate = TODAY()
+
+			-- ✅ Calculate Variance Only If Baseline Exists
+			VAR VarianceDays =
+			    IF(
+			        NOT(ISBLANK(BaselineEnd)),  -- Ensure BaselineEnd is available
+			        IF(
+			            NOT(ISBLANK(ActualEnd)),
+			            DATEDIFF(BaselineEnd, ActualEnd, DAY),  -- If completed, compare Actual End vs. Baseline End
+			            DATEDIFF(BaselineEnd, TodayDate, DAY)   -- If not completed, compare Baseline End vs. Today
+			        ),
+			        BLANK()  -- Return BLANK() if BaselineEnd is missing
+			    )
+
+			-- ✅ Ensure Variance is Zero Until the Deadline is Exceeded
+			RETURN
+			    IF(
+			        NOT(ISBLANK(ProjectContext)) && NOT(ISBLANK(BaselineEnd)),  -- Ensure a project is selected
+			        IF(
+			            VarianceDays > 0,
+			            VarianceDays,  -- ✅ If Baseline is exceeded, return the number of exceeded days
+			            0  -- ✅ Otherwise, return 0 (Project is still on time or early)
+			        ),
+			        BLANK()  -- Return BLANK() if no project or BaselineEnd is missing
+			    )
+
+	measure VarianceMessage =
+			VAR Planned = SELECTEDVALUE(Projects[ProjectPlannedProgress])
+			VAR Actual = SELECTEDVALUE(Projects[ActualProgress])
+			VAR Vari = Projects[FinalVariance]
+			VAR SPI = SELECTEDVALUE(Projects[ProjectSPI])
+
+			-- Handle Blanks
+			VAR PlannedExists = NOT(ISBLANK(Planned))
+			VAR ActualExists = NOT(ISBLANK(Actual))
+			VAR VariExists = NOT(ISBLANK(Vari))
+			VAR SPIExists = NOT(ISBLANK(SPI))
+
+			-- No Data Message
+			VAR NoDataMessage = "⚠️ No data available for progress tracking."
+
+			-- Calculate Progress Difference only if both Planned & Actual exist
+
+			VAR BaselineEnd = SELECTEDVALUE(Projects[ProjectDueDate])
+			VAR ActualEnd = SELECTEDVALUE(Projects[ActualEndDate])
+			VAR TodayDate = TODAY()
+
+			-- ✅ Compute Variance Based on Completion Status
+			VAR VarianceDays =
+			    IF(
+			        NOT(ISBLANK(ActualEnd)),
+			        DATEDIFF(ActualEnd,BaselineEnd , DAY),  -- If completed, compare Actual End vs. Baseline End
+			        DATEDIFF(TodayDate,BaselineEnd , DAY)   -- If not completed, compare Baseline End vs. Today
+			    )
+
+			-- ✅ Ensure Variance is Zero Until Deadline is Exceeded
+			VAR AdjustedVariance =
+			    IF(
+			        VarianceDays > 0,
+			        VarianceDays,  -- ✅ If exceeded, return number of days exceeded
+			        0  -- ✅ Otherwise, return 0 (On time or early)
+			    )
+
+			-- ✅ Handling Different Cases
+			VAR DueStatus =
+			    IF(
+			        NOT(ISBLANK(ActualEnd)) && Actual = 100,  -- Case 1: Project Completed
+			        SWITCH(
+			            TRUE(),
+			            VarianceDays = 0, "✔️ Project completed on time ✅.",
+			            VarianceDays > 0, "✅ No variance, but project completed " & FORMAT(VarianceDays, "0") & " days before the deadline.",
+			            VarianceDays < 0, "⚠️ Variance: Project completed " & FORMAT(ABS(VarianceDays), "0") & " days after the deadline. 🚨",
+			            "⚠️ Variance data unavailable."
+			        ),
+			        IF(
+			            NOT(ISBLANK(BaselineEnd)) && Actual < 100,  -- Case 2: Project Not Completed Yet
+			            SWITCH(
+			                TRUE(),
+			                VarianceDays = 0, "✔️ Project is on time ✅.",
+			                VarianceDays > 0, "✅ No variance, project is " & FORMAT(VarianceDays, "0") & " days before baseline deadline.",
+			                VarianceDays < 0, "⚠️ Variance: Project exceeded baseline by " & FORMAT(ABS(VarianceDays), "0") & " days. 🚨",
+			                "⚠️ Variance data unavailable."
+			            ),
+			            "⚠️ **Due date information missing.**"
+			        )
+			    )
+
+
+
+
+			-- Generate the final message only if key values exist
+			VAR StatusMessage =
+			    IF(PlannedExists && ActualExists && VariExists && SPIExists,
+			         DueStatus ,
+			        NoDataMessage
+			    )
+
+			RETURN StatusMessage
+
+	measure SPIMessage =
+			VAR Planned = SELECTEDVALUE(Projects[ProjectPlannedProgress])
+			VAR Actual = SELECTEDVALUE(Projects[ActualProgress]) * 100
+			VAR Vari = [FinalVariance]
+			VAR SPI = SELECTEDVALUE(Projects[ProjectSPI])
+
+			-- Handle Blanks
+			VAR PlannedExists = NOT(ISBLANK(Planned))
+			VAR ActualExists = NOT(ISBLANK(Actual))
+			VAR VariExists = NOT(ISBLANK(Vari))
+			VAR SPIExists = NOT(ISBLANK(SPI))
+
+			-- No Data Message
+			VAR NoDataMessage = "⚠️ No data available for progress tracking."
+
+			-- Calculate Progress Difference only if both Planned & Actual exist
+			VAR ProgressGap = IF(PlannedExists && ActualExists, ABS(Planned - Actual), BLANK())
+			VAR ProgressTrend = IF(PlannedExists && ActualExists, Actual - Planned, BLANK())
+
+			-- Interpret Progress Difference with Direction Awareness
+			VAR ProgressDifference =
+			    IF(PlannedExists && ActualExists,
+			        SWITCH(
+			            TRUE(),
+			            ProgressGap = 0,
+			                "🟢 No difference, progress is on track. Your actual progress is aligned with the planned schedule.",
+
+			            -- If Actual is greater than Planned (Good Progress)
+			            ProgressTrend > 0 && ProgressGap <= 0.15,
+			                "🟡 Slightly ahead of schedule. Actual progress has slightly surpassed the planned schedule.",
+			            ProgressTrend > 0 && ProgressGap <= 0.30,
+			                "🟢 Moderately ahead of schedule! 🚀 You are making good progress beyond what was initially planned.",
+			            ProgressTrend > 0,
+			                "🟢 Significantly ahead of schedule! 🎉 You are well ahead of the planned progress, keep it up!",
+
+			            -- If Actual is lower than Planned (Bad Progress)
+			            ProgressTrend < 0 && ProgressGap <= 0.15,
+			                "🟠 Minor delay. You are slightly behind the planned progress, but it's manageable.",
+			            ProgressTrend < 0 && ProgressGap <= 0.30,
+			                "🔴 Moderate delay, needs attention! You are falling behind the planned schedule, action may be required.",
+			            "🔴 Significant delay! 🚨 The gap between planned and actual progress is large, immediate attention needed!"
+			        ),
+			        "⚠️ Progress data missing. No actual progress has been tracked yet."
+			    )
+
+			VAR BaselineEnd = SELECTEDVALUE(Projects[ProjectDueDate])
+			VAR ActualEnd = SELECTEDVALUE(Projects[ActualEndDate])
+			VAR TodayDate = TODAY()
+
+
+
+
+			-- Interpret SPI values
+			VAR SPIStatus =
+			    IF(SPIExists,
+			        SWITCH(
+			            TRUE(),
+			            SPI > 1, "✅ Ahead of schedule",
+			            SPI = 1, "✔️ On track",
+			            SPI < 1, "❌ Behind schedule",
+			            "⚠️ No SPI Data"
+			        ),
+			        "⚠️ SPI not available."
+			    )
+
+			-- Generate the final message only if key values exist
+			VAR StatusMessage =
+			    IF(PlannedExists && ActualExists && VariExists && SPIExists,
+			        ProgressDifference & " | " & " | SPI: " & FORMAT(SPI * 100, "0.00") & "%" & " (" & SPIStatus & ")",
+			        NoDataMessage
+			    )
+
+			RETURN StatusMessage
+
+	measure FinalProjectStatus =
+			VAR Planned =SELECTEDVALUE(Projects[ProjectPlannedProgress])
+			VAR Actual = SELECTEDVALUE(Projects[ActualProgress])
+			VAR Vari = Projects[FinalVariance]
+			VAR SPI = SELECTEDVALUE(Projects[ProjectSPI])
+
+			-- Handle Blanks
+			VAR PlannedExists = NOT(ISBLANK(Planned))
+			VAR ActualExists = NOT(ISBLANK(Actual))
+			VAR VariExists = NOT(ISBLANK(Vari))
+			VAR SPIExists = NOT(ISBLANK(SPI))
+
+			-- No Data Message
+			VAR NoDataMessage = "⚠️ No data available for progress tracking."
+
+			-- Calculate Progress Difference only if both Planned & Actual exist
+			VAR ProgressGap = IF(PlannedExists && ActualExists, ABS(Planned - Actual), BLANK())
+			VAR ProgressTrend = IF(PlannedExists && ActualExists, Actual - Planned, BLANK())
+
+			-- Interpret Progress Difference with Direction Awareness
+			VAR ProgressDifference =
+			    IF(PlannedExists && ActualExists,
+			        SWITCH(
+			            TRUE(),
+			            ProgressGap = 0,
+			                "🟢 No difference, progress is on track. Your actual progress is aligned with the planned schedule.",
+
+			            -- If Actual is greater than Planned (Good Progress)
+			            ProgressTrend > 0 && ProgressGap <= 0.15,
+			                "🟡 Slightly ahead of schedule. Actual progress has slightly surpassed the planned schedule.",
+			            ProgressTrend > 0 && ProgressGap <= 0.30,
+			                "🟢 Moderately ahead of schedule! 🚀 You are making good progress beyond what was initially planned.",
+			            ProgressTrend > 0,
+			                "🟢 Significantly ahead of schedule! 🎉 You are well ahead of the planned progress, keep it up!",
+
+			            -- If Actual is lower than Planned (Bad Progress)
+			            ProgressTrend < 0 && ProgressGap <= 0.15,
+			                "🟠 Minor delay. You are slightly behind the planned progress, but it's manageable.",
+			            ProgressTrend < 0 && ProgressGap <= 0.30,
+			                "🔴 Moderate delay, needs attention! You are falling behind the planned schedule, action may be required.",
+			            "🔴 Significant delay! 🚨 The gap between planned and actual progress is large, immediate attention needed!"
+			        ),
+			        "⚠️ Progress data missing. No actual progress has been tracked yet."
+			    )
+
+			VAR BaselineEnd = SELECTEDVALUE(Projects[ProjectDueDate])
+			VAR ActualEnd = SELECTEDVALUE(Projects[ActualEndDate])
+			VAR TodayDate = TODAY()
+
+			-- ✅ Compute Variance Based on Completion Status
+			VAR VarianceDays =
+			    IF(
+			        NOT(ISBLANK(ActualEnd)),
+			        DATEDIFF(ActualEnd,BaselineEnd , DAY),  -- If completed, compare Actual End vs. Baseline End
+			        DATEDIFF(TodayDate,BaselineEnd , DAY)   -- If not completed, compare Baseline End vs. Today
+			    )
+
+			-- ✅ Ensure Variance is Zero Until Deadline is Exceeded
+			VAR AdjustedVariance =
+			    IF(
+			        VarianceDays > 0,
+			        VarianceDays,  -- ✅ If exceeded, return number of days exceeded
+			        0  -- ✅ Otherwise, return 0 (On time or early)
+			    )
+
+			-- ✅ Handling Different Cases
+			VAR DueStatus =
+			    IF(
+			        NOT(ISBLANK(ActualEnd)) && Actual = 100,  -- Case 1: Project Completed
+			        SWITCH(
+			            TRUE(),
+			            VarianceDays = 0, "✔️ Project completed on time ✅.",
+			            VarianceDays > 0, "✅ No variance, but project completed " & FORMAT(VarianceDays, "0") & " days before the deadline.",
+			            VarianceDays < 0, "⚠️ Variance: Project completed " & FORMAT(ABS(VarianceDays), "0") & " days after the deadline. 🚨",
+			            "⚠️ Variance data unavailable."
+			        ),
+			        IF(
+			            NOT(ISBLANK(BaselineEnd)) && Actual < 100,  -- Case 2: Project Not Completed Yet
+			            SWITCH(
+			                TRUE(),
+			                VarianceDays = 0, "✔️ Project is on time ✅.",
+			                VarianceDays > 0, "✅ No variance, project is " & FORMAT(VarianceDays, "0") & " days before baseline deadline.",
+			                VarianceDays < 0, "⚠️ Variance: Project exceeded baseline by " & FORMAT(ABS(VarianceDays), "0") & " days. 🚨",
+			                "⚠️ Variance data unavailable."
+			            ),
+			            "⚠️ **Due date information missing.**"
+			        )
+			    )
+
+
+
+			-- Interpret SPI values
+			VAR SPIStatus =
+			    IF(SPIExists,
+			        SWITCH(
+			            TRUE(),
+			            SPI > 1, "✅ Ahead of schedule",
+			            SPI = 1, "✔️ On track",
+			            SPI < 1, "❌ Behind schedule",
+			            "⚠️ No SPI Data"
+			        ),
+			        "⚠️ SPI not available."
+			    )
+
+			-- Generate the final message only if key values exist
+			VAR StatusMessage =
+			    IF(PlannedExists && ActualExists && VariExists && SPIExists,
+			        ProgressDifference & " | " & DueStatus & " | SPI: " & FORMAT(SPI * 100, "0.00") & "%" & " (" & SPIStatus & ")",
+			        NoDataMessage
+			    )
+
+			RETURN StatusMessage
+
+	column AssignedMainInfo =
+			VAR AssignedTo = Projects[Assignee]
+			VAR FollowUpBy = Projects[FollowupName]
+			VAR CreatedBy = Projects[ProjectCreator]
+			VAR SMOPMO = Projects[SMO/PMO1]
+			Var SMPPMO2= Projects[SMO/PMO2]
+			VAR AssignedMessage =
+			    IF(
+			        ISBLANK(AssignedTo),
+			        "🚫 Unassigned",
+			        "🔹 Assigned to " & AssignedTo
+			    ) &
+			    IF(
+			        ISBLANK(FollowUpBy),
+			        " 🚫 No follow-up assigned",
+			        " 🔹 Followed up by " & FollowUpBy
+			    ) &
+			    IF(
+			        ISBLANK(CreatedBy),
+			        " 🚫 No creator assigned",
+			        " 🔹 Created by " & CreatedBy
+			    ) &
+			    IF(
+			        ISBLANK(SMOPMO),
+			        " 🚫 No SMO/PMO assigned",
+			        " 🔹 SMO/PMO: " & SMOPMO
+			    )
+			     &
+			   " & "& SMPPMO2
+
+			RETURN
+			    AssignedMessage

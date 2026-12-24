@@ -1,0 +1,37 @@
+table 'Role Assignment'
+
+	partition 'Role Assignment' = calculated
+		mode: import
+		source =
+				UNION(
+				    SELECTCOLUMNS(Projects,
+				        "ID", Projects[Projects],
+				        "Name", Projects[ProjectName],
+				        "Role", "SMO/PMO1",
+				        "Title", Projects[SMO/PMO1]
+				    ),
+				    SELECTCOLUMNS(Projects,
+				        "ID", Projects[Projects],
+				        "Name", Projects[ProjectName],
+				        "Role", "SMO/PMO2",
+				        "Title", Projects[SMO/PMO2]
+				    ),
+				    SELECTCOLUMNS(Projects,
+				        "ID", Projects[Projects],
+				        "Name", Projects[ProjectName],
+				        "Role", "Assigned Person",
+				        "Title", Projects[Assignee]
+				    ),
+				    SELECTCOLUMNS(Projects,
+				        "ID", Projects[Projects],
+				        "Name", Projects[ProjectName],
+				        "Role", "Follow Up",
+				        "Title", Projects[FollowupName]
+				    ),
+				    SELECTCOLUMNS(Projects,
+				        "ID", Projects[Projects],
+				        "Name", Projects[ProjectName],
+				        "Role", "Creator",
+				        "Title", Projects[ProjectCreator]
+				    )
+				)

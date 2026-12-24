@@ -8,7 +8,7 @@
 
 *Power BI, Power Query · Compares amounts between sources*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Financial%20Analysis%20Dashboard.pbix) (12 MB)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Model code](model)
 
 The demo uses made-up codes and amounts, in a newer design. The file opens in Power BI Desktop (free).
 

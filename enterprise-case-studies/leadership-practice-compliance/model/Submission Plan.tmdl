@@ -1,0 +1,52 @@
+table 'Submission Plan'
+
+	measure 'Total Submitted Reports' =
+			COUNTROWS(
+			    FILTER(
+			        'Submission Plan',
+			        'Submission Plan'[IsSubmitted] = TRUE()
+			    )
+			) + 0
+
+	measure AllPlannedReports =
+			VAR Result =
+			    COUNTROWS(
+			        FILTER(
+			            'Submission Plan',
+			            NOT ISBLANK('Submission Plan'[CalculatedDueDate])
+			        )
+			    )
+			RETURN
+			IF(ISBLANK(Result), 0, Result)
+
+	measure NotSubmittedDelayed =
+			COUNTROWS(
+			    FILTER(
+			        'Submission Plan',
+			        'Submission Plan'[SubmissionStatus] = "Not Submitted"
+			    )
+			) + 0
+
+	measure ActualPlannedReports =
+			VAR Result =
+			    COUNTROWS(
+			        FILTER(
+			            'Submission Plan',
+			            'Submission Plan'[SubmissionStatus] <> "Upcoming" &&
+			            NOT ISBLANK('Submission Plan'[CalculatedDueDate])
+			        )
+			    )
+			RETURN
+			IF(ISBLANK(Result), 0, Result)
+
+	measure UpcomingReports =
+			COUNTROWS(
+			    FILTER(
+			        'Submission Plan',
+			        'Submission Plan'[SubmissionStatus] = "Upcoming"
+			    )
+			)+0
+
+	measure '%Submission' = [Total Submitted Reports]/[ActualPlannedReports]
+
+	measure '%Delayed' = [NotSubmittedDelayed]/[ActualPlannedReports]

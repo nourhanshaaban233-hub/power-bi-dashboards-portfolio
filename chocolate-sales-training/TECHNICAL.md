@@ -2,7 +2,7 @@
 
 [← Report page](README.md) · [Live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html) · [Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html?tour) · [Component guide](../COMPONENTS.md)
 
-Import mode · tooltip page · drill-through · field parameter · metric switch. Everything here is from the file you can download. It is a teaching report, so it shows one example of many features.
+Import mode · tooltip page · drill-through · field parameter · metric switch. Everything here is from the real report file. It is a teaching report, so it shows one example of many features.
 
 ## 1. Model
 

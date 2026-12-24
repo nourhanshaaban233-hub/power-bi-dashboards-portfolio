@@ -2,7 +2,7 @@
 
 [← Report page](README.md) · [Live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html) · [Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html?tour) · [Component guide](../COMPONENTS.md)
 
-Import mode · 51 measures · 1 date table · 3 field parameters · bookmarks · 1 page. Everything here is from the file you can download.
+Import mode · 51 measures · 1 date table · 3 field parameters · bookmarks · 1 page. Everything here is from the real report file.
 
 ## 1. Model
 

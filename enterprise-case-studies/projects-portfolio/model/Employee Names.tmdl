@@ -1,0 +1,29 @@
+table 'Employee Names'
+
+	partition 'Employee Names' = calculated
+		mode: import
+		source =
+				VAR FinalProjectNames =
+				    SELECTCOLUMNS(
+				        Projects,
+				        "Employee Name", Projects[Assignee]
+				    )
+
+
+
+				VAR SubtaskAssNames =
+				    SELECTCOLUMNS(
+				        Tasks,
+				        "Employee Name", Tasks[Assign To]
+				    )
+
+				VAR CombinedTable = UNION(
+				    FinalProjectNames,
+				    SubtaskAssNames
+				)
+
+				RETURN
+				FILTER(
+				    DISTINCT(CombinedTable),
+				    [Employee Name] <> BLANK() && [Employee Name] <> ""
+				)

@@ -91,7 +91,7 @@ The **latest update per topic** table shows each topic's most recent status and 
 | Part | How |
 |---|---|
 | **Data** | Topics, monthly updates and tasks from SharePoint lists |
-| **Key idea** | Power Query keeps only the newest update of each topic |
+| **Key idea** | A DAX table keeps only the newest update of each topic |
 | **Field parameters** | 2, each with a button slicer |
 | **Bookmarks** | None |
 | **Navigation** | Page navigator and a drill-through page for one topic |

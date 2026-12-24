@@ -1,0 +1,3 @@
+table 'Documents (2)'
+
+	column calculatedfileMonth = FORMAT('Documents (2)'[Folder.Files.TimeCreated], "mmmm")

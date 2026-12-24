@@ -1,0 +1,15 @@
+table 'Meeting Tasks'
+
+	measure FinishedTask =
+			CALCULATE(
+			    COUNTROWS('Meeting Tasks'),
+			    'Meeting Tasks'[Task Status] = "Finished"
+			)
+
+	measure InProgressTask =
+			CALCULATE(
+			    COUNTROWS('Meeting Tasks'),
+			    'Meeting Tasks'[Task Status] = "In Progress"
+			)
+
+	column CommitteeKey = RELATED(Meetings[CommitteeKey])

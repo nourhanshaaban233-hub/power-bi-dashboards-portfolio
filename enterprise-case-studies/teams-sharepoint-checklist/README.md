@@ -90,7 +90,8 @@ flowchart LR
 | Part | How |
 |---|---|
 | **Data** | Plan, audit and feedback lists from SharePoint |
-| **DAX** | One average score for all levels, and a check of the sample size |
+| **Data size** | Power Query reads the large audit list in batches of 5,000 rows |
+| **DAX** | Points for each status, one average score for all levels, and a check of the sample size |
 | **Bookmarks** | 2: overall view and details view |
 | **Navigation** | Page navigator and a drill-through button to one department |
 | **Field parameters** | None. The area buttons are a normal slicer |

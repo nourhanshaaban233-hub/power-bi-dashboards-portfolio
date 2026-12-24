@@ -1,0 +1,4 @@
+expression DataverseUrl = "your-environment.crm.dynamics.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+/// ActualMonth1 to ActualMonth12 and TargetMonth1 to TargetMonth12
+expression MonthColumns = List.Transform({1..12}, each "ActualMonth" & Text.From(_)) & List.Transform({1..12}, each "TargetMonth" & Text.From(_))

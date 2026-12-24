@@ -1,0 +1,40 @@
+table 'Updates With Tasks'
+
+	partition 'Updates With Tasks' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS(
+				    ADDCOLUMNS(
+				        Updates,
+				        "Tasks Combined",
+				            CONCATENATEX(
+				                FILTER(
+				                    Tasks,
+				                    Tasks[UpdateKey] = Updates[Updates]
+				                ),
+				                Tasks[Task Title] & " | " &
+				                Tasks[Assignee] & " | " &
+				                FORMAT(Tasks[Due Date], "YYYY-MM-DD"),
+				                UNICHAR(10)
+				            ),
+				        "Old Combined",
+				            IF(
+				                NOT ISBLANK( Updates[Next MVP] ),
+				                Updates[Next MVP] & " | " &
+				                Updates[Leader] & " | " &
+				                FORMAT(Updates[Deadline], "YYYY-MM-DD")
+				            )
+				    ),
+				     "ProjectID", RELATED(Projects[Projects]),
+				    "Department", RELATED(Projects[DepartmentName]),
+				    "BU", RELATED(Projects[BUName]),
+				    "Project", RELATED(Projects[ProjectName]),
+				    "StrategyName", RELATED(Projects[StrategyName]),
+				    "Update date", Updates[Update date],
+				    "Update Details", Updates[Update Details],
+				    "Created By", Updates[Created By],
+				    "Next MVP",
+				        IF( NOT ISBLANK( [Tasks Combined] ), [Tasks Combined], [Old Combined] ),
+				    "Source System",
+				        IF( NOT ISBLANK( [Tasks Combined] ), "New", "Old" )
+				)

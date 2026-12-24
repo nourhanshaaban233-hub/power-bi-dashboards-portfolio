@@ -1,0 +1,23 @@
+table 'Report Submissions'
+
+	column columnStandardizedMonth =
+			VAR MonthText = TRIM([Month])
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    UPPER(MonthText) = "JAN" || CONTAINSSTRING(UPPER(MonthText), "JANUARY"), "January",
+			    UPPER(MonthText) = "FEB" || CONTAINSSTRING(UPPER(MonthText), "FEBRUARY"), "February",
+			    UPPER(MonthText) = "MAR" || CONTAINSSTRING(UPPER(MonthText), "MARCH"), "March",
+			    UPPER(MonthText) = "APR" || CONTAINSSTRING(UPPER(MonthText), "APRIL"), "April",
+			    UPPER(MonthText) = "MAY", "May",
+			    UPPER(MonthText) = "JUN" || CONTAINSSTRING(UPPER(MonthText), "JUNE"), "June",
+			    UPPER(MonthText) = "JUL" || CONTAINSSTRING(UPPER(MonthText), "JULY"), "July",
+			    UPPER(MonthText) = "AUG" || CONTAINSSTRING(UPPER(MonthText), "AUGUST"), "August",
+			    UPPER(MonthText) = "SEP" || CONTAINSSTRING(UPPER(MonthText), "SEPTEMBER"), "September",
+			    UPPER(MonthText) = "OCT" || CONTAINSSTRING(UPPER(MonthText), "OCTOBER"), "October",
+			    UPPER(MonthText) = "NOV" || CONTAINSSTRING(UPPER(MonthText), "NOVEMBER"), "November",
+			    UPPER(MonthText) = "DEC" || CONTAINSSTRING(UPPER(MonthText), "DECEMBER"), "December",
+			    BLANK()
+			)
+
+	column MatchKey = [ReportName.Id] & "|" & YEAR('Report Submissions'[Created]) & "|" & [columnStandardizedMonth]

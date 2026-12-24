@@ -8,7 +8,7 @@
 
 *Power BI, DAX, star schema · 4 pages, 24 visuals*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Sales%20Performance%20Report.pbix)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Model code](model)
 
 The demo shows the same sample data in a newer design, so it looks different from the file. The file opens in Power BI Desktop (free).
 

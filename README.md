@@ -3,17 +3,17 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
-  <img src="assets/overview-light.svg" width="480" alt="Twelve Power BI reports for work, sales, people and marketing. Five dashboards in one picture: projects, sales, ads, HR and leadership reports. 12 live dashboards in the browser. 7 reports to download.">
+  <img src="assets/overview-light.svg" width="480" alt="Twelve Power BI reports for work, sales, people and marketing. Five dashboards in one picture: projects, sales, ads, HR and leadership reports. 12 live dashboards in the browser. 12 technical guides.">
 </picture>
 </p>
 
-Power BI dashboards for work, sales, people and marketing questions. You can click all twelve in the browser, and download seven of them.
+Power BI dashboards for work, sales, people and marketing questions. You can click all twelve in the browser, and read how each one is made.
 
 - **Problem:** Leaders need to see what is late, what it costs and who owns it, without searching through files.
 - **What I did:** Built the data models, the calculations and the pages. Twelve reports have a live demo with a guided tour. The private work dashboards use made-up data.
-- **Result:** 12 live demos, 7 reports to download, and one full data pipeline with 99 measures.
+- **Result:** 12 live demos, 12 technical guides, and one full data pipeline with 99 measures.
 
-**[▶ Try the live dashboards](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/)** · **[See the data pipeline project](service-leakage-pipeline-semantic-model)** · [Download a report](#sales-hr-marketing-and-finance-reports)
+**[▶ Try the live dashboards](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/)** · **[See the data pipeline project](service-leakage-pipeline-semantic-model)**
 
 🧩 **[How each component is made](COMPONENTS.md)**: filter icon, tabs, pop-ups, field parameters, data cleaning and common DAX functions, step by step. Each report also has its own technical guide.
 
@@ -65,7 +65,7 @@ flowchart LR
 
 ## Sales, HR, marketing and finance reports
 
-Each one has a live demo with a guided tour, and the Power BI file to download.
+Each one has a live demo with a guided tour, a technical guide and its model code.
 
 | Report | Demo | Pages | What it shows | Techniques |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ Each one has a live demo with a guided tour, and the Power BI file to download.
 ### The data pipeline project: [Service Leakage · Data Pipeline & Semantic Model](service-leakage-pipeline-semantic-model/README.md)
 A daily Python → SQL Server pipeline across 8 business units (230K+ rows a month) feeding a Power BI composite model that links leaked services to billing: **99 DAX measures as TMDL**, a filter-bridging pattern between two facts with no relationship, and a billing reconciliation with a 0.03% overall gap. [Python code](service-leakage-pipeline-semantic-model/pipeline/README.md) · [Measure catalogue](service-leakage-pipeline-semantic-model/measure-catalogue.md)
 
-Click a report name for its walkthrough: the data model, every page and the main calculations. Open any `.pbix` in **Power BI Desktop** (free). All datasets are public or sample data.
+Click a report name for its walkthrough: the data model, every page and the main calculations. All datasets are public or sample data.
 
 ### Skills shown across the reports
 

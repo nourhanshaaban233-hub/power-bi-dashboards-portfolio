@@ -1,0 +1,71 @@
+table 'Consolidated Projects'
+
+	column MilestoneLabel = 'Consolidated Projects'[MilestoneSortOrder]&[MilestoneName] & " (" & FORMAT([MilestoneBaselineEnd], "dd-mmm-yyyy") & ")"
+
+	column MilestoneSortOrder =
+			IF(
+			    ISBLANK([MilestoneBaselineEnd]),
+			    13,  -- Push blank months to the end (optional)
+			    MONTH([MilestoneBaselineEnd])
+			)
+
+	partition 'Consolidated Projects' = calculated
+		mode: import
+		source =
+				ADDCOLUMNS(
+				    NATURALLEFTOUTERJOIN(
+				        NATURALLEFTOUTERJOIN(
+				            -- Projects
+				            SELECTCOLUMNS(
+				                Projects,
+				                "ProjectID", Projects[ProjectID] & "",
+				                "ProjectName", Projects[ProjectName]
+				            ),
+
+				            -- Milestones
+				            SELECTCOLUMNS(
+				                Milestones,
+				                "ProjectID", Milestones[ProjectKey] & "",
+				                "MilestoneID", Milestones[Milestones] & "",
+				                "Phase", Milestones[Phases Category],
+
+				                "MilestoneName", Milestones[Milestone Name],
+				                "MilestoneStatus", Milestones[MilestoneCalculatedStatus],
+				                "MilestoneBaselineEnd", Milestones[Milestone Baseline End],
+				                "CancelMileStatus", Milestones[Cancel Status]
+				            )
+				        ),
+
+				        -- ✅ ONE unified Tasks table (Tasks + Subtasks)
+				        SELECTCOLUMNS(
+				            Tasks,
+				            "MilestoneID", Tasks[MilestoneKey] & "",
+				            "TaskID", Tasks[Tasks] & "",
+				            "TaskName", Tasks[Task Title],
+				            "ParentTaskID", Tasks[ParentTaskKey] & "",
+				            "TaskProgress", Tasks[Progress (%)],
+				            "TaskStatus", Tasks[Status],
+				            "AssignedTo", Tasks[Assignee],
+
+
+				            -- ✅ Classification column
+				            "TaskLevel",
+				                IF(
+				                    ISBLANK(Tasks[ParentTaskKey]),
+				                    "Task",
+				                    "SubTask for " & Tasks[Task Parent]
+				                )
+				        )
+				    ),
+
+				    -- ✅ Messages
+				    "NoMilestoneMsg",
+				        IF(ISBLANK([MilestoneID]), "No Milestones"),
+
+				    "NoTaskMsg",
+				        IF(
+				            NOT(ISBLANK([MilestoneID])) &&
+				            ISBLANK([TaskID]),
+				            "No Tasks"
+				        )
+				)

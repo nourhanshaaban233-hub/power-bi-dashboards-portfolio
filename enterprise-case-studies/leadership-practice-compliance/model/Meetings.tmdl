@@ -1,0 +1,17 @@
+table Meetings
+
+	measure DoneMeetings =
+			CALCULATE(
+			    DISTINCTCOUNT('Meeting Tasks'[MeetingID]),
+			    NOT(ISBLANK('Meeting Tasks'[MeetingID]))
+			)
+
+	measure AllMeetings =
+			CALCULATE(
+			    DISTINCTCOUNT(Meetings[MeetingID]),
+			    NOT(ISBLANK(Meetings[MeetingID]))
+			)
+
+	measure MeetingsWithoutTasks = [AllMeetings]-[DoneMeetings]
+
+	measure 'Planned Meetings' = SUM(Committees[PlannedMeetingsPerMonth])

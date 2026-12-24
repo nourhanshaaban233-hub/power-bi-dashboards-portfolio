@@ -2,7 +2,7 @@
 
 [← Report page](README.md) · [Live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html) · [Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html?tour) · [Component guide](../COMPONENTS.md)
 
-Import mode · 7 tables · 16 measures · 4 pages. Everything here is from the file you can download.
+Import mode · 7 tables · 16 measures · 4 pages. Everything here is from the real report file.
 
 ## 1. Model
 

@@ -1,0 +1,9 @@
+table 'Entity-Dep'
+
+	partition 'Entity-Dep' = calculated
+		mode: import
+		source =
+				{
+				    ("Departments Have Delay", NAMEOF(Projects[DepartmentName]), 0),
+				    ("Entities Have Delay ", NAMEOF(Projects[EntityName]), 1)
+				}

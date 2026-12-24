@@ -1,0 +1,11 @@
+table 'KPI-Obj'
+
+	partition 'KPI-Obj' = calculated
+		mode: import
+		source =
+				{
+				      ("Assigned Employee", NAMEOF(Projects[AssignedMainInfo]), 0),
+				    ("Project Objective", NAMEOF(Projects[ProjectObjective]), 1),
+				    ("Main Objective", NAMEOF(Projects[Main Objective]), 2)
+
+				}

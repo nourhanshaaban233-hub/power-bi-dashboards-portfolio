@@ -1,0 +1,14 @@
+table 'Committee Split'
+
+	partition 'Committee Split' = calculated
+		mode: import
+		source =
+				{
+				    ("Department", NAMEOF(Committees[Department]), 0),
+				    ("Stage", NAMEOF(Committees[Stage]), 1),
+				    ("Committee Category", NAMEOF(Committees[Committee Category]), 2),
+				    ("Frequency", NAMEOF(Committees[Frequency]), 3),
+				    ("Team/Committee", NAMEOF(Committees[Team/Committee]), 4),
+				        ("BU", NAMEOF(Committees[BU]), 5)
+
+				}

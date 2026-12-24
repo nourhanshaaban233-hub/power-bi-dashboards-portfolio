@@ -1,0 +1,17 @@
+table Committees
+
+	column Duplicate =
+			CALCULATE(
+			    COUNTROWS(Committees),
+			    ALLEXCEPT(Committees, Committees[CommitteeLabel])
+			)
+
+	column PlannedMeetingsPerMonth =
+			SWITCH(
+			    Committees[Frequency],
+			    "Weekly", 4,
+			    "Monthly", 1,
+			    "Bi Weekly", 2,
+			    "Daily", 30,
+			    BLANK()
+			)

@@ -1,0 +1,55 @@
+table 'Tasks And Actions'
+
+	measure TasksMeasure =
+			CALCULATE(
+			    COUNTROWS('Tasks And Actions'),
+			    'Tasks And Actions'[Type] = "Task"
+			)
+
+	measure proposalMeasure =
+			CALCULATE(
+			    COUNTROWS('Tasks And Actions'),
+			    'Tasks And Actions'[Type] = "Proposal"
+			)
+
+	measure DecisionMeasure =
+			CALCULATE(
+			    COUNTROWS('Tasks And Actions'),
+			    'Tasks And Actions'[Type] = "Decision"
+			)
+
+	measure PolicyMeasure =
+			CALCULATE(
+			    COUNTROWS('Tasks And Actions'),
+			    'Tasks And Actions'[Type] = "Policy"
+			)
+
+	measure Done =
+			CALCULATE(
+			    DISTINCTCOUNT('Tasks And Actions'[Task]),
+			    'Tasks And Actions'[Status] = "Done"
+			)
+
+	measure Inprogress =
+			CALCULATE(
+			    DISTINCTCOUNT('Tasks And Actions'[Task]),
+			    'Tasks And Actions'[Status] = "In Progress"
+			)
+
+	measure Action_pending =
+			CALCULATE(
+			    DISTINCTCOUNT('Tasks And Actions'[Task]),
+			    'Tasks And Actions'[Status] = "Pending"
+			)
+
+	measure Finished =
+			CALCULATE(
+			    COUNTROWS('Tasks And Actions'),
+			    'Tasks And Actions'[Status] = "Finished"
+			)
+
+	measure Approved =
+			CALCULATE(
+			    DISTINCTCOUNT('Tasks And Actions'[Task]),
+			    'Tasks And Actions'[Status] = "Approved"
+			)

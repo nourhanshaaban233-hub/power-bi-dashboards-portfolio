@@ -1,0 +1,67 @@
+/// Shorter than the report: the rename steps are together in one step.
+table Revenue
+
+	measure FinancialValueFormatted =
+			VAR sumVal = SUM(Revenue[Value])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        sumVal = 0,
+			            "0",
+			        ABS(sumVal) >= 1000000000,
+			            FORMAT( sumVal / 1000000000, "0.##" ) & "B",  -- e.g. 1.45B
+			        ABS(sumVal) >= 1000000,
+			            FORMAT( sumVal / 1000000, "0.##" ) & "M",     -- e.g. 2.3M
+			        ABS(sumVal) >= 1000,
+			            FORMAT( sumVal / 1000, "0.##" ) & "K",        -- e.g. 999.99K
+			        FORMAT(sumVal, "#,##0")                           -- raw number for < 1000
+			    )
+
+	column RealMonthName =
+			VAR StartDate = RELATED(KPI[Impact Start Date])
+			VAR MonthText = Revenue[Month]
+			VAR MonthIndex =
+			    SWITCH(
+			        TRUE(),
+			        MonthText = "Month1", 0,
+			        MonthText = "Month2", 1,
+			        MonthText = "Month3", 2,
+			        MonthText = "Month4", 3,
+			        MonthText = "Month5", 4,
+			        MonthText = "Month6", 5,
+			        MonthText = "Month7", 6,
+			        MonthText = "Month8", 7,
+			        MonthText = "Month9", 8,
+			        MonthText = "Month10", 9,
+			        MonthText = "Month11", 10,
+			        MonthText = "Month12", 11,
+			        BLANK()
+			    )
+			VAR MonthNumber = MonthIndex + 1
+			VAR RealMonthName = FORMAT(EDATE(StartDate, MonthIndex), "mmmm")
+			VAR FallbackLabel = MonthText  // A, B, C...
+			RETURN
+			IF(
+			    ISBLANK(StartDate),
+			    FallbackLabel,
+			     RealMonthName
+			)
+
+	column ImpactStartDate = RELATED(KPI[Impact Start Date])
+
+	column CalculationMethod = RELATED(KPI[Calculation Method Comment])
+
+	column MainKPI = RELATED(KPI[Main KPI])
+
+	partition Revenue = m
+		mode: import
+		source =
+				let
+				    Source = CommonDataService.Database(DataverseUrl),
+				    Revenue = Source{[Schema="dbo", Item="revenue"]}[Data],
+				    #"Kept columns" = Table.SelectColumns(Revenue, {"RevenueKey", "ProjectKey"} & MonthColumns),
+				    #"Columns to rows" = Table.Unpivot(#"Kept columns", MonthColumns, "Attribute", "Value"),
+				    #"Split type and month" = Table.SplitColumn(#"Columns to rows", "Attribute", Splitter.SplitTextByPositions({0, 6}, false), {"Type(A/T)", "Month"}),
+				    #"Data types" = Table.TransformColumnTypes(#"Split type and month", {{"Type(A/T)", type text}, {"Month", type text}})
+				in
+				    #"Data types"

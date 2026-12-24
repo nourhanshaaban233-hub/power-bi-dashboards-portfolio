@@ -1,0 +1,19 @@
+table 'Project Category'
+
+	partition 'Project Category' = calculated
+		mode: import
+		source =
+				{
+
+				     ("Departments", NAMEOF(Projects[DepartmentName]), 1) ,
+				      ("Region", NAMEOF(Projects[RelatedRegion]), 3),
+				           ("BU", NAMEOF(Projects[BUName]), 6),
+				                  ("Strategies", NAMEOF(Projects[RelatedStrategyType]), 4),
+				                ("subCategories", NAMEOF(Projects[ProjectSubCategory]), 5),
+				            ("Tier", NAMEOF(Projects[Tier]), 7)
+
+
+
+
+
+				}
