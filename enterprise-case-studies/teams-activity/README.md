@@ -26,9 +26,10 @@ Shows who really uses Microsoft Teams, and which teams and channels are active.
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    UA[(User activity<br/>posts · replies · chats ·<br/>meetings per user)] --> PQ[Power Query<br/>map users to department<br/>and level · monthly snapshots]
+    UA[(User activity<br/>posts · replies · chats ·<br/>meetings per user)] --> PQ[Power Query<br/>clean, add up engagement,<br/>find quiet teams]
     CA[(Channel activity<br/>posts · replies · reactions ·<br/>active users per team)] --> PQ
-    PQ --> MOD[Model]
+    EM[(Employees<br/>name · department · title)] --> PQ
+    PQ --> MOD[Model<br/>running totals become<br/>monthly numbers in DAX]
     MS[[Metric selector<br/>disconnected table]] --> MOD
     MOD --> REP[📊 Report]
     REP --> ACT[Root cause &<br/>corrective action per team]
@@ -46,6 +47,7 @@ flowchart LR
     class REP c5
     classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
     class ACT c6
+    class EM c0
 ```
 
 ## Pages
@@ -60,7 +62,7 @@ flowchart LR
 
 - **Metric selector:** a table with no relationship and a `SWITCH` measure, so one set of charts serves posts and replies.
 - **Engagement score** = posts + replies + reactions per team, so teams are ranked by real interaction, not just membership.
-- **Monthly mapped snapshots** make month-to-month comparison possible from Microsoft's rolling usage reports.
+- **Monthly numbers from running totals:** a DAX column subtracts the month before, so the months can be compared.
 
 ## 🎯 What makes this report fit and distinct
 
@@ -89,7 +91,7 @@ flowchart LR
 
 | Part | How |
 |---|---|
-| **Data** | Monthly snapshots of the Microsoft 365 usage reports |
+| **Data** | Microsoft 365 usage reports of each month, and the employee list from Dataverse |
 | **Metric switch** | A table with no relationship and a `SWITCH` measure (not a field parameter) |
 | **Top 10 charts** | Top N filter by the chosen metric |
 | **Bookmarks** | None |
