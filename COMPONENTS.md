@@ -16,6 +16,7 @@ A step-by-step guide to the parts used in these reports: filter icon, tabs, pop-
 | [Colours that follow the numbers](#10-conditional-colours) | Conditional formatting, or a colour measure | No |
 | [A title that changes](#11-titles-that-change) | Text measure in the title | No |
 | [A click that filters some charts only](#12-choose-what-a-click-filters) | Edit interactions | No |
+| [Axis labels that are never cut](#13-axis-labels-that-are-never-cut) | Label area, line breaks and size of the chart | No |
 
 More in this guide: [data cleaning steps](#data-cleaning-and-transformation) · [common DAX functions](#common-dax-functions) · [make it fast](#make-it-fast-the-checks-i-use)
 
@@ -178,7 +179,7 @@ The table has no relationship with the other tables. It only carries the choice.
 | Format of each measure | Kept | One format, unless you add a dynamic format |
 | Own logic for each choice | No | Yes |
 
-> **Used in:** [Teams Activity](enterprise-case-studies/teams-activity/TECHNICAL.md), [Project Control Audit](enterprise-case-studies/project-control-audit/TECHNICAL.md) and [Chocolate Sales](chocolate-sales-training/TECHNICAL.md).
+> **Used in:** [Teams Activity](enterprise-case-studies/teams-activity/TECHNICAL.md), [Projects dashboard](enterprise-case-studies/projects-portfolio/TECHNICAL.md#8-project-control-audit) and [Chocolate Sales](chocolate-sales-training/TECHNICAL.md).
 
 ## 10. Conditional colours
 
@@ -228,6 +229,42 @@ flowchart LR
 ## 12. Choose what a click filters
 
 Select a chart, then **Format > Edit interactions**. For each other chart choose *Filter*, *Highlight* or *None*. A card can't be highlighted, so for cards choose *Filter* or *None*.
+
+## 13. Axis labels that are never cut
+
+A name such as "Digital Ser…" makes the reader guess. All demos here use the same order of steps:
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    A["<b>Input</b><br/>Names of the axis<br/>size of the chart"]
+    B["<b>Fits in one line?</b><br/>Use up to a third<br/>of the width"]
+    C["<b>Fits in 2 or 3 lines?</b><br/>Break between<br/>words"]
+    D["<b>Turn the names</b><br/>Only under<br/>a column chart"]
+    O["<b>Output</b><br/>Every name<br/>can be read"]
+    A --> B
+    B -->|yes| O
+    B -->|no| C
+    C -->|yes| O
+    C -->|no| D --> O
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class A k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class D k1
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class B,C k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O k4
+```
+
+| Problem | What to do in Power BI |
+|---|---|
+| Long names at the left of a bar chart | **Format > Y-axis > Values > Maximum width**: give the names more of the chart |
+| Long names under a column chart | **Format > X-axis > Values > Maximum height**, or use a bar chart, which has more room for names |
+| The last bars are hidden behind a scroll bar | Make the chart taller, or lower the minimum category height, so that all rows fit |
+| Many bars, such as all products | Show the top 10 with a **Top N** filter, or keep the scroll bar and say how many rows there are |
+| Numbers of two columns touch | Smaller data labels, or fewer series |
+| Small boxes in a treemap have no name | Group the small ones, or use a bar chart |
 
 ---
 

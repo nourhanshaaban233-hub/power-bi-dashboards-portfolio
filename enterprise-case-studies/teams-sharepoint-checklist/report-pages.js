@@ -42,9 +42,9 @@
     const d = rows(checks), c = (a) => ST.map((s) => a.filter((x) => x.Status === s).length), t = c(d);
     return {
       title: 'Monthly Compliance', say: d.length ? `${t[0]} of ${many(d.length, 'check')} are not done, and ${t[1]} are partly done.` : 'No check matches this selection.',
-      body: page('210px 1fr', at(1, 6, 1, 1, cards([[d.length, 'Checks'], [t[2], 'Done'], [t[1], 'Partly done', '', '#8A5A00'], [t[0], 'Not done', '', RED]], 2)),
-        at(7, 5, 1, 1, viz('Checks done', gauge(of100(t[2], d.length), 100, 0, pct, 226, 170))),
-        at(12, 13, 1, 1, viz('Checks by department and status', cols(groups(rows(checks, 'Department'), 'Department').map((q) => ({ n: q.n, v: c(q.a).reverse(), tip: `${q.n}\n${ST.map((s, i) => `${s}: ${c(q.a)[i]}`).join('\n')}` })), { w: 626, h: 170, f: 'Department', names: ['Done', 'Partly done', 'Not done'], cs: [COL.a, AMBER, RED], stack: 1, fmt: String }))),
+      body: page('210px 1fr', at(1, 5, 1, 1, cards([[d.length, 'Checks'], [t[2], 'Done'], [t[1], 'Partly done', '', '#8A5A00'], [t[0], 'Not done', '', RED]], 2)),
+        at(6, 4, 1, 1, viz('Checks done', gauge(of100(t[2], d.length), 100, 0, pct, 186, 170))),
+        at(10, 15, 1, 1, viz('Checks by department and status', cols(groups(rows(checks, 'Department'), 'Department').map((q) => ({ n: q.n, v: c(q.a).reverse(), tip: `${q.n}\n${ST.map((s, i) => `${s}: ${c(q.a)[i]}`).join('\n')}` })), { w: 728, h: 170, f: 'Department', names: ['Done', 'Partly done', 'Not done'], cs: [COL.a, AMBER, RED], stack: 1, fmt: String }))),
         at(1, 24, 2, 1, viz('Checks, not done first', nwt(table('chk', d.slice().sort((a, b) => ST.indexOf(a.Status) - ST.indexOf(b.Status)), [col('Department', 'Department'), col('Month', 'Month', { s: (x) => MONTHS.indexOf(x.Month) }), col('Area', 'Category'), col('Process', 'Process'), col('Activity', 'Activity'), col('Auditor', 'Auditor'), col('Level', 'Level'), col('Status', 'Status', { s: (x) => ST.indexOf(x.Status), h: (x) => mark(SK[x.Status], x.Status) }), col('Comment', 'note')])))))
     };
   };

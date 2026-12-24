@@ -2,13 +2,14 @@
 ReportTour({
   id: "projects-portfolio", title: "Follow the projects from overview to action",
   text: "The tour reads the report like a manager: it checks the numbers, filters, finds late work and opens one project.",
-  endTitle: "That is the whole report", endText: "The report took you from all projects to one, and to what happens next.",
+  endTitle: "That is the whole report", endText: "The report took you from all projects to one, to what happens next, and to a monthly check of the plan.",
   stages: [
     { name: "Overview", done: "All projects in one page of numbers." },
     { name: "Filter", done: "Only the projects you care about." },
     { name: "Find late work", done: "What blocks a project, and what it needs." },
     { name: "Open one project", done: "Dates, people and tasks in one place." },
-    { name: "Follow up", done: "Every update, month by month." }],
+    { name: "Follow up", done: "Every update, month by month." },
+    { name: "Project control", done: "Score, empty milestones and updates, checked every month." }],
   steps: ({ v, cards, filters, open, b, tab, row, hit, press, filter, choose, clear, page }) => [
     { stage: 0, at: cards, title: "Start with the numbers", text: "How many projects, how many are late, and the real value next to the target.", how: "New card visual. Each number is a measure or a count of project IDs." },
     { stage: 0, at: v('Average SPI'), title: "Are we on time?", text: "SPI compares the real progress with the plan. The line at 100% means on plan.", why: "One number tells a manager if there is a problem.", how: "Gauge visual. The value is the average SPI, and the target line is 100%." },
@@ -22,6 +23,12 @@ ReportTour({
     { stage: 3, at: open, tap: true, title: "Open its details", text: "This button now has the name of the project. It opens a page for this project only.", how: "Button with the action Drill through. It stays grey until a project is selected." },
     { stage: 3, at: v('Project details'), title: "One project, one page", text: "Department, priority, strategy and people are here. Progress and dates follow below.", why: "Nobody has to collect this from different files.", how: "Hidden drill-through page with the project name in the Drill through field, and a Back button." },
     { stage: 3, at: b('Milestones and tasks'), tap: true, title: "Go down to the tasks", text: "The next tab shows each milestone, its tasks and who does them.", how: "Four bookmarks, one for each tab. Each one shows a group of visuals and hides the others. Keep Data off, so the project stays selected." },
-    { stage: 4, before: page(4), at: v('List of updates'), title: "Follow every update", text: "All project updates are in one list, with the next step. Click a month above to see only that month.", why: "Managers read the news without asking for a status mail.", how: "Table from the updates list. A date table links it to the month chart." }
+    { stage: 4, before: page(4), at: v('List of updates'), title: "Follow every update", text: "All project updates are in one list, with the next step. Click a month above to see only that month.", why: "Managers read the news without asking for a status mail.", how: "Table from the updates list. A date table links it to the month chart." },
+    { stage: 5, before: clear, at: tab('Monthly Audit'), tap: true, title: "Is the plan itself good?", text: "Two pages check every started project once a month.", why: "A project can look fine and still have milestones with no tasks.", how: "The numbers come from a daily log in SharePoint. Power Query reads it in groups of 5,000 rows, so a long history also arrives." },
+    { stage: 5, at: v('Project score'), title: "One score", text: "How well each project is planned, from 0 to 100.", why: "A good plan has at least five milestones, and tasks under them.", how: "10 points for each milestone, up to 5. Then 50 points when less than half of the milestones are empty, or 25." },
+    { stage: 5, at: v('Projects by SPI range'), title: "Click the red bar", text: "The page now shows only the late projects.", how: "A Power Query column puts each row in a range: above, at or below 85%.", act: hit('Projects by SPI range', 'Below 85%') },
+    { stage: 5, at: v('Projects, lowest score first'), title: "Who needs help?", text: "The project with the lowest score is at the top, with the person to call. Click a row to open its details.", how: "Table visual with data bars and icons. It uses only the newest log of each project." },
+    { stage: 5, before: clear, at: v('Project score by month'), title: "Ten measures, one chart", text: "The list at the top right changes the measure of this chart.", why: "The page stays simple.", how: "A small table with no relationship holds the names. A SWITCH measure reads the choice." },
+    { stage: 5, before: page(7), at: v('New updates each month by department'), title: "Who sends updates?", text: "One row for each department. A dark cell has many updates, a light cell has few.", why: "A project with no updates is not under control.", how: "Matrix with background colour rules on the cells." }
   ]
 });

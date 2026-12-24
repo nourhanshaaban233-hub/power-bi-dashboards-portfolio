@@ -1,9 +1,11 @@
-/* Projects dashboard, enhanced. Six pages and one drill-through page.
+/* Projects dashboard, enhanced. Six pages, two project control audit pages (report-audit.js) and one drill-through page.
    Only standard Power BI visuals: card, gauge, donut, clustered bar and column, line and column, table, matrix, slicer, button. */
 {
   theme({ brand: '#007F8F', deep: '#05484C', second: '#A9CFD2', ink: '#0B3F44', tint: '#E3F0F0' });
-  const { projects, role, news, issues, MONTHS, PEOPLE } = DATA, PROFILE = 6, MON = MONTHS.map((m) => m.slice(0, 3));
+  const { projects, role, news, issues, MONTHS, PEOPLE } = DATA, PROFILE = 8, MON = MONTHS.map((m) => m.slice(0, 3));
   [projects, role, news, issues].forEach((t) => t.forEach((x) => { const p = projects.find((q) => q.name === x.name); x.TMonth = p.TMonth || (p.TMonth = p.Month); x.objective = `Better ${p.sub.toLowerCase()} in ${p.Department}`; }));
+  /* The month of a project is TMonth. Month belongs to the updates and the escalations only. */
+  [projects, role].forEach((t) => t.forEach((x) => { delete x.Month; }));
   /* SPI only counts projects that have started. */
   const started = (p) => p.Status !== 'Not started', spi = (a) => avg(a.filter(started), 'spi');
   const RANK = ['Delayed', 'On Hold', 'In Progress', 'On schedule', 'Not started', 'Completed'], RISK = RANK.slice(0, 2), SC = { Delayed: '#C2362B', 'On Hold': '#D98A0B', 'In Progress': '#007F8F', 'On schedule': '#7CC0C5', 'Not started': '#A9B5B8', Completed: '#05484C' };
@@ -26,17 +28,17 @@
   const val = (a, f) => groups(a, f).map((q) => ({ n: q.n, v: [sum(q.a, 'actual'), sum(q.a, 'target')], tip: info(q.n, q.a) })).sort((x, y) => y.v[1] - x.v[1]);
   const byMonth = (a, k = 'TMonth') => MONTHS.map((m) => { const q = a.filter((p) => p[k] === m); return { n: m, v: [sum(q, 'actual')], l: sum(q, 'target'), tip: `${m}\nActual ${M(sum(q, 'actual'))}\nTarget ${M(sum(q, 'target'))}\n${many(q.length, 'project')}` }; });
   const DIM = { Departments: 'Department', Regions: 'Region', Strategies: 'Strategy', Subcategories: 'sub', BUs: 'BU', Tiers: 'Tier' };
-  S.opt = { dim: 'Departments', what: 'Progress', tab: 'Project overview' };
+  S.opt = { dim: 'Departments', what: 'Progress', tab: 'Project overview', met: 'Project score', lvl: 'Month' };
   const summary = () => {
     const d = list(), n = (s) => d.filter((p) => p.Status === s).length, t = sum(d, 'target'), a = sum(d, 'actual'), f = DIM[S.opt.dim], q = list(f), sel = groups(list('Status'), 'Status');
     return {
       title: 'Portfolio Overview', say: !d.length ? 'No project matches this selection.' : `${n('Delayed')} of ${many(d.length, 'project')} delayed, and value is ${M(Math.max(0, t - a))} short of target.`, action: open(),
-      body: page('150px 212px 1fr',
+      body: page('150px 250px 1fr',
         at(1, 7, 1, 1, cards([[d.length, 'Projects'], [n('Completed'), 'Completed'], [n('Delayed'), 'Delayed', '', COL.bad], [M(a), 'Actual'], [M(t), 'Target'], [n('On Hold'), 'On hold', '', '#8A5A00']], 3)),
         at(8, 4, 1, 1, gProg(d)), at(12, 4, 1, 1, gSpi(d)),
         at(16, 9, 1, 1, viz('Projects by status', donut(RANK.map((s) => { const x = sel.find((z) => z.n === s); return { n: s, v: x ? x.a.length : 0, c: SC[s], tip: x && info(s, x.a) }; }), { w: 430, h: 114, f: 'Status', fmt: String, lg: 110 }))),
-        at(1, 10, 2, 1, viz(S.opt.what === 'Projects' ? 'Number of projects' : 'Average progress', S.opt.what === 'Projects' ? hbar(groups(q, f).map((x) => ({ n: x.n, v: [x.a.length], tip: info(x.n, x.a) })).sort((x, y) => y.v[0] - x.v[0]), { f, id: 'dim', names: ['Projects'], cs: [COL.a], fmt: (x) => f1(x), w: 480, h: 172, lw: 130 }) : prog(q, f, { id: 'dim', w: 480, h: 172, lw: 130 }), seg('what', ['Progress', 'Projects']) + pick('dim', Object.keys(DIM)))),
-        at(11, 14, 2, 1, viz('Actual and target by month', cols(byMonth(list('TMonth')), { w: 674, h: 172, f: 'TMonth', names: ['Actual'], cs: [COL.a], line: 'Target', fmt: M, short: 1 }))),
+        at(1, 10, 2, 1, viz(S.opt.what === 'Projects' ? 'Number of projects' : 'Average progress', S.opt.what === 'Projects' ? hbar(groups(q, f).map((x) => ({ n: x.n, v: [x.a.length], tip: info(x.n, x.a) })).sort((x, y) => y.v[0] - x.v[0]), { f, id: 'dim', names: ['Projects'], cs: [COL.a], fmt: (x) => f1(x), w: 480, h: 210, lw: 130 }) : prog(q, f, { id: 'dim', w: 480, h: 210, lw: 130 }), seg('what', ['Progress', 'Projects']) + pick('dim', Object.keys(DIM)))),
+        at(11, 14, 2, 1, viz('Actual and target by month', cols(byMonth(list('TMonth')), { w: 674, h: 210, f: 'TMonth', names: ['Actual'], cs: [COL.a], line: 'Target', fmt: M, short: 1 }))),
         at(1, 24, 3, 1, viz('Project list', table('sum', byRisk(d), [C.name, C.dep, C.reg, C.bu, C.status, C.prog, C.plan, C.spi, C.act, C.tgt, C.ach, C.tier, C.strat, C.owner, C.obj], { key: 'name', total: 1 }).replace('<table', '<table class="wide nw"'), search())))
     };
   };
@@ -135,16 +137,18 @@
   const by = (f, make, keep = () => true) => (n) => { const k = typeof f === 'function' ? f() : f; return make(list(k).filter((p) => p[k] === n && keep(p)), n); }, noMoney = (p) => !p.target, onlyIn = (a, b) => (n) => (S.page === 2 ? b : a)(n);
   const pops = {
     'Average progress': by(() => DIM[S.opt.dim], entityPop), 'Number of projects': by(() => DIM[S.opt.dim], entityPop), 'Projects by status': onlyIn(by('Status', entityPop), by('Status', buPop, noMoney)),
-    'Project list': projectPop, 'List of assigned projects': projectPop,
+    'Project list': projectPop, 'Projects, lowest score first': projectPop, 'List of assigned projects': projectPop,
     'Actual and target by month': by('TMonth', moneyPop), 'Revenue by region': by('Region', moneyPop), 'Revenue by subcategory': by('sub', moneyPop), 'Target by category': by('Category', moneyPop),
     'Average progress by region': by('Region', buPop, noMoney), 'Average progress by subcategory': by('sub', buPop, noMoney), 'Average progress by department': by('Department', entityPop, noMoney)
   };
 
+  const control = AUDIT({ projects, MONTHS, started, open });
+
   start({
-    pops, title: 'Projects dashboard', logo: '<path d="M3 15V9.500M9 15V6M15 15V2.500" stroke-width="3.500"/>', hint: 'Point at a bar to open a pop-up. Click it to filter, or select a project and open it.', source: [projects, role, news, issues], order: { Status: RANK, Month: MONTHS, TMonth: MONTHS, CMonth: MONTHS, Priority: ['Critical', 'High', 'Medium', 'Low'] },
+    pops, title: 'Projects dashboard', logo: '<path d="M3 15V9.500M9 15V6M15 15V2.500" stroke-width="3.500"/>', hint: 'Point at a bar to open a pop-up. Click it to filter, or select a project and open it.', source: [projects, role, news, issues, control.log], order: { AMonth: MONTHS, Range: control.RG,  Status: RANK, Month: MONTHS, TMonth: MONTHS, CMonth: MONTHS, Priority: ['Critical', 'High', 'Medium', 'Low'] },
     link: 'https://github.com/nourhanshaaban233-hub/power-bi-dashboards-portfolio/tree/main/enterprise-case-studies/projects-portfolio',
     /* The filter panel. The third value limits a group to some pages. */
-    panel: [['Project', [['name', 'Project'], ['Status', 'Project status'], ['Category', 'Category'], ['sub', 'Subcategory'], ['Tier', 'Tier'], ['Priority', 'Priority'], ['Strategy', 'Related strategy'], ['Strategic', 'Strategic']]], ['Organisation', [['Department', 'Department'], ['Region', 'Region'], ['BU', 'BU'], ['Entity', 'Entity'], ['Sector', 'Sector'], ['owner', 'Assignee']]], ['Dates', [['TMonth', 'Month of target or actual'], ['CMonth', 'Creation month'], ['CYear', 'Creation year']]], ['People', [['Person', 'Person'], ['Role', 'Role']], [3]], ['Updates', [['Month', 'Update month']], [4]], ['Escalations', [['State', 'Escalation status'], ['Month', 'Escalation month'], ['Year', 'Year'], ['text', 'Reason']], [5]]],
-    pages: [{ name: 'Portfolio Overview', icon: '<path d="M2.500 2.500h5v5h-5zM10.500 2.500h5v5h-5zM2.500 10.500h5v5h-5zM10.500 10.500h5v5h-5z"/>', view: summary }, { name: 'Revenue & Cost Saving', icon: '<path d="M3 15.500v-5M9 15.500v-13M15 15.500v-8"/>', view: value }, { name: 'Enabling Projects', icon: '<circle cx="9" cy="9" r="6.500"/><path d="M6 9.300 8.200 11.500 12.300 7"/>', view: enabling }, { name: 'Resource Workload', icon: '<circle cx="9" cy="5.500" r="3"/><path d="M3 15.500c.5-3.500 3-5 6-5s5.500 1.500 6 5"/>', view: people }, { name: 'Progress Updates', icon: '<path d="M2.500 3h13v9.500h-7L5 15.500v-3H2.500z"/>', view: updates }, { name: 'Escalations', icon: '<path d="M9 2 16.500 15.500h-15zM9 7.500v3.500M9 13.200v.1"/>', view: escal }, { name: 'Project', hidden: true, view: profile }]
+    panel: [['Project', [['name', 'Project'], ['Status', 'Project status'], ['Category', 'Category'], ['sub', 'Subcategory'], ['Tier', 'Tier'], ['Priority', 'Priority'], ['Strategy', 'Related strategy'], ['Strategic', 'Strategic']]], ['Organisation', [['Department', 'Department'], ['Region', 'Region'], ['BU', 'BU'], ['Entity', 'Entity'], ['Sector', 'Sector'], ['owner', 'Assignee']]], ['Dates', [['TMonth', 'Month of target or actual'], ['CMonth', 'Creation month'], ['CYear', 'Creation year']]], ['People', [['Person', 'Person'], ['Role', 'Role']], [3]], ['Updates', [['Month', 'Update month']], [4]], ['Escalations', [['State', 'Escalation status'], ['Month', 'Escalation month'], ['Year', 'Year'], ['text', 'Reason']], [5]], ['Project control', [['AMonth', 'Audit month'], ['AYear', 'Audit year'], ['Range', 'SPI range'], ['Fields', 'Milestones']], [6, 7]]],
+    pages: [{ name: 'Portfolio Overview', icon: '<path d="M2.500 2.500h5v5h-5zM10.500 2.500h5v5h-5zM2.500 10.500h5v5h-5zM10.500 10.500h5v5h-5z"/>', view: summary }, { name: 'Revenue & Cost Saving', icon: '<path d="M3 15.500v-5M9 15.500v-13M15 15.500v-8"/>', view: value }, { name: 'Enabling Projects', icon: '<circle cx="9" cy="9" r="6.500"/><path d="M6 9.300 8.200 11.500 12.300 7"/>', view: enabling }, { name: 'Resource Workload', icon: '<circle cx="9" cy="5.500" r="3"/><path d="M3 15.500c.5-3.500 3-5 6-5s5.500 1.500 6 5"/>', view: people }, { name: 'Progress Updates', icon: '<path d="M2.500 3h13v9.500h-7L5 15.500v-3H2.500z"/>', view: updates }, { name: 'Escalations', icon: '<path d="M9 2 16.500 15.500h-15zM9 7.500v3.500M9 13.200v.1"/>', view: escal }, { name: 'Monthly Audit', icon: '<path d="M9 2.500l5.500 2v4.500c0 3.300-2.300 5.500-5.500 6.500-3.200-1-5.500-3.200-5.500-6.500V4.500zM6.500 9l1.800 1.800 3.200-3.300"/>', view: control.audit }, { name: 'Monthly Snapshot', icon: '<path d="M2.500 3.500h13v11h-13zM2.500 7h13M7 7v7.500"/>', view: control.snap }, { name: 'Project', hidden: true, view: profile }]
   });
 }

@@ -3,21 +3,21 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Progress, value and owner of every strategic project. Dashboard with project totals, progress and SPI gauges, projects by status and value by month. Made-up data. 19 report pages. 168 visuals.">
+  <img src="overview-light.svg" width="480" alt="Progress, value and owner of every strategic project. Dashboard with project totals, progress and SPI gauges, projects by status and value by month. Made-up data. 20 report pages. 188 visuals.">
 </picture>
 </p>
 
-Shows every strategic project in the group: how far along it is, what it should earn or save, who owns it, and what is late.
+Shows every strategic project in the group: how far along it is, what it should earn or save, who owns it, and what is late. Every month, an audit checks how well each project is planned and updated.
 
-- **Problem:** Leaders had no single view of project progress and value.
-- **What I did:** Built 19 pages (5 main pages and 14 detail pages) with 168 visuals.
-- **Result:** A leader can go from the whole portfolio to one project's profile in one click. It is also built into the [project app](https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/project-management-module).
+- **Problem:** Leaders had no single view of project progress and value. A project could also look fine in a list and still have milestones with no tasks, or no updates for weeks.
+- **What I did:** Built the projects report (19 pages, 168 visuals) and the monthly project control audit (1 page, 20 visuals), with one score for each project.
+- **Result:** A leader can go from the whole portfolio to one project's profile in one click, and the project office sees the weakest projects first. It is also built into the [project app](https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/project-management-module).
 
 **[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, Dataverse*
 
-> **Work project.** The report file and its data are private. The live demo rebuilds it with made-up data.
+> **Work project.** The report file and its data are private. At work it is two report files on the same project data. The live demo joins them in one dashboard, with made-up data.
 
 ---
 
@@ -26,7 +26,7 @@ Shows every strategic project in the group: how far along it is, what it should 
 - **Business question:** Is the strategic portfolio on track, and where is value or delivery at risk?
 - **Audience:** Executives, Strategy & PMO office, BU and department heads, project owners
 - **Scope:** Revenue-generating, cost-saving and non-revenue projects across entities, regions, BUs and departments
-- **Headline metrics:** Number of projects · % actual progress · % SPI · expected vs actual revenue · delayed list · workload per owner
+- **Headline metrics:** Number of projects · % actual progress · % SPI · expected vs actual revenue · delayed list · workload per owner · project score · empty milestones
 
 ## Data architecture
 
@@ -63,10 +63,36 @@ flowchart LR
     style DV fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
 ```
 
+**The monthly audit needs a history,** and the project tables show only today. So a daily log keeps the numbers of each project and day:
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    A["<b>Projects</b><br/>Projects, milestones<br/>tasks, updates"]
+    B["<b>Daily summary</b><br/>Score, SPI, counts<br/>of each project<br/>DAX table"]
+    C["<b>Daily log</b><br/>One row for each<br/>project and day<br/>SharePoint list"]
+    D["<b>Power Query</b><br/>Reads the log<br/>in groups"]
+    E["<b>Model</b><br/>Log linked to<br/>the projects"]
+    O["<b>Audit report</b><br/>Month, department<br/>region"]
+    A --> B --> C --> D --> E --> O
+    A --> E
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class A,C k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class D k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class E k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O k4
+```
+
 **Key modelling choices**
 - A **consolidated project → milestone → task** table drives the weekly delivery view and the project profile.
 - **One source:** the records of the old SharePoint lists were moved into Dataverse, so the report reads one system and the history stays.
 - **Field parameters** switch the breakdown (category, entity / department, KPI / objective) without duplicating visuals.
+- **A daily log** keeps each day, so months can be compared. Its counts are running totals, so a measure takes only the newest day.
 
 ## Pages
 
@@ -79,6 +105,7 @@ flowchart LR
 | **Project Profile** *(drill-through)* | Everything about one project | Milestones and tasks with baseline vs actual dates · updates for the selected months · revenue (KPI, calculation method, impact start) · variance and SPI messages |
 | **Updates Report** · **Escalations Report** *(drill-through)* | What happened this month, and what is blocked? | Monthly updates with next MVP; escalations with needed intervention and status |
 | **Report Extraction** · **Weekly** | Exports for meetings | Full project list with status, SPI and progress; weekly milestone and task tracker |
+| **Project control audit** | Which projects are weak, and who sends no updates? | Project score, SPI, progress and empty milestones gauges · projects by SPI range · one trend chart with many measures · month, department and region matrix. The demo has 2 pages for it: *Monthly Audit* and *Monthly Snapshot* |
 | **10 pop-up pages** *(tooltips)* | What is behind this bar? | Entity profile, project profile, BU completion, BU revenue… The demo shows 4 of them |
 
 ## Measures (examples)
@@ -90,6 +117,8 @@ flowchart LR
 | `FinancialValueFormatted` | Revenue and cost saving shown in K, M or B |
 | `CountEscalations`, `CountTasks`, `CountMilestones`, `CountUpdates` | Activity counts filtered by the calendar |
 | `MilestoneCalculatedStatus` | Late, at risk or done, from the dates of the tasks |
+| Project score | 0 to 100: enough milestones, and tasks under them |
+| Selected metric | One trend chart shows the measure that the reader chooses |
 
 ## 🎯 What makes this report fit and distinct
 
@@ -98,6 +127,7 @@ flowchart LR
 - **Value and delivery together:** expected vs actual revenue sits beside SPI and progress, so leaders see both *is it worth it?* and *is it on time?*
 - **History survives the platform change:** the old SharePoint records were moved into Dataverse with the live data, so trends continue.
 - **Accountability built in:** the Assignee & SMO/PMO page shows every owner's load and performance, not just the projects.
+- **Control of the plan, not only of the progress:** empty milestones show a plan with no work behind it, and each project gets its score from the same points.
 
 **User experience**
 - **Executive-first:** gauges and counts at the top; the detail is one right-click away (the drill-through profile).
@@ -109,12 +139,14 @@ flowchart LR
 
 ## 🖥️ Live demo
 
-**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)**: the main pages of the report in a newer design, with **made-up data**. Pages: Portfolio Overview, Revenue & Cost Saving, Enabling Projects, Resource Workload, Progress Updates and Escalations, plus a page for one project. Open the filters with the funnel button, click a bar or a slice to filter the page, and change pages at the bottom.
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)**: the main pages of the report in a newer design, with **made-up data**. Pages: Portfolio Overview, Revenue & Cost Saving, Enabling Projects, Resource Workload, Progress Updates, Escalations, Monthly Audit and Monthly Snapshot, plus a page for one project. All pages use the same projects, so you can go from a low score to the details of that project. Open the filters with the funnel button, click a bar or a slice to filter the page, and change pages at the bottom.
 
 <p align="center">
   <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html#Portfolio%20Overview"><img src="page-summary.png" width="49%" alt="Portfolio Overview: totals, gauges, projects by status, value by month and the project list"></a>
   <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html#Revenue%20%26%20Cost%20Saving"><img src="page-revenue.png" width="49%" alt="Revenue & Cost Saving: actual against target for each project, region and month"></a>
   <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html#Portfolio%20Overview"><img src="page-popup.png" width="49%" alt="A pop-up page over a bar: progress, projects by category and expected value of one department"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html#Monthly%20Audit"><img src="page-monthly-audit.png" width="49%" alt="Monthly Audit: project score, SPI, progress, empty milestones and the weakest projects"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html#Monthly%20Snapshot"><img src="page-monthly-snapshot.png" width="49%" alt="Monthly Snapshot: updates of each month, department and region"></a>
 </p>
 
 ## Design techniques
@@ -129,11 +161,13 @@ flowchart LR
 
 | Part | How |
 |---|---|
-| **Data** | Dataverse. Projects, milestones and tasks are joined into one table with DAX |
+| **Data** | Dataverse. Projects, milestones and tasks are joined into one table with DAX. A daily log in a SharePoint list keeps the history for the audit |
 | **DAX** | Status, variance and SPI as sentences, money as K or M |
 | **Field parameters** | 3. One button slicer changes the split of the charts: department, region, strategy, tier… |
+| **Project score** | DAX: points for milestones and for tasks under them |
+| **Metric switch** | A table with no relationship and a `SWITCH` measure (not a field parameter) |
 | **Pop-ups** | 10 hidden tooltip pages. The demo shows 4 of them |
-| **Bookmarks** | 16, mainly for the four tabs of one project |
+| **Bookmarks** | 16 in the projects report, mainly for the four tabs of one project, and 16 in the audit |
 | **Navigation** | Page navigator, drill-through button, Back button |
 | **Filters** | Slicers and a "Clear all slicers" button |
 
