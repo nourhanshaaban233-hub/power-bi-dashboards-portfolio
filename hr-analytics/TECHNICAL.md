@@ -29,10 +29,10 @@ A star schema: one table of facts (reviews) and the tables that describe them. D
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;5 CSV files&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;from the web&nbsp;&nbsp;&nbsp;"]
-    S1["&nbsp;&nbsp;&nbsp;<b>2 · Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Headers&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Data types&nbsp;&nbsp;&nbsp;"]
-    S2["&nbsp;&nbsp;&nbsp;<b>3 · Shape</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Age groups for&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;each employee&nbsp;&nbsp;&nbsp;"]
-    S3["&nbsp;&nbsp;&nbsp;<b>4 · Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 fact table&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;4 dimensions&nbsp;&nbsp;&nbsp;"]
+    S0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>5 CSV files<br/>from the web"]
+    S1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2 · Clean</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Headers<br/>Data types"]
+    S2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>3 · Shape</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Age groups for<br/>each employee"]
+    S3["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>4 · Load</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>1 fact table<br/>4 dimensions"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -58,15 +58,15 @@ The date table is not from a file. It is made with DAX.
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I1["&nbsp;&nbsp;&nbsp;<b>Input: employees</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ID, attrition, salary&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;hire date&nbsp;&nbsp;&nbsp;"]
-    I2["&nbsp;&nbsp;&nbsp;<b>Input: reviews</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Scores, review date&nbsp;&nbsp;&nbsp;"]
-    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;TotalEmployees&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;AverageSalary&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;COUNT, AVERAGE&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Scores</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Self rating, last review&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;MAX&nbsp;&nbsp;&nbsp;"]
-    E["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Filter</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Active, inactive&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE&nbsp;&nbsp;&nbsp;"]
-    H["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Other link</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Employees by hire date&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and satisfaction&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;USERELATIONSHIP&nbsp;&nbsp;&nbsp;"]
-    R["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Rate</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Attrition rate&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;inactive / total&nbsp;&nbsp;&nbsp;"]
-    O1["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Cards, hiring trend&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;attrition charts&nbsp;&nbsp;&nbsp;"]
-    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Page of&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;one employee&nbsp;&nbsp;&nbsp;"]
+    I1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: employees</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>ID, attrition, salary<br/>hire date"]
+    I2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: reviews</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Scores, review date"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>TotalEmployees<br/>AverageSalary<br/>COUNT, AVERAGE"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Scores</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Self rating, last review<br/>MAX"]
+    E["&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Filter</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Active, inactive<br/>CALCULATE"]
+    H["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Other link</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Employees by hire date<br/>and satisfaction<br/>USERELATIONSHIP"]
+    R["&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 3 · Rate</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Attrition rate<br/>inactive / total"]
+    O1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Cards, hiring trend<br/>attrition charts"]
+    O2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Page of<br/>one employee"]
     I1 --> A --> E --> R --> O1
     A --> H --> O1
     I2 --> B --> H

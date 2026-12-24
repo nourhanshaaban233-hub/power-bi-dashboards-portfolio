@@ -39,12 +39,12 @@
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Input: Dataverse</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Projects, milestones&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;tasks, updates&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;escalations&nbsp;&nbsp;&nbsp;"]
-    A2["&nbsp;&nbsp;&nbsp;<b>Input: Dataverse</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Revenue: 24 columns&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;12 actual, 12 target&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Fewer columns&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;clear names&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;only active rows&nbsp;&nbsp;&nbsp;"]
-    U["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Reshape</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Columns to rows&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Table.Unpivot&nbsp;&nbsp;&nbsp;"]
-    V["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Split</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Actual or Target&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and the month&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Table.SplitColumn&nbsp;&nbsp;&nbsp;"]
-    M["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;12 tables&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;in the model&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: Dataverse</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Projects, milestones<br/>tasks, updates<br/>escalations"]
+    A2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: Dataverse</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Revenue: 24 columns<br/>12 actual, 12 target"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Clean</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Fewer columns<br/>clear names<br/>only active rows"]
+    U["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Reshape</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Columns to rows<br/>Table.Unpivot"]
+    V["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 3 · Split</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Actual or Target<br/>and the month<br/>Table.SplitColumn"]
+    M["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>12 tables<br/>in the model"]
     A --> B --> M
     A2 --> U --> V --> M
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
@@ -76,13 +76,13 @@ The report reads Dataverse only. Records from the old lists were moved there fir
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Projects&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;milestones, tasks&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Join</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Project + milestone&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;+ task&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NATURALLEFTOUTERJOIN&nbsp;&nbsp;&nbsp;"]
-    C1["&nbsp;&nbsp;&nbsp;<b>Add</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Task or subtask?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;No milestones?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ADDCOLUMNS, IF&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Weekly page&nbsp;&nbsp;&nbsp;"]
-    D["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;5 person columns&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;of a project&nbsp;&nbsp;&nbsp;"]
-    E["&nbsp;&nbsp;&nbsp;<b>Put under each other</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One row for each role&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;UNION, SELECTCOLUMNS&nbsp;&nbsp;&nbsp;"]
-    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Person slicer&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;on the owner page&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Projects<br/>milestones, tasks"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Join</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Project + milestone<br/>+ task<br/>NATURALLEFTOUTERJOIN"]
+    C1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Add</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Task or subtask?<br/>No milestones?<br/>ADDCOLUMNS, IF"]
+    O["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Weekly page"]
+    D["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>5 person columns<br/>of a project"]
+    E["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Put under each other</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>One row for each role<br/>UNION, SELECTCOLUMNS"]
+    O2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Person slicer<br/>on the owner page"]
     A --> B --> C1 --> O
     D --> E --> O2
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
@@ -100,18 +100,18 @@ flowchart LR
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["&nbsp;&nbsp;&nbsp;<b>Input: tasks</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Planned and real dates&nbsp;&nbsp;&nbsp;"]
-    I1["&nbsp;&nbsp;&nbsp;<b>Input: one project</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Progress, plan, SPI&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;due date, end date&nbsp;&nbsp;&nbsp;"]
-    I2["&nbsp;&nbsp;&nbsp;<b>Input: revenue</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Value + type&nbsp;&nbsp;&nbsp;"]
-    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Dates</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Start and end&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;of each milestone&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, MIN, MAX&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Read</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Values of the project&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SELECTEDVALUE&nbsp;&nbsp;&nbsp;"]
-    D["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Split</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Target, actual&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, SUM&nbsp;&nbsp;&nbsp;"]
-    A2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Status</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Late, At Risk&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Done On Time&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;IF, TODAY&nbsp;&nbsp;&nbsp;"]
-    B2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Days late, gap&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DATEDIFF, ABS&nbsp;&nbsp;&nbsp;"]
-    D2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Achieved</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE, ROUND&nbsp;&nbsp;&nbsp;"]
-    W["&nbsp;&nbsp;&nbsp;<b>Layer 3 · In words</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One sentence&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH, FORMAT&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Milestone table&nbsp;&nbsp;&nbsp;"]
-    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Page of&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;one project&nbsp;&nbsp;&nbsp;"]
+    I["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: tasks</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Planned and real dates"]
+    I1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: one project</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Progress, plan, SPI<br/>due date, end date"]
+    I2["&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: revenue</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Value + type"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Dates</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Start and end<br/>of each milestone<br/>CALCULATE, MIN, MAX"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Read</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Values of the project<br/>SELECTEDVALUE"]
+    D["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Split</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Target, actual<br/>CALCULATE, SUM"]
+    A2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Status</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Late, At Risk<br/>Done On Time<br/>IF, TODAY"]
+    B2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Compare</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Days late, gap<br/>DATEDIFF, ABS"]
+    D2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Achieved</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>DIVIDE, ROUND"]
+    W["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 3 · In words</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>One sentence<br/>SWITCH, FORMAT"]
+    O["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Milestone table"]
+    O2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Page of<br/>one project"]
     I --> A --> A2 --> O
     I1 --> B --> B2 --> W
     I2 --> D --> D2 --> W
@@ -175,10 +175,10 @@ flowchart LR
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Department, region&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;strategy, subcategory&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;BU, tier&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Name, field, order&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NAMEOF&nbsp;&nbsp;&nbsp;"]
-    C0["&nbsp;&nbsp;&nbsp;<b>Output: bars</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Number of projects&nbsp;&nbsp;&nbsp;"]
-    C1["&nbsp;&nbsp;&nbsp;<b>Output: bars</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;% completion&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Department, region<br/>strategy, subcategory<br/>BU, tier"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Name, field, order<br/>NAMEOF"]
+    C0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output: bars</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Number of projects"]
+    C1["&nbsp;&nbsp;&nbsp;&nbsp;<b>Output: bars</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>% completion"]
     A --> B
     B --> C0
     B --> C1

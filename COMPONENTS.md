@@ -102,10 +102,10 @@ A field parameter lets the reader choose the **column** (split by) or the **meas
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Department&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Marital status&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Name, field, order&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NAMEOF&nbsp;&nbsp;&nbsp;"]
-    C0["&nbsp;&nbsp;&nbsp;<b>Output: chart 1</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;New split&nbsp;&nbsp;&nbsp;"]
-    C1["&nbsp;&nbsp;&nbsp;<b>Output: chart 2</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;New split&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Department<br/>Marital status"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Name, field, order<br/>NAMEOF"]
+    C0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output: chart 1</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>New split"]
+    C1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output: chart 2</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>New split"]
     A --> B
     B --> C0
     B --> C1
@@ -148,12 +148,12 @@ The older way to change a measure. It is still useful for a **card**, or when ea
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Table with no link&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Read</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SELECTEDVALUE&nbsp;&nbsp;&nbsp;"]
-    D["&nbsp;&nbsp;&nbsp;<b>Input: data</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Amount, orders&nbsp;&nbsp;&nbsp;"]
-    E["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SUM, COUNTROWS&nbsp;&nbsp;&nbsp;"]
-    W["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Choose</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One card or chart&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Table with no link"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Read</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>SELECTEDVALUE"]
+    D["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: data</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Amount, orders"]
+    E["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>SUM, COUNTROWS"]
+    W["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Choose</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>SWITCH"]
+    O["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>One card or chart"]
     A --> B --> W
     D --> E --> W
     W --> O
@@ -188,10 +188,10 @@ The table has no relationship with the other tables. It only carries the choice.
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Sales of each&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;category&nbsp;&nbsp;&nbsp;"]
-    S1["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Highest</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;MAXX, ALL&nbsp;&nbsp;&nbsp;"]
-    S2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Is it the highest?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;IF&nbsp;&nbsp;&nbsp;"]
-    S3["&nbsp;&nbsp;&nbsp;<b>Output: a colour</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Strong or grey&nbsp;&nbsp;&nbsp;"]
+    S0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Sales of each<br/>category"]
+    S1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Highest</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>MAXX, ALL"]
+    S2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Compare</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Is it the highest?<br/>IF"]
+    S3["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output: a colour</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Strong or grey"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -210,10 +210,10 @@ Write a text measure, then choose **Title > fx > Field value**.
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;The chosen name&nbsp;&nbsp;&nbsp;"]
-    S1["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Read</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;MAX&nbsp;&nbsp;&nbsp;"]
-    S2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Join</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Text + name&nbsp;&nbsp;&nbsp;"]
-    S3["&nbsp;&nbsp;&nbsp;<b>Output: title</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Sales per Team&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;by Month&nbsp;&nbsp;&nbsp;"]
+    S0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>The chosen name"]
+    S1["&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Read</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>MAX"]
+    S2["&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Join</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Text + name"]
+    S3["&nbsp;&nbsp;&nbsp;&nbsp;<b>Output: title</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Sales per Team<br/>by Month"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -238,11 +238,11 @@ The same five stages are in every report. Each technical guide shows its own ste
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Excel, CSV&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SharePoint, Dataverse&nbsp;&nbsp;&nbsp;"]
-    S1["&nbsp;&nbsp;&nbsp;<b>2 · Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Headers and types&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty cells&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Unused columns&nbsp;&nbsp;&nbsp;"]
-    S2["&nbsp;&nbsp;&nbsp;<b>3 · Shape</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Unpivot, split&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;append, join&nbsp;&nbsp;&nbsp;"]
-    S3["&nbsp;&nbsp;&nbsp;<b>4 · Check</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Errors, doubles&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;row counts&nbsp;&nbsp;&nbsp;"]
-    S4["&nbsp;&nbsp;&nbsp;<b>5 · Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Only the tables&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;the report needs&nbsp;&nbsp;&nbsp;"]
+    S0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Excel, CSV<br/>SharePoint, Dataverse"]
+    S1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>2 · Clean</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Headers and types<br/>Empty cells<br/>Unused columns"]
+    S2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>3 · Shape</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Unpivot, split<br/>append, join"]
+    S3["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>4 · Check</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Errors, doubles<br/>row counts"]
+    S4["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>5 · Load</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Only the tables<br/>the report needs"]
     S0 --> S1 --> S2 --> S3 --> S4
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0

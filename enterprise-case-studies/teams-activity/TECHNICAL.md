@@ -19,11 +19,11 @@
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Microsoft 365&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;usage reports&nbsp;&nbsp;&nbsp;"]
-    S1["&nbsp;&nbsp;&nbsp;<b>2 · Snapshot</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Keep the data&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;of each month&nbsp;&nbsp;&nbsp;"]
-    S2["&nbsp;&nbsp;&nbsp;<b>3 · Map</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Name, department&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and level&nbsp;&nbsp;&nbsp;"]
-    S3["&nbsp;&nbsp;&nbsp;<b>4 · Add up</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Posts + replies&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;+ reactions&nbsp;&nbsp;&nbsp;"]
-    S4["&nbsp;&nbsp;&nbsp;<b>5 · Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Users and&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;channels&nbsp;&nbsp;&nbsp;"]
+    S0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Microsoft 365<br/>usage reports"]
+    S1["&nbsp;&nbsp;&nbsp;&nbsp;<b>2 · Snapshot</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Keep the data<br/>of each month"]
+    S2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>3 · Map</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Name, department<br/>and level"]
+    S3["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>4 · Add up</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Posts + replies<br/>+ reactions"]
+    S4["&nbsp;&nbsp;&nbsp;&nbsp;<b>5 · Load</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Users and<br/>channels"]
     S0 --> S1 --> S2 --> S3 --> S4
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -48,12 +48,12 @@ The queries of this report are private. The diagram shows the main steps, and th
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["&nbsp;&nbsp;&nbsp;<b>Input: activity</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Posts, replies&nbsp;&nbsp;&nbsp;"]
-    M["&nbsp;&nbsp;&nbsp;<b>Input: choice</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Metric Selector&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;a table with no link&nbsp;&nbsp;&nbsp;"]
-    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Add</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Posts, Replies&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SUM&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Read</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Which button?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SELECTEDVALUE&nbsp;&nbsp;&nbsp;"]
-    W["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Choose</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Selected Metric Value&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Top 10 users&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;levels, departments&nbsp;&nbsp;&nbsp;"]
+    I["&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: activity</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Posts, replies"]
+    M["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: choice</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Metric Selector<br/>a table with no link"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Add</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Posts, Replies<br/>SUM"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Read</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Which button?<br/>SELECTEDVALUE"]
+    W["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 3 · Choose</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Selected Metric Value<br/>SWITCH"]
+    O["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Top 10 users<br/>levels, departments"]
     I --> A --> W
     M --> B --> W
     W --> O

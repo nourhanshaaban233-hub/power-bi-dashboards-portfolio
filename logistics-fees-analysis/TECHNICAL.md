@@ -21,14 +21,14 @@ There are no relationships. The two systems are **appended** (one under the othe
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    E1["&nbsp;&nbsp;&nbsp;<b>ERP</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Excel sheet&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 row for each fee&nbsp;&nbsp;&nbsp;"]
-    E2["&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Headers and types&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty truck: Other&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;2 columns out&nbsp;&nbsp;&nbsp;"]
-    E3["&nbsp;&nbsp;&nbsp;<b>Label</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Type = ERP&nbsp;&nbsp;&nbsp;"]
-    C1["&nbsp;&nbsp;&nbsp;<b>Cloud</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Excel table&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 column for each fee&nbsp;&nbsp;&nbsp;"]
-    C2["&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Unused columns out&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty amount: 0&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty text: unidentified&nbsp;&nbsp;&nbsp;"]
-    C3["&nbsp;&nbsp;&nbsp;<b>Unpivot and label</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Fee columns to rows&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Category and fee type&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Type = Cloud&nbsp;&nbsp;&nbsp;"]
-    U["&nbsp;&nbsp;&nbsp;<b>Append</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One table under&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;the other&nbsp;&nbsp;&nbsp;"]
-    F["&nbsp;&nbsp;&nbsp;<b>Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;116,615 rows&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ready to compare&nbsp;&nbsp;&nbsp;"]
+    E1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>ERP</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Excel sheet<br/>1 row for each fee"]
+    E2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Headers and types<br/>Empty truck: Other<br/>2 columns out"]
+    E3["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Label</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Type = ERP"]
+    C1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Cloud</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Excel table<br/>1 column for each fee"]
+    C2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Unused columns out<br/>Empty amount: 0<br/>Empty text: unidentified"]
+    C3["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Unpivot and label</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Fee columns to rows<br/>Category and fee type<br/>Type = Cloud"]
+    U["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Append</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>One table under<br/>the other"]
+    F["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Load</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>116,615 rows<br/>ready to compare"]
     E1 --> E2 --> E3 --> U
     C1 --> C2 --> C3 --> U
     U --> F
@@ -59,14 +59,14 @@ flowchart LR
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["&nbsp;&nbsp;&nbsp;<b>Input: 1 row</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Job, fee, truck&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;amount, system&nbsp;&nbsp;&nbsp;"]
-    K1["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Key</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One truck column&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;IF&nbsp;&nbsp;&nbsp;"]
-    E["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Look up</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Amount in ERP&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, MAX, FILTER&nbsp;&nbsp;&nbsp;"]
-    C1["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Look up</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Amount in Cloud&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, MAX, FILTER&nbsp;&nbsp;&nbsp;"]
-    W["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Same, different&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;or missing?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH, ISBLANK&nbsp;&nbsp;&nbsp;"]
-    Y["&nbsp;&nbsp;&nbsp;<b>Layer 4 · Fill</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Fee type, branch, date&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;from the ERP row&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;COUNTROWS, SWITCH&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output: flag</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Match, Mismatch&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Missing in ERP&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Missing in Cloud&nbsp;&nbsp;&nbsp;"]
-    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Slicers&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and charts&nbsp;&nbsp;&nbsp;"]
+    I["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: 1 row</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Job, fee, truck<br/>amount, system"]
+    K1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Key</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>One truck column<br/>IF"]
+    E["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Look up</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Amount in ERP<br/>CALCULATE, MAX, FILTER"]
+    C1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Look up</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Amount in Cloud<br/>CALCULATE, MAX, FILTER"]
+    W["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 3 · Compare</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Same, different<br/>or missing?<br/>SWITCH, ISBLANK"]
+    Y["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 4 · Fill</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Fee type, branch, date<br/>from the ERP row<br/>COUNTROWS, SWITCH"]
+    O["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output: flag</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Match, Mismatch<br/>Missing in ERP<br/>Missing in Cloud"]
+    O2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Slicers<br/>and charts"]
     I --> K1
     K1 --> E --> W
     K1 --> C1 --> W
@@ -121,10 +121,10 @@ The full code is in the **[model folder](model)**, as TMDL files.
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Amount flag&nbsp;&nbsp;&nbsp;"]
-    S1["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Lines with Match&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, COUNTROWS&nbsp;&nbsp;&nbsp;"]
-    S2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Rate</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Match / all lines&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
-    S3["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Gauge&nbsp;&nbsp;&nbsp;"]
+    S0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Amount flag"]
+    S1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Lines with Match<br/>CALCULATE, COUNTROWS"]
+    S2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Rate</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Match / all lines<br/>DIVIDE"]
+    S3["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>Gauge"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0

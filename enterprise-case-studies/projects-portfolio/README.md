@@ -42,9 +42,6 @@ flowchart LR
         R[(Revenue · targets & actuals)]
         RA[(Role assignment)]
     end
-    subgraph SP["📁 SharePoint · legacy lists"]
-        L[(Main projects &<br/>project lists)]
-    end
     DV --> PQ[Power Query<br/>clean · rename ·<br/>unpivot the revenue]
     PQ --> MOD[Model with DAX tables<br/>project → milestone → task<br/>roles, calendar, parameters]
     MOD --> REP[📊 19-page report]
@@ -53,7 +50,6 @@ flowchart LR
     classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class P,M,T,U,E,R,RA c0
     classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
-    class L c1
     classDef c2 fill:#FCE3DA,stroke:#E07A5F,stroke-width:1.5px,color:#6B2A17
     class PQ c2
     classDef c3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C

@@ -31,13 +31,13 @@
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Input: Dataverse</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Committees, meetings&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;tasks, actions&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Input: SharePoint</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Calendar, submissions&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;reviewers, documents&nbsp;&nbsp;&nbsp;"]
-    A1["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Only active rows&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;empty invitation:&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Not Sent&nbsp;&nbsp;&nbsp;"]
-    B1["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Open lookups</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Report and people&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;names, safe if empty&nbsp;&nbsp;&nbsp;"]
-    A2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Labels</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Committee name from&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;its stage and frequency&nbsp;&nbsp;&nbsp;"]
-    B2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Reshape</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Reviewer columns&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;to rows&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Tables for the&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DAX plans&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: Dataverse</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Committees, meetings<br/>tasks, actions"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: SharePoint</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Calendar, submissions<br/>reviewers, documents"]
+    A1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Clean</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Only active rows<br/>empty invitation:<br/>Not Sent"]
+    B1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Open lookups</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Report and people<br/>names, safe if empty"]
+    A2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Labels</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Committee name from<br/>its stage and frequency"]
+    B2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Reshape</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Reviewer columns<br/>to rows"]
+    O["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Tables for the<br/>DAX plans"]
     A --> A1 --> A2 --> O
     B --> B1 --> B2 --> O
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
@@ -72,14 +72,14 @@ SharePoint stores only what was sent. The plan has a row for each report that is
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Input: calendar</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Report, frequency&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;due day&nbsp;&nbsp;&nbsp;"]
-    P["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Periods</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Months, half months&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;quarters&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ADDCOLUMNS, DATE&nbsp;&nbsp;&nbsp;"]
-    X["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Combine</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Each report × period&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CROSSJOIN, UNION&nbsp;&nbsp;&nbsp;"]
-    D["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Due date</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Week, weekday&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;last day of month&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;EOMONTH, WEEKDAY&nbsp;&nbsp;&nbsp;"]
-    I["&nbsp;&nbsp;&nbsp;<b>Input: submissions</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Report, month&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;date sent&nbsp;&nbsp;&nbsp;"]
-    M["&nbsp;&nbsp;&nbsp;<b>Layer 4 · Match</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Same report&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and same month&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;FILTER, MAXX&nbsp;&nbsp;&nbsp;"]
-    T["&nbsp;&nbsp;&nbsp;<b>Layer 5 · Status</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH, TODAY&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 row for each&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;expected report&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: calendar</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Report, frequency<br/>due day"]
+    P["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Periods</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Months, half months<br/>quarters<br/>ADDCOLUMNS, DATE"]
+    X["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Combine</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Each report × period<br/>CROSSJOIN, UNION"]
+    D["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 3 · Due date</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Week, weekday<br/>last day of month<br/>EOMONTH, WEEKDAY"]
+    I["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: submissions</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Report, month<br/>date sent"]
+    M["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 4 · Match</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Same report<br/>and same month<br/>FILTER, MAXX"]
+    T["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 5 · Status</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>SWITCH, TODAY"]
+    O["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>1 row for each<br/>expected report"]
     A --> P --> X --> D --> M --> T --> O
     I --> M
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
@@ -99,18 +99,18 @@ flowchart LR
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Submission plan&nbsp;&nbsp;&nbsp;"]
-    I2["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Review plan&nbsp;&nbsp;&nbsp;"]
-    I3["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Committee summary&nbsp;&nbsp;&nbsp;"]
-    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Planned, submitted&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;not submitted, upcoming&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;COUNTROWS, FILTER&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Assigned, reviewed&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DISTINCTCOUNT&nbsp;&nbsp;&nbsp;"]
-    H["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Rates</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Meetings held&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;tasks finished&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
-    A2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Rate</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;% submitted, % delayed&nbsp;&nbsp;&nbsp;"]
-    B2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Rate</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Review completion&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
-    H2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Score</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;60% meetings&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;40% tasks&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ROUND, SWITCH&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Report pages&nbsp;&nbsp;&nbsp;"]
-    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Review page&nbsp;&nbsp;&nbsp;"]
-    O3["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Green, amber&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;or red&nbsp;&nbsp;&nbsp;"]
+    I["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Submission plan"]
+    I2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Review plan"]
+    I3["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Committee summary"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Planned, submitted<br/>not submitted, upcoming<br/>COUNTROWS, FILTER"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Assigned, reviewed<br/>CALCULATE<br/>DISTINCTCOUNT"]
+    H["&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 1 · Rates</b>&nbsp;&nbsp;&nbsp;&nbsp;<br/>Meetings held<br/>tasks finished<br/>DIVIDE"]
+    A2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Rate</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>% submitted, % delayed"]
+    B2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Rate</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Review completion<br/>DIVIDE"]
+    H2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Layer 2 · Score</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>60% meetings<br/>40% tasks<br/>ROUND, SWITCH"]
+    O["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Report pages"]
+    O2["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Review page"]
+    O3["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Green, amber<br/>or red"]
     I --> A --> A2 --> O
     I2 --> B --> B2 --> O2
     I3 --> H --> H2 --> O3
@@ -167,9 +167,9 @@ flowchart LR
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Department, stage&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;category, frequency&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;team, BU&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Name, field, order&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NAMEOF&nbsp;&nbsp;&nbsp;"]
-    C0["&nbsp;&nbsp;&nbsp;<b>Output: bars</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Number of committees&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Department, stage<br/>category, frequency<br/>team, BU"]
+    B["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Name, field, order<br/>NAMEOF"]
+    C0["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>Output: bars</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br/>Number of committees"]
     A --> B
     B --> C0
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
