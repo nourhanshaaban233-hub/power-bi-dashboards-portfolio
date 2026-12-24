@@ -46,6 +46,8 @@ flowchart LR
 - **Narrative measures** that write the status in words for executives
 - **Embedding** in model-driven apps, so users stay in one place
 
+🧩 **[How each component is made](../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step. Each dashboard also has a technical guide with its model, queries and formulas.
+
 ---
 
 [← Power BI portfolio](../README.md) · **Nourhan Aly El-Deweek** · [LinkedIn](https://www.linkedin.com/in/nourhan-aly-el-deweek-09853a221)

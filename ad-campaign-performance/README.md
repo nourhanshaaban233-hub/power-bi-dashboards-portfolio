@@ -1,16 +1,16 @@
 # 📣 Ad Campaign Performance
 
 <p align="center">
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html"><img src="page-dashboard.png" width="480" alt="Ads dashboard with impressions, engagement rate and budget, by age, gender, country and hour"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html"><img src="page-dashboard.png" width="480" alt="Ads dashboard with impressions, rates and budget, by weekday, age, gender and hour"></a>
 </p>
 
 **Which platforms, ad types and audiences turn impressions into engagement and purchases?** A one-page marketing dashboard built on a 4-table event model, using field parameters so the viewer picks the metric and the breakdown.
 
 *Power BI, DAX, field parameters · 1 page, 22 visuals*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html?tour)** · [Download the .pbix](Ad%20Campaign%20Performance.pbix) (13 MB)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Ad%20Campaign%20Performance.pbix) (13 MB)
 
-The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
+The demo shows the same sample data in a newer design, so it looks different from the file. The file opens in Power BI Desktop (free).
 
 ---
 
@@ -19,7 +19,13 @@ The demo has the same pages and the same sample data as the file. The file opens
 - **Business question:** Where should the next marketing dollar go: which platform, ad type, audience and time of day?
 - **Audience:** Marketing managers, campaign owners
 - **Data:** Public ad-campaign dataset: campaigns, ads, ad events (impressions, clicks, engagements, purchases), users
-- **Highlights:** **3 field parameters** (swap metric / dimension on the fly) · funnel rates as DAX measures · new card and slicer visuals
+- **Highlights:** **3 field parameters** (change the metric of 8 visuals) · funnel rates as DAX measures · new card and slicer visuals
+
+## More pages
+
+<p>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html"><img src="page-audience.png" width="270" alt="Audience and Reach page"></a>
+</p>
 
 ## Data model
 
@@ -57,7 +63,7 @@ erDiagram
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
     I[👁️ Impressions] -->|CTR Rate| C[🖱️ Clicks]
-    I -->|Engagement Rate| E[💬 Engagements<br/>likes · comments · shares]
+    I -->|Engagement Rate| E[💬 Engagements<br/>clicks · comments · shares]
     C -->|Conversion Rate| P[🛒 Purchases]
     B[💰 Total Budget] --> AB[Avg. Budget<br/>per Campaign]
     classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
@@ -88,7 +94,20 @@ flowchart LR
 - **Audience:** comments by gender (donut) and by age group (bars).
 - **Timing:** impressions by weekday × ad type.
 - **Slicers:** platform, campaign, target interests, date.
-- **Field parameters:** the viewer chooses which metric and which dimension the main visuals show, so one page answers many questions.
+- **Field parameters:** the viewer chooses which metric the main visuals show, so one page answers many questions.
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Model** | Snowflake: 400,000 events, ads, campaigns, users |
+| **Power Query** | Split date and time, remove empty rows |
+| **DAX** | 13 measures for counts and rates |
+| **Field parameters** | 3. They change the measure of 8 visuals |
+| **Speed** | Which columns are biggest, and what to remove |
+| **Bookmarks** | None |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

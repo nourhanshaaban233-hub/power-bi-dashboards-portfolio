@@ -1,41 +1,44 @@
-/* Teams engagement: three pages in the same places, sizes and colours as the original report. All data is made up. */
-(function () {
-  'use strict';
-  const r = Report.rng(4107), BLUE = '#094780', PEACH = '#F5C4AF', GREY = '#E1E1E1';
-  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August'], DEPT = ['Strategy', 'Customer Care', 'People and Culture', 'Finance', 'Quality', 'Digital Services', 'Supply Chain', 'Marketing', 'Operations'], LEVEL = ['Supervisor', 'Specialist', 'Team Lead', 'Manager', 'Analyst', 'Director', 'Coordinator'];
-  const FIRST = ['Lina', 'Omar', 'Maya', 'Adam', 'Tarek', 'Dina', 'Hana', 'Samir', 'Rami', 'Yara', 'Jana', 'Hadi', 'Mona', 'Ziad'], LAST = ['Farouk', 'Helmy', 'Selim', 'Rashed', 'Sami', 'Wahba', 'Badr', 'Nour', 'Zaki', 'Hosny'];
-  const people = Array.from({ length: 90 }, (_, i) => ({ Name: FIRST[i % 14] + ' ' + LAST[(i * 3 + Math.floor(i / 14)) % 10], Department: r.of(DEPT), Level: r.of(LEVEL), base: Math.pow(r(), 3) * 60 }));
-  const use = people.flatMap((p) => MONTHS.map((Month) => { const k = r() < 0.24 ? 0 : p.base * (0.5 + r()); return { ...p, Month, Posts: Math.round(k * 0.3), Replies: Math.round(k), Meetings: Math.round(k * 0.12), team: Math.round(k * 1.3), priv: Math.round(k * 2.1 + (k ? 6 : 0)), State: k > 0.5 ? 'Active' : 'Inactive' }; }));
-  const TEAM = ['Customer Complaints', 'Service Desk', 'Branch Operations', 'Engineering', 'North Operations', 'South Operations', 'Quality Circle', 'Finance Close', 'New Joiners', 'Marketing Plans', 'Data Champions', 'Supplier Follow-up', 'Safety', 'Projects Office', 'Archive 2024', 'Test Team', 'Events', 'Automation Lab'];
-  const teams = TEAM.flatMap((Team, i) => MONTHS.map((Month) => { const off = i > 13, n = off ? r.int(0, 2) : r.int(20, 130) * (1 - i / 22), who = off ? r.int(0, 3) : r.int(5, 40), channels = off ? 0 : r.int(2, 9), quiet = off || r() < 0.18, k = quiet && !off ? n * 0.06 : n; return { Team, Month, Posts: Math.round(k * 0.3), Replies: Math.round(k), Reactions: Math.round(k * 0.6), eng: Math.round(k * 1.9), users: quiet ? Math.min(who, 3) : who, channels, State: quiet ? 'Inactive' : 'Active', why: off ? 'The team is not used any more. The work moved to the new structure.' : k < 40 ? 'Most of the talk still happens by e-mail.' : '', fix: off ? 'Archive the team.' : k < 40 ? 'Agree one channel per topic with the team lead.' : '' }; }));
-  const ICON = '<svg viewBox="0 0 70 66"><circle cx="46" cy="20" r="8" fill="#7B83EB"/><rect x="34" y="30" width="24" height="22" rx="7" fill="#7B83EB"/><rect x="12" y="20" width="30" height="28" rx="5" fill="#4B53BC"/><path d="M20 28h14M27 28v14" stroke="#fff" stroke-width="4"/></svg>';
-  const T = 'Teams\' Engagement Dashboard', NAV = ['User Activity', 'Teams activity', 'Report'];
-  const top = (x, y, w, nx, ny, nw, nh) => [['icon', x, y, 66, 58, { svg: ICON }], ['text', x + 66, y + 6, w, 46, { t: T, tc: '#12239E', ts: 26 }], ['nav', nx, ny, nw, nh, { items: NAV, on: BLUE, gap: 6, ts: 15 }]];
-  const sl = (x, y, w, l, f, from) => ['slicer', x, y, w, 54, { l, f, from, grey: 1, lc: BLUE, vc: BLUE, ls: 14 }];
-  const line = { line: 1, tc: BLUE, ts: 14, tw: 700, bd: '1px solid #e8e8e8' }, bars = { c: [BLUE], lb: GREY, fmt: String, kc: BLUE };
-  Report.start({
-    title: 'Teams engagement', size: [1390, 830], oy: 44, main: 'use', data: { use, teams }, order: { Month: MONTHS }, init: (S) => { S.f.Month = ['March']; S.opt.m = 'Number of Replies'; },
-    hint: 'Change the month, switch between posts and replies, or click a bar.',
-    pages: [
-      { name: NAV[0], v: ({ S, rows, sum, avg, group, uniq }) => { const d = rows('use'), k = S.opt.m === 'Number of Posts' ? 'Posts' : 'Replies', G = (f, n) => group(rows('use', f), f, (g) => sum(g, k)).filter((x) => x.v[0]).slice(0, n), users = uniq(d.map((x) => x.Name)).length || 1; return [
-        ...top(0, 44, 585, 781, 58, 595, 39), sl(19, 110, 381, 'Department', 'Department'), sl(418, 111, 338, 'Level', 'Level'), sl(766, 111, 279, 'Month', 'Month'),
-        ['tiles', 19, 191, 1044, 32, { key: 'm', items: ['Number of Posts', 'Number of Replies'], on: BLUE, c: BLUE, r: 18, gap: 4, bc: '#ddd', b: 1, ts: 13 }],
-        ['hbar', 36, 236, 505, 606, { ...line, ...bars, t: 'Top 10 Users', d: () => G('Name', 10), f: 'Name', lw: 210, bh: 36, pad: 0.35 }], ['hbar', 546, 236, 499, 288, { ...line, ...bars, t: 'Per department', d: () => G('Department', 20), f: 'Department', lw: 190, bh: 23, pad: 0.35 }], ['hbar', 546, 534, 499, 308, { ...line, ...bars, t: 'Per Level', d: () => G('Level', 20), f: 'Level', lw: 210, bh: 23, pad: 0.35 }],
-        ['cards', 1086, 114, 286, 248, { dir: 'column', gap: 8, top: 1, bd: '1px solid #ddd', vs: 32, ls: 17, vc: BLUE, items: () => [[(sum(d, 'Posts') / users).toFixed(2), 'Average of Post Messages'], [(sum(d, 'Replies') / users).toFixed(2), 'Average of Reply Messages']] }], ['cards', 1086, 370, 286, 106, { items: () => [[users, 'Total Users']], bd: '1px solid #ddd', vs: 34, ls: 17, vc: BLUE }],
-        ['ring', 1089, 489, 283, 353, { ...line, t: 'User Status', ts: 17, d: () => group(rows('use', 'State'), 'State', (g) => g.length), f: 'State', cm: { Active: BLUE, Inactive: PEACH }, c: [BLUE, PEACH], lg: 'top', fmt: (v, p) => `${v} (${(100 * p).toFixed(1)}%)`, lp: 78, fs: 11 }]
-      ]; } },
-      { name: NAV[1], v: ({ rows, sum, group, uniq }) => { const d = rows('teams'), n = uniq(d.map((x) => x.Team)).length || 1; return [
-        ...top(0, 44, 585, 780, 57, 595, 39), sl(26, 109, 305, 'Month', 'Month', 'teams'), sl(378, 110, 402, 'Team Name', 'Team', 'teams'),
-        ['cards', 25, 185, 1346, 105, { gap: 8, top: 1, bd: '1px solid #ccc', vs: 34, ls: 18, vc: BLUE, items: () => [[n, 'Number of Teams'], [(sum(d, 'Posts') / n).toFixed(2), 'Average of Post Messages'], [(sum(d, 'Replies') / n).toFixed(2), 'Average of Reply Messages'], [(sum(d, 'Reactions') / n).toFixed(2), 'Average of Reactions']] }],
-        ['hbar', 34, 305, 749, 529, { ...line, ...bars, t: 'Top 10 Most Active Teams - Total Engagement', d: () => group(rows('teams', 'Team'), 'Team', (g) => sum(g, 'eng')).slice(0, 10), f: 'Team', lw: 160, bh: 35, pad: 0.35 }],
-        ['ring', 816, 305, 555, 529, { ...line, t: 'Channels Status', d: () => group(rows('teams', 'State'), 'State', (g) => g.length), f: 'State', cm: { Active: BLUE, Inactive: PEACH }, c: [BLUE, PEACH], lg: 'top', fmt: (v, p) => `${v} (${(100 * p).toFixed(2)}%)`, lp: 70, fs: 14 }]
-      ]; } },
-      { name: NAV[2], v: ({ rows, sum }) => { const head = (y, t) => ['text', 119, y, 1160, 35, { t, a: 'center', ts: 21, tc: '#12239E', box: '#F5F5F5', bd: '1px solid #ddd' }], tb = { hb: BLUE, grid: '#a9bdd0', bc: BLUE, bd: '1px solid #ddd' }; return [
-        ...top(119, 42, 486, 766, 55, 494, 33), head(118, 'Users\' Activity Report'), sl(145, 164, 288, 'Department', 'Department'), sl(444, 164, 284, 'Level', 'Level'), sl(737, 164, 263, 'Name', 'Name'), sl(1011, 162, 229, 'Month', 'Month'),
-        ['table', 145, 225, 1110, 252, { ...tb, rows: () => rows('use'), cols: [['Name', 220, 'Name'], ['Level', 200, 'Level'], ['Department', 190, 'Department'], ['Posts', 90, 'Posts'], ['Replies', 90, 'Replies'], ['Meetings', 100, 'Meetings'], ['Team Messages', 130, 'team'], ['Private Messages', 140, 'priv']], total: (d) => ['Total', '', '', ...['Posts', 'Replies', 'Meetings', 'team', 'priv'].map((k) => sum(d, k))] }],
-        head(498, 'Teams\' Activity Report'), sl(135, 548, 287, 'Team Name', 'Team', 'teams'), sl(466, 548, 287, 'Month', 'Month', 'teams'),
-        ['table', 135, 607, 1120, 255, { ...tb, rows: () => rows('teams'), cols: [['Team Name', 150, 'Team'], ['Month', 75, 'Month'], ['Reactions', 78, 'Reactions'], ['Replies', 62, 'Replies'], ['Posts', 50, 'Posts'], ['Engagement', 90, 'eng'], ['Active Users', 70, 'users'], ['Active Channels', 80, 'channels'], ['Root cause', 250, 'why'], ['Corrective actions', 200, 'fix']] }]
-      ]; } }
-    ]
+/* Teams engagement, enhanced. Three pages, standard Power BI visuals only. */
+{
+  theme({ brand: '#007F8F', deep: '#05484C', second: '#A9CFD2', ink: '#0B3F44', tint: '#E3F0F0' });
+  const { use, teams, MONTHS } = DATA, RED = '#C2362B', OFF = '#D98A0B';
+  S.opt = { m: 'Replies' };
+  const num = (t, k) => col(t, k, { c: 'r', f: (d) => sum(d, k) }), state = (x) => mark(x.State === 'Active' ? 'ok' : 'warn', x.State), one = (x) => f1(x), sts = (tb) => ['Active', 'Inactive'].map((s) => ({ n: s, v: rows(tb, 'State').filter((x) => x.State === s).length, c: s === 'Active' ? COL.a : OFF }));
+  const trend = (tb, ks, names, cs, w, h) => cols(MONTHS.map((m) => { const a = rows(tb, 'Month').filter((x) => x.Month === m), v = ks.map((k) => sum(a, k)); return { n: m, v, tip: `${m}\n${names.map((n, i) => `${n}: ${v[i]}`).join('\n')}` }; }), { w, h, f: 'Month', names, cs, stack: 1, fmt: (x) => (x >= 1000 ? (x / 1000).toFixed(1) + 'K' : f1(x)), short: 1 });
+  const users = () => {
+    const d = rows(use), k = S.opt.m, U = uniq(d.map((x) => x.Name)).length || 1, act = d.filter((x) => x.State === 'Active').length, G = (f, n) => groups(rows(use, f), f).map((q) => ({ n: q.n, v: [sum(q.a, k)], tip: `${q.n}\nPosts ${sum(q.a, 'Posts')}\nReplies ${sum(q.a, 'Replies')}\nMeetings ${sum(q.a, 'Meetings')}` })).filter((x) => x.v[0]).sort((x, y) => y.v[0] - x.v[0]).slice(0, n), top = G('Department', 1)[0];
+    const o = { names: [k], cs: [COL.a], fmt: count, w: 380, h: 440 };
+    return {
+      title: 'User Engagement', say: d.length ? `${pct(of100(act, d.length))} of users were active${S.f.Month?.length ? ' in ' + esc(S.f.Month.join(', ')) : ''}.${top ? ` ${esc(top.n)} writes the most ${k.toLowerCase()}.` : ''}` : 'No user matches this selection.', action: seg('m', ['Posts', 'Replies']),
+      body: page('150px 1fr', at(1, 9, 1, 1, cards([[uniq(d.map((x) => x.Name)).length, 'Total users'], [act, S.f.Month?.length === 1 ? 'Active users' : 'Active user months'], [d.length - act, 'Inactive', '', '#8A5A00'], [(sum(d, 'Posts') / U).toFixed(2), 'Average posts'], [(sum(d, 'Replies') / U).toFixed(2), 'Average replies'], [(sum(d, 'Meetings') / U).toFixed(2), 'Average meetings']], 3)),
+        at(10, 6, 1, 1, viz('User status', donut(sts(use), { w: 280, h: 112, f: 'State', fmt: String, lg: 66 }))),
+        at(16, 9, 1, 1, viz('Posts and replies by month', trend(use, ['Replies', 'Posts'], ['Replies', 'Posts'], [COL.a, COL.soft], 430, 112))),
+        at(1, 8, 2, 1, viz(`Top 10 users by ${k.toLowerCase()}`, hbar(G('Name', 10), { ...o, f: 'Name', lw: 100 }))), at(9, 8, 2, 1, viz(`${k} by department`, hbar(G('Department', 20), { ...o, f: 'Department', lw: 126 }))), at(17, 8, 2, 1, viz(`${k} by level`, hbar(G('Level', 20), { ...o, f: 'Level', lw: 88 }))))
+    };
+  };
+  const team = () => {
+    const d = rows(teams), n = uniq(d.map((x) => x.Team)).length || 1, quiet = d.filter((x) => x.State === 'Inactive'), Q = uniq(quiet.map((x) => x.Team)).map((t) => { const a = quiet.filter((x) => x.Team === t); return { ...(a.find((x) => x.why) || a[0]), eng: sum(a, 'eng'), m: a.length }; }).sort((a, b) => a.eng - b.eng), dead = Q.filter((x) => x.fix === 'Archive the team.').length;
+    return {
+      title: 'Team Engagement', say: d.length ? `${many(Q.length, 'team')} had an inactive month${dead ? `, and ${dead} of them can be archived` : ''}.` : 'No team matches this selection.',
+      body: page('150px 1fr', at(1, 9, 1, 1, cards([[uniq(d.map((x) => x.Team)).length, 'Teams'], [(sum(d, 'Posts') / n).toFixed(2), 'Average posts'], [(sum(d, 'Replies') / n).toFixed(2), 'Average replies'], [(sum(d, 'Reactions') / n).toFixed(2), 'Average reactions'], [one(avg(d, 'users')), 'Average active users'], [one(avg(d, 'channels')), 'Average active channels']], 3)),
+        at(10, 6, 1, 1, viz('Channels status', donut(sts(teams), { w: 280, h: 112, f: 'State', fmt: String, lg: 66 }))),
+        at(16, 9, 1, 1, viz('Engagement by month', trend(teams, ['Replies', 'Reactions', 'Posts'], ['Replies', 'Reactions', 'Posts'], [COL.a, COL.soft, COL.deep], 430, 112))),
+        at(1, 12, 2, 1, viz('Top 10 most active teams, total engagement', hbar(groups(rows(teams, 'Team'), 'Team').map((q) => ({ n: q.n, v: [sum(q.a, 'eng')], tip: `${q.n}\nEngagement ${sum(q.a, 'eng')}\nReplies ${sum(q.a, 'Replies')}\nPosts ${sum(q.a, 'Posts')}\nReactions ${sum(q.a, 'Reactions')}` })).sort((x, y) => y.v[0] - x.v[0]).slice(0, 10), { f: 'Team', names: ['Engagement'], cs: [COL.a], fmt: count, w: 578, h: 440, lw: 140 }))),
+        at(13, 12, 2, 1, viz('Inactive teams and what to do', table('quiet', Q, [col('Team', 'Team', { c: 'n' }), num('Engagement', 'eng'), col('Root cause', 'why'), col('Corrective action', 'fix')]).replace('<table', '<table class="wr"'))))
+    };
+  };
+  const details = () => {
+    const d = rows(use), t = rows(teams);
+    return {
+      title: 'Activity Details', say: `${many(d.length, 'user record')} and ${many(t.length, 'team record')}. Click a column title to sort.`,
+      body: page('1fr 1fr', at(1, 24, 1, 1, viz("Users' activity report", table('ur', d, [col('Name', 'Name'), col('Level', 'Level'), col('Department', 'Department'), col('Month', 'Month', { s: (x) => MONTHS.indexOf(x.Month) }), col('Status', 'State', { h: state }), num('Posts', 'Posts'), { ...num('Replies', 'Replies'), c: '', w: '130px', h: (x) => dbar(x.Replies, Math.max(1, ...d.map((q) => q.Replies)), x.Replies) }, num('Meetings', 'Meetings'), num('Team messages', 'team'), num('Private messages', 'priv')], { total: 1 }).replace('<table', '<table class="nw"'))),
+        at(1, 24, 2, 1, viz("Teams' activity report", table('tr', t, [col('Team', 'Team', { c: 'n' }), col('Month', 'Month', { s: (x) => MONTHS.indexOf(x.Month) }), col('Status', 'State', { h: state }), num('Reactions', 'Reactions'), num('Replies', 'Replies'), num('Posts', 'Posts'), { ...num('Engagement', 'eng'), c: '', w: '120px', h: (x) => dbar(x.eng, Math.max(1, ...t.map((q) => q.eng)), x.eng) }, num('Active users', 'users'), num('Active channels', 'channels'), col('Root cause', 'why', { w: '260px' }), col('Corrective actions', 'fix', { w: '210px' })], { total: 1 }))))
+    };
+  };
+  const L = '<path d="M2.500 3h13v9.500h-7L5 15.500v-3H2.500zM6 7.700h6"/>', ORG = [['Name', 'Name'], ['Department', 'Department'], ['Level', 'Level'], ['State', 'Status'], ['Month', 'Month']];
+  start({
+    title: 'Teams engagement', keep: false, logo: L, hint: 'Use the filter button, switch between posts and replies, or click a bar.', link: 'https://github.com/nourhanshaaban233-hub/power-bi-dashboards-portfolio/tree/main/enterprise-case-studies/teams-activity', source: [use, teams], order: { Month: MONTHS }, init: (s) => { s.f.Month = ['March']; },
+    panel: [['Users', ORG, [0, 2]], ['Teams', [['Team', 'Team name'], ['State', 'Status'], ['Month', 'Month']], [1]], ['Teams', [['Team', 'Team name']], [2]]],
+    pages: [{ name: 'User Engagement', icon: '<circle cx="9" cy="5.500" r="3"/><path d="M3 15.500c.5-3.500 3-5 6-5s5.500 1.500 6 5"/>', view: users, data: [0] }, { name: 'Team Engagement', icon: '<circle cx="6" cy="6" r="2.500"/><circle cx="12.500" cy="6.500" r="2"/><path d="M1.500 14.500c.4-3 2.300-4.300 4.500-4.300s4.100 1.300 4.500 4.300M12 10.500c2.300 0 4 1.200 4.500 3.500"/>', view: team, data: [1] }, { name: 'Activity Details', icon: '<path d="M2.500 3.500h13v11h-13zM2.500 7h13M7 7v7.500"/>', view: details, data: [0, 1] }]
   });
-})();
+}

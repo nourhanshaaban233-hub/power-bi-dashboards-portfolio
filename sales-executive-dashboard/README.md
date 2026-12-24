@@ -1,16 +1,16 @@
 # 🍫 Sales Executive Dashboard · Time Intelligence
 
 <p align="center">
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html"><img src="page-dashboard.png" width="480" alt="Dashboard with sales by year, quarter and month, a team ranking and sales by day, category and product"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html"><img src="page-dashboard.png" width="480" alt="Dashboard with sales by year, quarter and month, and sales by team, weekday and category"></a>
 </p>
 
-**One screen that answers "how are we doing *right now* versus last period?"** YTD, QTD and MTD sales with growth against the prior period, product and salesperson leaderboards with photos, and a dynamic month/quarter switch.
+**One screen that answers "how are we doing *right now* versus last period?"** YTD, QTD and MTD sales with growth against the prior period, the best categories and teams, and a month/quarter switch.
 
 *Power BI, DAX time intelligence · 1 page, 25 visuals*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html?tour)** · [Download the .pbix](Sales%20Executive%20Dashboard.pbix)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Sales%20Executive%20Dashboard.pbix)
 
-The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
+The demo shows the same sample data in a newer design, so it looks different from the file. The file opens in Power BI Desktop (free).
 
 ---
 
@@ -19,7 +19,7 @@ The demo has the same pages and the same sample data as the file. The file opens
 - **Business question:** Are sales, profit and units on track this month, quarter and year, and who and what is driving it?
 - **Audience:** Sales executives (one-page cockpit)
 - **Data:** Sample chocolate-company data: shipments, products, salespeople, calendar
-- **Highlights:** **YTD / QTD / MTD and PYTD / PMTD / PQTD measures** with growth % · month ↔ quarter toggle · product images and salesperson photos in tables · "last refreshed" stamp
+- **Highlights:** **YTD / QTD / MTD and PYTD / PMTD / PQTD measures** with growth % · month ↔ quarter toggle · rankings that follow the filters · "last refreshed" stamp
 
 ## Data model
 
@@ -31,15 +31,15 @@ erDiagram
     people ||--o{ shipments : "sales person"
     shipments {
         date Date
-        decimal Amount
-        int Boxes
-        decimal Profit
+        decimal Sales
+        int Units
+        string Country
     }
     products {
         string Product
         string Category
-        decimal CostPerBox
-        string ImageLink
+        decimal Price
+        decimal Cost
     }
     people {
         string SalesPerson
@@ -55,7 +55,7 @@ erDiagram
     }
 ```
 
-Helper tables: `_Measures` (all DAX), `Metrics` and `Period` (field switching), `Month-Quarter` / `Quarter-Month` (granularity toggle), `Reload Time` (refresh stamp).
+Helper tables: `_Measures` (all DAX), `Month-Quarter`, `Metrics` and `Period` (field parameters), `Reload Time` (refresh stamp).
 
 ## How the time intelligence works
 
@@ -87,7 +87,7 @@ flowchart LR
     class PQ c6
 ```
 
-The same pattern repeats for **profit, cost and units sold** (`Profit PYTD`, `Cost Growth %`, `Unit Sold Growth %`, `MTD Profit Variance %` …), so every KPI tile shows the current value *and* how it compares with the same period last year.
+The same pattern repeats for **profit, cost and units sold** (`Profit PYTD`, `Cost Growth %`, `Unit Sold Growth %`, `MTD Profit Variance %` …), so every KPI tile shows the current value *and* how it compares with the period before.
 
 ## What's on the page
 
@@ -96,8 +96,20 @@ The same pattern repeats for **profit, cost and units sold** (`Profit PYTD`, `Co
 | **KPI strip** | Sales YTD / QTD / MTD · profit, units, cost · sales margin % |
 | **Trends** | Ribbon charts: category ranking by month, team ranking by quarter |
 | **Breakdowns** | Sales by weekday · sales and profit/cost by category (donuts) · category × month matrix |
-| **Leaderboards** | Product table with images, profit and profit % · salesperson table with photos and team |
 | **Controls** | Year selector · month/quarter granularity switch |
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Model** | Star schema with a marked date table |
+| **Power Query** | File path in one parameter, time of the last refresh |
+| **DAX** | 51 measures: `DATESYTD`, `DATESQTD`, `DATESMTD`, `DATEADD`, `RANKX` |
+| **Field parameters** | 3. `Month-Quarter` changes the axis and the title of the team chart |
+| **Bookmarks** | Layers of the page and info buttons |
+| **Colours** | A measure gives the best day a strong colour |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

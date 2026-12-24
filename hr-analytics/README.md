@@ -8,9 +8,9 @@
 
 *Power BI, DAX, star schema · 4 pages, 45 visuals*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html?tour)** · [Download the .pbix](HR%20Analytics%20Report.pbix)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](HR%20Analytics%20Report.pbix)
 
-The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
+The demo shows the same sample data in a newer design, so it looks different from the file. The file opens in Power BI Desktop (free).
 
 ---
 
@@ -19,14 +19,14 @@ The demo has the same pages and the same sample data as the file. The file opens
 - **Business question:** How is the workforce changing, how satisfied are people, and where is attrition highest?
 - **Audience:** HR leadership, department heads, people managers
 - **Data:** Fictional "Atlas Labs" HR dataset: employees, performance reviews, rating and satisfaction scales
-- **Highlights:** Dedicated `_Measures` table · date hierarchy drill-down · employee-level performance tracker · Charticulator custom visual · page navigator
+- **Highlights:** Dedicated `_Measures` table · date hierarchy drill-down · employee-level performance tracker · page navigator
 
 ## More pages
 
 <p>
 <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-demographics.png" width="270" alt="Demographics page"></a>
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-performance-tracker.png" width="270" alt="Performance Tracker page"></a>
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-attrition.png" width="270" alt="Attrition page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-performance-tracker.png" width="270" alt="Performance Reviews page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-attrition.png" width="270" alt="Attrition Analysis page"></a>
 </p>
 
 ## Data model
@@ -94,7 +94,7 @@ flowchart LR
 | `TotalEmployees`, `ActiveEmployees`, `InactiveEmployees` | Headcount split by attrition status |
 | `% Attrition Rate`, `% Attrition Rate Date` | Share of employees who left, overall and over time |
 | `AverageSalary` | Pay comparison across groups |
-| `EnvironmentSatisfaction`, `JobSatisfaction`, `RelationshipSatisfaction`, `WorkLifeBalance` | Average review scores for the selected employee or group |
+| `EnvironmentSatisfaction`, `JobSatisfaction`, `RelationshipSatisfaction`, `WorkLifeBalance` | Review scores of the selected employee |
 | `SelfRating`, `ManagerRating` | Gap between how employees and managers rate performance |
 | `LastReviewDate`, `NextReviewDate` | Review cycle tracking per employee |
 
@@ -103,6 +103,19 @@ flowchart LR
 - **One measures table** keeps business logic in one place, away from the dimension tables.
 - **The Performance Tracker** turns a company-wide report into a tool for 1:1 review conversations.
 - **The attrition page** sets *who leaves* against *likely reasons* (travel, overtime, tenure) side by side.
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Model** | Star schema with a date table and level tables |
+| **Power Query** | CSV from the web, types, age groups |
+| **DAX** | `USERELATIONSHIP` for hire date and for the scores |
+| **Navigation** | Page navigator |
+| **Filters** | Search slicer for one employee, clicks between charts |
+| **Bookmarks, field parameters** | None |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

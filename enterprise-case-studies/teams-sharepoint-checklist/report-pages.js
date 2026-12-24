@@ -1,32 +1,57 @@
-/* Departmental checklist: four pages in the same places, sizes and colours as the original report. All data is made up. */
-(function () {
-  'use strict';
-  const r = Report.rng(6619), HEAD = '#4E615F', ON = '#0A6E78', TEAL = '#096E78', DOC = '#B1CECB', STR = '#FBF8C8', TEAMS = '#947DC3';
-  const MONTHS = ['May', 'June', 'July', 'August'], CATS = ['Document Library', 'Strategic', 'Teams'], DEPT = ['Finance', 'Quality', 'Operations', 'Digital Services', 'Customer Care', 'Supply Chain', 'People and Culture', 'Marketing', 'Legal', 'Engineering'], AUD = ['Lina Farouk', 'Omar Helmy', 'Maya Selim', 'Adam Rashed', 'Tarek Sami'];
-  const LIST = [['Document Library', 'Files', 'File names follow the standard name', 'Files are in the right monthly folder', 'Old versions are archived', 'Every file has an owner'], ['Document Library', 'Access', 'Only the team can edit the library', 'Guest access is reviewed'], ['Strategic', 'Planning', 'Quarter objectives are uploaded', 'Each strategy has an owner and a date', 'Progress is updated before the review'], ['Strategic', 'Follow-up', 'Decisions are written with an owner', 'Late actions have a new date'], ['Teams', 'Channels', 'Each topic has its own channel', 'Unused channels are closed'], ['Teams', 'Engagement', 'Posts get a reply in one working day', 'Meeting notes are shared in the channel', 'Announcements are in one place']];
-  const acts = LIST.flatMap(([Category, Process, ...a]) => a.map((Activity, i) => ({ Category, Process, Activity, Kind: i % 2 ? 'Monthly check' : 'Weekly check', Active: i === 3 ? 'No' : 'Yes' })));
-  const audits = DEPT.flatMap((Department, k) => { const lvl = r(); return MONTHS.flatMap((Month, m) => CATS.map((Category) => { const score = Math.round(Math.min(100, 38 + lvl * 34 + m * 6 + r() * 24)); return { Department, Auditor: AUD[k % 5], Month, Category, Process: r.of(LIST.filter((l) => l[0] === Category))[1], Level: r.of(['Level 1', 'Level 2', 'Level 3']), sample: r.int(5, 30), cover: r.int(55, 100) + '%', Status: r() < 0.72 ? 'Completed' : 'Not Completed', score }; })); });
-  const ST = ['Done', 'Done', 'Done', 'Partly done', 'Not done'], NOTE = { Done: ['No comment.', 'Clear and up to date.'], 'Partly done': ['Two files need the standard name.', 'One channel has no owner.'], 'Not done': ['Agreed to finish it before the next audit.', 'The team asked for a short training.'] };
-  const checks = MONTHS.flatMap((Month) => DEPT.flatMap((Department, k) => acts.map((a) => { const Status = r.of(ST); return { ...a, Month, Department, Auditor: AUD[k % 5], Level: r.of(['Level 1', 'Level 2', 'Level 3']), Status, note: r.of(NOTE[Status]) }; })));
-  const TIPS = ['Add the owner to every folder.', 'Close the channels nobody used for three months.', 'Use the standard name when you upload the monthly report.', 'Share the meeting notes in the channel, not by e-mail.', 'Update the strategy page before the quarterly review.'];
-  const feedback = Array.from({ length: 46 }, (_, i) => ({ Month: MONTHS[i % 4], Category: r.of(CATS), text: r.of(TIPS), smo: r.of(AUD), cc: r.of(['Hana Badr', 'Samir Nour', 'Rami Zaki', 'Yara Hosny', 'Dina Wahba']), due: `${6 + (i % 4)}/${r.int(5, 27)}/2026` }));
-  const NAV = ['List', 'Overall', 'Feedback Reports', 'monthly Reports'], nav = (x, y, w, h, ts) => ['nav', x, y, w, h, { items: NAV, on: ON, gap: 5, ts: ts || 14 }], T = (x, y, w, t, ts) => ['text', x, y, w, 40, { t, ts, tc: TEAL }];
-  const sl = (x, y, w, l, f, from) => ['slicer', x, y, w, 52, { l, f, from }], tone = (s) => (/^Not/.test(s) ? 'background:#F2C1AE' : /^Partly/.test(s) ? 'background:#FBF8C8' : ''), bar = { bd: '1px solid #ddd', ts: 15, tc: TEAL };
-  const avg3 = (g) => CATS.map((c) => Report.avg(g.filter((x) => x.Category === c), 'score')), byScore = (a, b) => b.v[0] + b.v[1] + b.v[2] - a.v[0] - a.v[1] - a.v[2];
-  Report.start({
-    title: 'Departmental checklist', size: [1567, 620], main: 'audits', data: { audits, acts, checks, feedback }, order: { Month: MONTHS }, init: (S) => { S.opt.cat = 'Document Library'; },
-    hint: 'Choose a page at the top, use the filters, or click a bar.',
-    pages: [
-      { name: NAV[0], size: [1837, 860], v: ({ S }) => [['shape', 1, 1, 1835, 106, { box: '#F3F7F6' }], nav(257, 28, 1127, 53, 20), ['tiles', 203, 132, 1237, 55, { key: 'cat', gap: 10, items: CATS, on: ON, bc: '#ccc', ts: 20 }],
-        ['table', 56, 204, 1720, 633, { t: 'Activities List', ts: 24, tc: TEAL, group: 1, vl: 1, hb: HEAD, bc: '#222', fs: 18, bd: '1px solid #ddd', rows: () => acts.filter((a) => a.Category === S.opt.cat), cols: [['Process', 270, 'Process'], ['Activity', 780, 'Activity'], ['Activity Category', 410, 'Kind'], ['Active', 230, 'Active']] }]] },
-      { name: NAV[1], v: ({ rows, group, go }) => { const S3 = { legend: CATS, c: [DOC, STR, TEAMS], fmt: (x) => Math.round(x) + '%', fs: 12.5 }; return [T(22, 5, 700, 'Departmental Checklist & Performance Tracking Dashboard', 23), nav(950, 10, 600, 28), sl(36, 47, 187, 'Month', 'Month'), sl(228, 47, 275, 'Department', 'Department'), sl(512, 47, 230, 'Level Category', 'Level'), sl(750, 47, 221, 'Activity Category', 'Category'), sl(979, 47, 282, 'Process', 'Process'), sl(1271, 47, 283, 'Auditor', 'Auditor'),
-        ['hbar', 22, 113, 373, 495, { ...bar, ...S3, t: '%Score per Department', d: () => group(rows('audits', 'Department'), 'Department', avg3).sort(byScore), f: 'Department', lw: 128, bh: 12.4, pad: 0.6, max: 100 }], ['hbar', 401, 113, 399, 495, { ...bar, ...S3, t: '%Score per Auditor', d: () => group(rows('audits', 'Auditor'), 'Auditor', avg3).sort(byScore), f: 'Auditor', lw: 110, bh: 24, pad: 0.6, max: 100 }],
-        ['area', 814, 113, 740, 258, { ...bar, t: 'Monthly Score', legend: CATS, c: [DOC, STR, '#B5A5D6'], fmt: (x) => Math.round(x) + '%', d: () => { const d = rows('audits', 'Month'); return MONTHS.map((k) => ({ k, v: avg3(d.filter((x) => x.Month === k)) })); }, f: 'Month' }],
-        ['table', 814, 377, 740, 203, { bd: '1px solid #ddd', hb: HEAD, bc: '#222', fs: 12, vl: 1, rows: () => rows('audits'), cols: [['Department', 140, 'Department'], ['Auditor Name', 106, 'Auditor'], ['AuditCategory', 118, 'Category'], ['Level', 60, 'Level'], ['Sample Size', 62, 'sample'], ['Actual Coverage', 76, 'cover'], ['CompletionStatus', 122, 'Status', (v) => tone(v)], ['Score', 45, 'score']] }], ['btn', 1301, 586, 253, 27, { t: 'Audit & Feedback Details', box: ON, tc: '#fff', bd: '0', r: 4, go: (S, g) => g(3) }]]; } },
-      { name: NAV[2], v: ({ S, rows }) => [T(22, 12, 700, 'Departmental Checklist & Performance Tracking Dashboard', 23), nav(831, 17, 721, 34), sl(416, 99, 304, 'Feedback Month', 'Month', 'feedback'), sl(758, 99, 319, 'Feedback AuditCategory', 'Category', 'feedback'),
-        ['table', 39, 180, 1489, 420, { t: 'Monthly Feedbacks added on ' + (((S.f.Month || []).length === 1 && S.f.Month[0]) || 'all months'), ts: 18, tc: TEAL, hb: HEAD, bc: '#222', vl: 1, bd: '1px solid #ddd', fs: 14, rows: () => rows('feedback'), cols: [['Month', 112, 'Month'], ['Category', 150, 'Category'], ['Feedback Details', 525, 'text'], ['SMO Member', 230, 'smo'], ['CC Manager', 270, 'cc'], ['Due Date', 170, 'due']] }]] },
-      { name: NAV[3], v: ({ S, rows }) => [T(22, 5, 700, 'Departmental Checklist & Performance Tracking Dashboard', 23), nav(824, 8, 721, 34), sl(25, 54, 234, 'Month', 'Month', 'checks'), sl(265, 54, 343, 'Department', 'Department', 'checks'), sl(619, 54, 275, 'Level Category', 'Level', 'checks'), sl(918, 54, 275, 'Activity Category', 'Category', 'checks'), sl(1213, 52, 345, 'Auditor', 'Auditor', 'checks'),
-        ['table', 27, 116, 1518, 490, { t: ((S.f.Month || []).length === 1 && S.f.Month[0]) || 'All months', ts: 18, tc: TEAL, hb: HEAD, bc: '#222', alt: '#E1ECE6', vl: 1, bd: '1px solid #ddd', group: 2, fs: 13, rows: () => rows('checks'), cols: [['Department', 150, 'Department'], ['Process', 130, 'Process'], ['ActivityCategory', 145, 'Category'], ['Activity', 330, 'Activity'], ['Auditor', 130, 'Auditor'], ['Status', 150, 'Status', (v) => tone(v)], ['Comment', 440, 'note']] }]] }
-    ]
+/* Departmental checklist, enhanced. Four pages, standard Power BI visuals only. */
+{
+  theme({ brand: '#007F8F', deep: '#05484C', second: '#A9CFD2', ink: '#0B3F44', tint: '#E3F0F0' });
+  const { audits, acts, checks, feedback, MONTHS, CATS, AUD } = DATA, RED = '#C2362B', AMBER = '#D98A0B', CC = ['#007F8F', '#8FB4E8', '#7D63B0'], ST = ['Not done', 'Partly done', 'Done'], SC = [RED, AMBER, COL.a], SK = { 'Not done': 'bad', 'Partly done': 'warn', Done: 'done' };
+  const three = (a) => CATS.map((c) => avg(a.filter((x) => x.Category === c), 'score')), by3 = (tb, f) => groups(rows(tb, f), f).map((q) => ({ n: q.n, v: three(q.a), s: avg(q.a, 'score'), tip: `${q.n}\nAverage ${pct(avg(q.a, 'score'))}\n${CATS.map((c, i) => `${c}: ${pct(three(q.a)[i])}`).join('\n')}` })).sort((x, y) => y.s - x.s);
+  const nwt = (t, w) => t.replace('<table', `<table class="nw"${w ? ` style="min-width:${w}px"` : ''}`);
+  const items = () => {
+    const d = rows(acts), kinds = ['Weekly check', 'Monthly check'];
+    return {
+      title: 'Activity Catalogue', say: `${many(d.length, 'activity').replace('activitys', 'activities')} that every department is checked against.`,
+      body: page('190px 1fr', at(1, 6, 1, 1, cards([[d.length, 'Activities'], [d.filter((x) => x.Active === 'Yes').length, 'Active'], [d.filter((x) => x.Kind === kinds[0]).length, 'Weekly checks'], [d.filter((x) => x.Kind === kinds[1]).length, 'Monthly checks']], 2)),
+        at(7, 7, 1, 1, viz('Activities by area', donut(CATS.map((c, i) => ({ n: c, v: rows(acts, 'Category').filter((x) => x.Category === c).length, c: CC[i] })), { w: 330, h: 150, f: 'Category', fmt: String, lg: 116 }))),
+        at(14, 11, 1, 1, viz('Activities by process', cols(groups(rows(acts, 'Process'), 'Process').map((q) => ({ n: q.n, v: kinds.map((k) => q.a.filter((x) => x.Kind === k).length), tip: `${q.n}\n${kinds.map((k) => `${k}s: ${q.a.filter((x) => x.Kind === k).length}`).join('\n')}` })), { w: 526, h: 150, f: 'Process', names: kinds.map((k) => k.replace('check', 'checks')), cs: [COL.a, COL.soft], fmt: String, int: 1, stack: 1 }))),
+        at(1, 24, 2, 1, viz('Activities list', table('act', d, [col('Area', 'Category'), col('Process', 'Process'), col('Activity', 'Activity'), col('Activity category', 'Kind'), col('Active', 'Active', { h: (x) => (x.Active === 'Yes' ? mark('done', 'Yes') : mark('none', 'No')) })]))))
+    };
+  };
+  const overall = () => {
+    const d = rows(audits), ok = d.filter((x) => x.Status === 'Completed').length, dep = by3(audits, 'Department'), low = dep[dep.length - 1], c3 = three(rows(audits, 'Category'));
+    return {
+      title: 'Performance Overview', say: d.length ? `The average score is ${pct(avg(d, 'score'))}. ${esc(low.n)} has the lowest score (${pct(low.s)}).` : 'No audit matches this selection.',
+      body: page('150px 1fr 1fr', at(1, 8, 1, 1, cards([[pct(avg(d, 'score')), 'Average score'], [d.length, 'Audits'], [ok, 'Completed'], [d.length - ok, 'Not completed', '', RED]], 2)),
+        at(9, 4, 1, 1, viz('Average score', gauge(avg(d, 'score'), 100, 0, pct))), at(13, 4, 1, 1, viz('Audits completed', gauge(of100(ok, d.length), 100, 0, pct))),
+        at(17, 8, 1, 1, viz('Score by area', hbar(CATS.map((c, i) => ({ n: c, v: [c3[i]], c: CC[i], tip: `${c}\nAverage score ${pct(c3[i])}` })), { f: 'Category', names: ['Score'], cs: [COL.a], fmt: pct, max: 100, w: 380, h: 112, lw: 112 }))),
+        at(1, 8, 2, 2, viz('Score by department', hbar(dep, { f: 'Department', names: CATS, cs: CC, fmt: pct, max: 100, w: 380, h: 440, lw: 118 }))),
+        at(9, 8, 2, 1, viz('Score by auditor', cols(by3(audits, 'Auditor'), { w: 380, h: 200, f: 'Auditor', names: CATS, cs: CC, fmt: pct }))),
+        at(17, 8, 2, 1, viz('Monthly score', lines(MONTHS.map((m) => ({ n: m, v: three(rows(audits, 'Month').filter((x) => x.Month === m)) })), { w: 380, h: 200, f: 'Month', names: CATS, cs: CC, fmt: pct, min: 40, max: 100 }))),
+        at(9, 16, 3, 1, viz('Audits, lowest score first', nwt(table('aud', d.slice().sort((a, b) => a.score - b.score), [col('Department', 'Department'), col('Auditor', 'Auditor'), col('Month', 'Month', { s: (x) => MONTHS.indexOf(x.Month) }), col('Area', 'Category'), col('Process', 'Process'), col('Level', 'Level'), col('Sample', 'sample', { c: 'r' }), col('Coverage', 'cover', { c: 'r', s: (x) => parseInt(x.cover) }), col('Completion', 'Status', { h: (x) => mark(x.Status === 'Completed' ? 'done' : 'bad', x.Status) }), { t: 'Score', w: '86px', s: (x) => x.score, h: (x) => dbar(x.score, 100, x.score + '%') }]), 860))))
+    };
+  };
+  const advice = () => {
+    const d = rows(feedback), top = tally(d, 'text')[0];
+    return {
+      title: 'Feedback and Actions', say: top ? `${many(d.length, 'feedback item')}. The most frequent advice: ${esc(top.n)}` : 'No feedback matches this selection.',
+      body: page('200px 1fr', at(1, 4, 1, 1, cards([[d.length, 'Feedback items'], [uniq(d.map((x) => x.smo)).length, 'SMO members'], [uniq(d.map((x) => x.cc)).length, 'CC managers']], 1)),
+        at(5, 6, 1, 1, viz('Feedback by area', donut(CATS.map((c, i) => ({ n: c, v: rows(feedback, 'Category').filter((x) => x.Category === c).length, c: CC[i] })), { w: 280, h: 160, f: 'Category', fmt: String, lg: 112, np: 1 }))),
+        at(11, 6, 1, 1, viz('Feedback by month', cols(MONTHS.map((m) => { const v = rows(feedback, 'Month').filter((x) => x.Month === m).length; return { n: m, v: [v], tip: `${m}: ${v}` }; }), { w: 280, h: 160, f: 'Month', names: ['Feedback'], cs: [COL.a], fmt: String, int: 1 }))),
+        at(17, 8, 1, 1, viz('Feedback by SMO member', hbar(tally(rows(feedback, 'smo'), 'smo'), { f: 'smo', names: ['Feedback'], cs: [COL.a], fmt: count, w: 380, h: 160, lw: 96 }))),
+        at(1, 24, 2, 1, viz('Monthly feedback', table('fb', d, [col('Month', 'Month', { s: (x) => MONTHS.indexOf(x.Month) }), col('Area', 'Category'), col('Feedback details', 'text'), col('SMO member', 'smo'), col('CC manager', 'cc'), col('Due date', 'due', { s: (x) => { const [m, q] = x.due.split('/'); return m * 40 + +q; } })]))))
+    };
+  };
+  const monthly = () => {
+    const d = rows(checks), c = (a) => ST.map((s) => a.filter((x) => x.Status === s).length), t = c(d);
+    return {
+      title: 'Monthly Compliance', say: d.length ? `${t[0]} of ${many(d.length, 'check')} are not done, and ${t[1]} are partly done.` : 'No check matches this selection.',
+      body: page('210px 1fr', at(1, 6, 1, 1, cards([[d.length, 'Checks'], [t[2], 'Done'], [t[1], 'Partly done', '', '#8A5A00'], [t[0], 'Not done', '', RED]], 2)),
+        at(7, 5, 1, 1, viz('Checks done', gauge(of100(t[2], d.length), 100, 0, pct, 226, 170))),
+        at(12, 13, 1, 1, viz('Checks by department and status', cols(groups(rows(checks, 'Department'), 'Department').map((q) => ({ n: q.n, v: c(q.a).reverse(), tip: `${q.n}\n${ST.map((s, i) => `${s}: ${c(q.a)[i]}`).join('\n')}` })), { w: 626, h: 170, f: 'Department', names: ['Done', 'Partly done', 'Not done'], cs: [COL.a, AMBER, RED], stack: 1, fmt: String }))),
+        at(1, 24, 2, 1, viz('Checks, not done first', nwt(table('chk', d.slice().sort((a, b) => ST.indexOf(a.Status) - ST.indexOf(b.Status)), [col('Department', 'Department'), col('Month', 'Month', { s: (x) => MONTHS.indexOf(x.Month) }), col('Area', 'Category'), col('Process', 'Process'), col('Activity', 'Activity'), col('Auditor', 'Auditor'), col('Level', 'Level'), col('Status', 'Status', { s: (x) => ST.indexOf(x.Status), h: (x) => mark(SK[x.Status], x.Status) }), col('Comment', 'note')])))))
+    };
+  };
+  const L = '<path d="M2.500 4.500 4 6l2.500-3M2.500 11.500 4 13l2.500-3M9 5h6.500M9 12h6.500"/>', A = [['Category', 'Activity category'], ['Process', 'Process']];
+  start({
+    title: 'Departmental checklist', keep: false, logo: L, hint: 'Use the filter button, click a chart, or change the page.', link: 'https://github.com/nourhanshaaban233-hub/power-bi-dashboards-portfolio/tree/main/enterprise-case-studies/teams-sharepoint-checklist', source: [audits, acts, checks, feedback], order: { Month: MONTHS, Category: CATS },
+    panel: [['Activity', [...A, ['Kind', 'Check type'], ['Active', 'Active']], [0]], ['Audit', [['Month', 'Month'], ['Department', 'Department'], ['Level', 'Level category'], ...A, ['Auditor', 'Auditor'], ['Status', 'Completion status']], [1]], ['Feedback', [['Month', 'Feedback month'], ['Category', 'Feedback category'], ['smo', 'SMO member'], ['cc', 'CC manager']], [2]], ['Checks', [['Month', 'Month'], ['Department', 'Department'], ['Level', 'Level category'], ...A, ['Auditor', 'Auditor'], ['Status', 'Status']], [3]]],
+    pages: [{ name: 'Activity Catalogue', icon: L, view: items, data: [1] }, { name: 'Performance Overview', icon: '<path d="M3 15.500v-5M9 15.500v-13M15 15.500v-8"/>', view: overall, data: [0] }, { name: 'Feedback and Actions', icon: '<path d="M2.500 3h13v9.500h-7L5 15.500v-3H2.500z"/>', view: advice, data: [3] }, { name: 'Monthly Compliance', icon: '<path d="M2.500 4h13v11.500h-13zM2.500 7.500h13M6 2v3.500M12 2v3.500"/>', view: monthly, data: [2] }]
   });
-})();
+}

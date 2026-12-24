@@ -8,9 +8,9 @@
 
 *Power BI, DAX, star schema · 4 pages, 24 visuals*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html?tour)** · [Download the .pbix](Sales%20Performance%20Report.pbix)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Sales%20Performance%20Report.pbix)
 
-The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
+The demo shows the same sample data in a newer design, so it looks different from the file. The file opens in Power BI Desktop (free).
 
 ---
 
@@ -26,7 +26,7 @@ The demo has the same pages and the same sample data as the file. The file opens
 <p>
 <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html"><img src="page-product-analysis.png" width="270" alt="Product Analysis page"></a>
 <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html"><img src="page-customer-analysis.png" width="270" alt="Customer Analysis page"></a>
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html"><img src="page-sales-team-performance.png" width="270" alt="Sales Team Performance page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html"><img src="page-sales-team-performance.png" width="270" alt="Sales Team page"></a>
 </p>
 
 ## Data model
@@ -87,6 +87,18 @@ flowchart LR
 
 - **Summary first, detail on demand:** every analysis page follows the same layout (mix → trend → ranking), so readers learn it once.
 - **Profit next to revenue:** the combo chart shows when growth is profitable and when it isn't.
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Model** | Star schema: sales, products, customers, representatives |
+| **Power Query** | One workbook, one query for each sheet |
+| **DAX** | 3 calculated columns with `RELATED`. The guide shows the same with measures |
+| **Navigation** | Page navigator |
+| **Bookmarks, field parameters** | None |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

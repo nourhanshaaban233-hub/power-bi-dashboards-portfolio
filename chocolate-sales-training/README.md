@@ -8,9 +8,9 @@ A 5-page report I built as the **hands-on example for my Power BI course**. Each
 
 *Power BI · 5 pages, 39 visuals · Teaching example, beginner to intermediate*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html?tour)** · [Download the .pbix](Chocolate%20Sales%20Training%20Report.pbix)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Chocolate%20Sales%20Training%20Report.pbix)
 
-The demo uses the same sample data as the file. It leaves out the last practice page (Successful orders). The file opens in Power BI Desktop (free).
+The demo uses the same sample data as the file, in a newer design. It leaves out the last practice page (Successful orders). The file opens in Power BI Desktop (free).
 
 ---
 
@@ -46,8 +46,8 @@ flowchart LR
 ## More pages
 
 <p>
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html"><img src="page-report.png" width="270" alt="Report page"></a>
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html"><img src="page-country-profile.png" width="270" alt="Country Profile page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html"><img src="page-report.png" width="270" alt="Country Comparison page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html"><img src="page-country-profile.png" width="270" alt="Page of one country"></a>
 </p>
 
 ## Data
@@ -57,6 +57,19 @@ flowchart LR
 | `Sales` | Date, country, product, salesperson, amount, boxes, box-size category, order status |
 | `Country Insights` | Calculated table of per-country KPIs (revenue, orders, average order, order-size mix) |
 | `Metrics table` + `Parameter` | Lets the user choose which metric the summary visuals show |
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Model** | One flat table, one calculated table |
+| **DAX** | Column, table and measure, and when to use each one |
+| **Field parameters** | 1. Product or sales person |
+| **Metric switch** | Disconnected table and `SWITCH` |
+| **Pop-ups** | A tooltip page on the country map |
+| **Navigation** | Page navigator, drill-through button, Back button |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

@@ -1,16 +1,16 @@
 # 🚪 Employee Attrition Dashboard
 
 <p align="center">
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html"><img src="page-dashboard.png" width="480" alt="Dashboard with number of employees, turnover ratio by department and satisfaction by type"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html"><img src="page-dashboard.png" width="480" alt="Dashboard with employees, turnover ratio by department and age, and satisfaction by type"></a>
 </p>
 
 **Who is leaving, and are they satisfied?** A compact one-page dashboard comparing current and former employees by department, age band, gender, satisfaction and performance score.
 
 *Power BI, DAX · 7 visuals*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html?tour)** · [Download the .pbix](Employee%20Attrition.pbix)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Employee%20Attrition.pbix)
 
-The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
+The demo shows the same sample data in a newer design, so it looks different from the file. The file opens in Power BI Desktop (free).
 
 ---
 
@@ -31,7 +31,8 @@ flowchart TB
     H --> A[Age band × gender<br/>100 % stacked columns]
     H --> S[Satisfaction rank<br/>by type and department]
     H --> P[Employee score<br/>by category and gender]
-    F[Field parameter] -.switches.-> P
+    F[Field parameter<br/>department · marital status] -.switches.-> T
+    F -.switches.-> S
     classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class H c0
     classDef c1 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
@@ -55,6 +56,18 @@ flowchart TB
 | Employees by age band and gender | Is the age profile balanced between men and women? |
 | Satisfaction rank by department | Which teams are least satisfied? |
 | Employee score by category and gender | Is performance evenly rated? |
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Model** | One flat table |
+| **Power Query** | Unpivot two times, so one chart shows all scores |
+| **DAX** | `DISTINCTCOUNT`, because each person has 9 rows |
+| **Field parameters** | 1. Department or marital status, for two charts |
+| **Bookmarks** | None |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

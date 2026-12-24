@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Steering committee topics, tasks and risks in one view. Dashboard with topics and tasks by sector and rings for discussion and task status. Made-up data. 4 report pages. 58 visuals.">
+  <img src="overview-light.svg" width="480" alt="Steering committee topics, tasks and risks in one view. Dashboard with topic totals, discussion and task status, and topics by sector. Made-up data. 4 report pages. 58 visuals.">
 </picture>
 </p>
 
@@ -13,7 +13,7 @@ Shows what the steering committee is working on, what changed this month, and wh
 - **What I did:** Combined the lists and built 4 pages with 58 visuals.
 - **Result:** High-priority topics with late tasks appear in one table, ready for the meeting.
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html?tour)** · [See every page](#pages)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, SharePoint lists*
 
@@ -79,12 +79,25 @@ The **latest update per topic** table shows each topic's most recent status and 
 
 ## 🖥️ Live demo
 
-**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html)**: the report pages rebuilt in the same places, sizes and colours, with **made-up data**. Use the filters, click a bar or a slice to filter the page, and change pages at the bottom.
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html)**: the main pages of the report in a newer design, with **made-up data**. Pages: Steering Overview, Topics Register and Task Ownership, plus a page for one topic. Open the filters with the funnel button, click a bar or a slice to filter the page, and change pages at the bottom.
 
 <p align="center">
-  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html#Summary"><img src="page-summary.png" width="49%" alt="Summary: topics, updates, tasks and their status"></a>
-  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html#Main%20Report"><img src="page-main-report.png" width="49%" alt="Main Report: every topic with its last update and tasks"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html#Steering%20Overview"><img src="page-summary.png" width="49%" alt="Steering Overview: topics, updates, tasks and their status"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/steering-management/prototype.html#Topics%20Register"><img src="page-main-report.png" width="49%" alt="Topics Register: every topic with its last update and tasks"></a>
 </p>
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Data** | Topics, monthly updates and tasks from SharePoint lists |
+| **Key idea** | Power Query keeps only the newest update of each topic |
+| **Field parameters** | 2, each with a button slicer |
+| **Bookmarks** | None |
+| **Navigation** | Page navigator and a drill-through page for one topic |
+| **Filters** | Slicers, page filters and a "Clear all slicers" button |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

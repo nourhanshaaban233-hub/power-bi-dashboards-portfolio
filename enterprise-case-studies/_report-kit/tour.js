@@ -1,5 +1,5 @@
 /* Guided tour player. It knows nothing about a project: each demo gives it stages and steps.
-   Tour({ id, title, text, color, stages:[{name, done}], steps:[{stage, at, title, text, why, before, tap, act, after, side}], reset, button })
+   Tour({ id, title, text, color, stages:[{name, done}], steps:[{stage, at, title, text, why, how, before, tap, act, after, side}], reset, button })
    at      the part to point at: a selector, or a function that returns the element
    tap     the step is one click: true for the part itself, or a selector or function for the button inside it.
            The visitor may click it instead of pressing Next
@@ -12,7 +12,7 @@ window.Tour = function (o) {
   L.innerHTML = `<div class="gt__shade" hidden></div><div class="gt__guard" hidden></div><div class="gt__ring" hidden><i></i></div>
 <div class="gt__dock" role="group" aria-label="Stages of the cycle" hidden>${o.stages.map((s, i) => `${i ? '<em></em>' : ''}<button type="button" data-gt="stage" data-i="${i}"><span>${i + 1}</span>${s.name}</button>`).join('')}</div>
 <div class="gt__box" role="dialog" aria-label="Guided tour" hidden><div class="gt__in"><div class="gt__top"><span class="gt__stage"></span><span class="gt__count"></span><button type="button" class="gt__x" data-gt="stop" aria-label="Close the tour">✕</button></div>
-<div class="gt__segs" aria-hidden="true">${o.stages.map(() => '<span><i></i></span>').join('')}</div><div aria-live="polite"><h2></h2><p class="gt__text"></p><p class="gt__why"></p><p class="gt__try">Click it yourself, or press Next.</p></div>
+<div class="gt__segs" aria-hidden="true">${o.stages.map(() => '<span><i></i></span>').join('')}</div><div aria-live="polite"><h2></h2><p class="gt__text"></p><p class="gt__why"></p><p class="gt__how"></p><p class="gt__try">Click it yourself, or press Next.</p></div>
 <div class="gt__btns"><button type="button" class="gt__b" data-gt="back">Back</button><button type="button" class="gt__b" data-gt="play"></button><button type="button" class="gt__b gt__b--main" data-gt="next">Next</button></div></div><div class="gt__time"><i></i></div></div>
 <svg class="gt__hand" viewBox="0 0 26 30" aria-hidden="true" style="display:none"><path d="M2 2v21l5.6-5 3.7 9 4-1.700-3.700-8.700H19z" fill="#14212B" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><div class="gt__wait" role="status" hidden>Getting this step ready…</div><div class="gt__card" role="dialog" aria-label="Guided tour" hidden></div>`;
   const q = (s) => L.querySelector(s), shade = q('.gt__shade'), guard = q('.gt__guard'), ring = q('.gt__ring'), box = q('.gt__box'), dock = q('.gt__dock'), card = q('.gt__card'), wait = q('.gt__wait'), bar = q('.gt__time i');
@@ -26,7 +26,7 @@ window.Tour = function (o) {
   const find = (at) => { if (typeof at === 'function') { const e = at(); return shown(e) ? e : null; } if (at instanceof Element) return shown(at) ? at : null; const top = [...document.querySelectorAll('dialog[open]')].pop(); return [...(top || document).querySelectorAll(at)].find(shown) || [...document.querySelectorAll(at)].find(shown) || null; };
   /* A title that stays in place while its window scrolls must not cover the part. */
   const head = (e) => { const h = o.sticky && [...document.querySelectorAll(o.sticky)].find((x) => shown(x) && !x.contains(e) && x.parentElement.contains(e) && x.compareDocumentPosition(e) & 4); return h || null; };
-  const secs = (s) => Math.max(4, 1.2 + (s.title + ' ' + s.text + ' ' + (s.why || '')).split(/\s+/).length * .22);
+  const secs = (s) => Math.max(4, 1.2 + (s.title + ' ' + s.text + ' ' + (s.why || '') + ' ' + (s.how || '')).split(/\s+/).length * .22);
 
   /* ---- What a step can do on the page ---- */
   function tools(id) {
@@ -106,7 +106,7 @@ window.Tour = function (o) {
     q('.gt__stage').textContent = `Stage ${s.stage + 1} of ${o.stages.length}: ${o.stages[s.stage].name}`; q('.gt__count').textContent = `Step ${n + 1} of ${N}`;
     [...L.querySelectorAll('.gt__segs i')].forEach((e, i) => { e.style.width = i < s.stage ? '100%' : i > s.stage ? '0' : Math.round(pos / of(i).length * 100) + '%'; });
     [...dock.querySelectorAll('button')].forEach((b, i) => { b.className = i < s.stage ? 'done' : i === s.stage ? 'on' : ''; if (i === s.stage) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    box.querySelector('h2').textContent = s.title; q('.gt__text').textContent = s.text; q('.gt__why').hidden = !s.why; q('.gt__why').innerHTML = '<b>Why: </b>'; q('.gt__why').append(s.why || '');
+    box.querySelector('h2').textContent = s.title; q('.gt__text').textContent = s.text; q('.gt__why').hidden = !s.why; q('.gt__why').innerHTML = '<b>Why: </b>'; q('.gt__why').append(s.why || ''); q('.gt__how').hidden = !s.how; q('.gt__how').innerHTML = '<b>How it is made: </b>'; q('.gt__how').append(s.how || '');
     q('.gt__try').hidden = !s.tap; q('[data-gt=back]').disabled = !n; q('[data-gt=next]').textContent = n === N - 1 ? 'Finish' : 'Next'; ring.querySelector('i').textContent = n + 1; playText();
   }
   function playText() { q('[data-gt=play]').textContent = playing ? 'Pause' : 'Play'; q('[data-gt=play]').setAttribute('aria-label', playing ? 'Pause the tour' : 'Play the tour'); }

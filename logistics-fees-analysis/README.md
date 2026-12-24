@@ -1,16 +1,16 @@
 # 🚚 Financial Analysis · Logistics Fees Reconciliation
 
 <p align="center">
-<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html"><img src="page-main-report.png" width="480" alt="Table of fees from two systems with match and mismatch flags, and amounts by category"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html"><img src="page-main-report.png" width="480" alt="Fees from two systems with match flags, a match rate gauge and amounts by category"></a>
 </p>
 
 **Do the ERP and the cloud system agree on what was charged, and for which truck?** This report merges both sources into one transaction table and **flags every amount or truck mismatch**, so finance can reconcile in minutes instead of comparing spreadsheets line by line.
 
 *Power BI, Power Query · Compares amounts between sources*
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html?tour)** · [Download the .pbix](Financial%20Analysis%20Dashboard.pbix) (12 MB)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [Download the .pbix](Financial%20Analysis%20Dashboard.pbix) (12 MB)
 
-The demo uses made-up codes and amounts. The file opens in Power BI Desktop (free).
+The demo uses made-up codes and amounts, in a newer design. The file opens in Power BI Desktop (free).
 
 ---
 
@@ -19,7 +19,7 @@ The demo uses made-up codes and amounts. The file opens in Power BI Desktop (fre
 - **Business question:** Which fees differ between the ERP and the cloud system, by how much, and on which trucks?
 - **Audience:** Finance and operations controllers
 - **Data:** Two source systems (ERP and cloud) with fee transactions per truck
-- **Highlights:** Power Query append into `UnifiedTransactions` · difference-flag columns for amount and truck · 7 slicers for fast drill-down · report-page tooltip
+- **Highlights:** Power Query append into `UnifiedTransactions` · difference-flag columns for amount and truck · 7 slicers for fast drill-down
 
 ## Architecture
 
@@ -55,13 +55,25 @@ flowchart LR
 | **Reconciliation matrix** | Fee name × IST code, actual amount per source (Type) and both difference flags side by side |
 | **Charts** | Actual amount by category and source · by fee type and source |
 | **Slicers** | Category · Type (source) · amount-difference flag · truck-difference flag · truck code · fee type · IST code |
-| **Tooltip page** | Extra detail on hover, without leaving the matrix |
 
 ## How it is used
 
 1. Filter **AmountDiffFlag = mismatch** to see every fee whose amount differs between the two systems.
 2. Switch to **TruckDiffFlag** to catch fees booked against the wrong truck.
 3. Drill to one truck code or fee type, and export the list for correction.
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Model** | ERP and Cloud appended into one table |
+| **Power Query** | About 40 cleaning steps and an unpivot for the cloud file |
+| **DAX** | Calculated columns that compare the two systems and write a flag |
+| **Filters** | 7 slicers, two of them on the flags |
+| **Speed** | Why the flags are slow, and a faster way |
+| **Bookmarks, field parameters** | None |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

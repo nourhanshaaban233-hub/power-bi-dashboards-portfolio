@@ -1,21 +1,21 @@
 /* The guided tour of this report. The player is in _report-kit/tour.js. */
 ReportTour({
-  id: "sales-executive-dashboard", color: "#5347CE", title: "One page for a busy manager",
+  id: "sales-executive-dashboard", title: "One page for a busy manager",
   text: "The tour goes from the big numbers to one team, one day and one product.",
   endTitle: "That is the whole dashboard", endText: "One page showed the year, the teams, the days and the products.",
   stages: [
-    { name: "The year", done: "Totals next to last year." },
-    { name: "Teams", done: "Who grows and who drops." },
+    { name: "The year", done: "Totals next to the period before." },
+    { name: "Teams", done: "Who sells, quarter by quarter." },
     { name: "Days and categories", done: "When and what we sell." },
     { name: "Products", done: "Every month, down to one product." }],
-  steps: ({ v, k, f, b, bar, pick, page, clear }) => [
-    { stage: 0, at: k('html', 1), title: "Year, quarter, month", text: "Sales so far, next to the period before. The arrow shows up or down." },
-    { stage: 0, at: k('html', 4), title: "Profit and last year", text: "PYTD means the same time last year. Here profit grew by half.", why: "A number alone says little. The change tells the story." },
-    { stage: 0, at: k('tiles'), title: "Change the year", text: "The whole page moves to the year you choose.", act: async (T) => { await T.click(b("2022")); await T.wait(500); } },
-    { stage: 1, at: v('Sales per Team'), title: "Teams that change place", text: "The best team is always on top. The ribbon shows who goes up or down." },
-    { stage: 1, at: k('tiles', 1), title: "Quarters or months", text: "Switch to months for more detail.", act: async (T) => { await T.click(b("M")); await T.wait(500); } },
-    { stage: 2, at: v('Sales by Week'), title: "The best day", text: "The strongest day of the week has its own colour.", why: "Useful to plan people and offers." },
-    { stage: 2, at: v('Sales by Category'), title: "Click a category", text: "Click Laptops to filter the page.", act: async (T) => { await T.click(bar("Sales by Category", "Laptops")); await T.wait(600); } },
-    { stage: 3, at: v('Sales per Category'), title: "Open the row", text: "Press the plus to see each product. Darker cells mean higher sales.", act: async (T) => { clear(); await T.wait(300); await T.click(() => v('Sales per Category')().querySelector('tr.pick')); await T.wait(700); } }
+  steps: ({ v, cards, filters, open, b, tab, row, hit, press, filter, choose, clear, page }) => [
+    { stage: 0, at: cards, title: "Year, quarter, month", text: "Sales so far, next to the period before. The arrow shows up or down.", why: "A number alone says little. The change tells the story.", how: "DATESYTD, DATESQTD and DATESMTD for the totals, DATEADD for the period before. The card shows it as a reference label." },
+    { stage: 0, at: v('Sales margin'), title: "What stays as profit", text: "The gauge shows how much of the sales is profit.", how: "DIVIDE(Profit, Sales). In the file it is a card on top of a donut chart." },
+    { stage: 0, at: b('2022'), tap: true, title: "Change the year", text: "The whole page moves to the year you choose.", how: "Button slicer on the year of the date table, with Single select." },
+    { stage: 1, before: async (T) => { b('2023')().click(); await T.wait(300); }, at: v('Sales by team'), title: "Four teams", text: "Each colour is one team. Switch to months for more detail.", how: "Field parameter Month-Quarter on the axis. A text measure writes the new title.", act: press('Month') },
+    { stage: 2, at: v('Sales by weekday'), title: "The best day", text: "Compare the days of the week. Sunday is very quiet.", why: "Useful to plan people and offers.", how: "Column chart. A colour measure gives the best day a strong colour (fx > Field value)." },
+    { stage: 2, at: v('Sales by category'), title: "Click a category", text: "Click Laptops to filter the page.", how: "Edit interactions sets which charts follow this click.", act: hit('Sales by category', 'Laptops') },
+    { stage: 3, at: v('Sales by category and month'), title: "Go down to products", text: "Switch the table to products. Darker cells mean higher sales.", how: "Matrix with category and product in the rows, and a background gradient by sales.", act: press('Product') },
+    { stage: 3, at: v('Sales by product'), title: "Every laptop, every month", text: "The table now lists the laptops, with the sales of each month.", how: "The same matrix, one level down. In the file you open a category with the + sign." }
   ]
 });

@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Active people, teams and channels, by department. Dashboard with the number of teams, average messages, the ten most active teams and channel status. Made-up data. 3 report pages. 24 visuals.">
+  <img src="overview-light.svg" width="480" alt="Active people, teams and channels, by department. Dashboard with active users, average posts and replies, and the top ten users. Made-up data. 3 report pages. 24 visuals.">
 </picture>
 </p>
 
@@ -13,7 +13,7 @@ Shows who really uses Microsoft Teams, and which teams and channels are active.
 - **What I did:** Built 3 pages and 24 visuals on Microsoft's usage reports. One switch changes every chart between posts and replies.
 - **Result:** Inactive teams get a follow-up list with the cause and the next action.
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html?tour)** · [See every page](#pages)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, Microsoft 365 usage reports*
 
@@ -29,7 +29,7 @@ flowchart LR
     UA[(User activity<br/>posts · replies · chats ·<br/>meetings per user)] --> PQ[Power Query<br/>map users to department<br/>and level · monthly snapshots]
     CA[(Channel activity<br/>posts · replies · reactions ·<br/>active users per team)] --> PQ
     PQ --> MOD[Model]
-    MS[[Metric selector<br/>field parameter]] --> MOD
+    MS[[Metric selector<br/>disconnected table]] --> MOD
     MOD --> REP[📊 Report]
     REP --> ACT[Root cause &<br/>corrective action per team]
     classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
@@ -58,7 +58,7 @@ flowchart LR
 
 ## Design techniques
 
-- **Field parameter "metric selector":** one set of charts serves every activity metric.
+- **Metric selector:** a table with no relationship and a `SWITCH` measure, so one set of charts serves posts and replies.
 - **Engagement score** = posts + replies + reactions per team, so teams are ranked by real interaction, not just membership.
 - **Monthly mapped snapshots** make month-to-month comparison possible from Microsoft's rolling usage reports.
 
@@ -78,12 +78,24 @@ flowchart LR
 
 ## 🖥️ Live demo
 
-**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)**: the report pages rebuilt in the same places, sizes and colours, with **made-up data**. Use the filters, click a bar or a slice to filter the page, and change pages at the bottom.
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)**: the main pages of the report in a newer design, with **made-up data**. Pages: User Engagement, Team Engagement and Activity Details. Open the filters with the funnel button, click a bar or a slice to filter the page, and change pages at the bottom.
 
 <p align="center">
-  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html#User%20Activity"><img src="page-user-activity.png" width="49%" alt="User Activity: top ten users, departments and levels"></a>
-  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html#Teams%20activity"><img src="page-teams-activity.png" width="49%" alt="Teams activity: most active teams and channel status"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html#User%20Engagement"><img src="page-user-activity.png" width="49%" alt="User Engagement: top ten users, departments and levels"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html#Team%20Engagement"><img src="page-teams-activity.png" width="49%" alt="Team Engagement: most active teams, channel status and inactive teams"></a>
 </p>
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Data** | Monthly snapshots of the Microsoft 365 usage reports |
+| **Metric switch** | A table with no relationship and a `SWITCH` measure (not a field parameter) |
+| **Top 10 charts** | Top N filter by the chosen metric |
+| **Bookmarks** | None |
+| **Navigation** | Page navigator |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

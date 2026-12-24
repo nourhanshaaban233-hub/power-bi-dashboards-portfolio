@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
-  <img src="assets/overview-light.svg" width="480" alt="Twelve Power BI reports for work, sales, people and marketing. Projects dashboard with filters, a project list, SPI and progress gauges and projects by tier. 12 live dashboards in the browser. 7 reports to download.">
+  <img src="assets/overview-light.svg" width="480" alt="Twelve Power BI reports for work, sales, people and marketing. Projects dashboard with project totals, progress and SPI gauges, projects by status and value by month. 12 live dashboards in the browser. 7 reports to download.">
 </picture>
 </p>
 
@@ -14,6 +14,8 @@ Power BI dashboards for work, sales, people and marketing questions. You can cli
 - **Result:** 12 live demos, 7 reports to download, and one full data pipeline with 99 measures.
 
 **[▶ Try the live dashboards](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/)** · **[See the data pipeline project](service-leakage-pipeline-semantic-model)** · [Download a report](#sales-hr-marketing-and-finance-reports)
+
+🧩 **[How each component is made](COMPONENTS.md)**: filter icon, tabs, pop-ups, field parameters, data cleaning and common DAX functions, step by step. Each report also has its own technical guide.
 
 *Power BI, DAX, Power Query, SQL Server, Python*
 
@@ -67,12 +69,12 @@ Each one has a live demo with a guided tour, and the Power BI file to download.
 
 | Report | Demo | Pages | What it shows | Techniques |
 |---|---|---|---|---|
-| [**HR Analytics**](hr-analytics) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html) | Overview · Demographics · Performance Tracker · Attrition | Workforce size, hiring and attrition over time, demographics, satisfaction and self vs manager performance ratings | Star schema (`DimEmployee`, `DimDate`, rating and satisfaction dims), a measures table, attrition-rate and active-employee DAX, age bins, page navigator, Charticulator custom visual |
+| [**HR Analytics**](hr-analytics) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html) | Overview · Demographics · Performance Tracker · Attrition | Workforce size, hiring and attrition over time, demographics, satisfaction and self vs manager performance ratings | Star schema (`DimEmployee`, `DimDate`, rating and satisfaction dims), a measures table, attrition-rate and active-employee DAX, age bins, page navigator |
 | [**Sales Performance**](sales-performance) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html) | Executive Summary · Product · Customer · Sales Team | Revenue, cost, gross profit and units sold by product category, customer industry, region and sales rep | 4-table star model (Sales, Customers, Products, Representatives), KPI cards, combo charts, page navigation |
-| [**Sales Executive Dashboard**](sales-executive-dashboard) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html) | Dashboard | Sales, cost, profit and units with YTD, QTD, MTD and growth vs prior periods, product images, top performer of the week | **DAX time intelligence** (YTD/QTD/MTD, PYTD, PMTD, growth %), dynamic Month/Quarter switch, conditional colour measures, image URLs, last-refresh stamp |
-| [**Ad Campaign Performance**](ad-campaign-performance) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html) | Campaign dashboard | Impressions, clicks, CTR, engagement, conversion and purchase rates by platform, ad type, audience and hour of day | Field parameters to swap metrics and dimensions, rate measures, new card and slicer visuals |
+| [**Sales Executive Dashboard**](sales-executive-dashboard) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html) | Dashboard | Sales, cost, profit and units with YTD, QTD, MTD and growth vs prior periods, best team, category and day | **DAX time intelligence** (YTD/QTD/MTD, PYTD, PMTD, growth %), dynamic Month/Quarter switch, conditional colour measures, bookmarks, last-refresh stamp |
+| [**Ad Campaign Performance**](ad-campaign-performance) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html) | Campaign dashboard | Impressions, clicks, CTR, engagement, conversion and purchase rates by platform, ad type, audience and hour of day | 3 field parameters to change the metric, rate measures, new card and slicer visuals |
 | [**Employee Attrition**](employee-attrition) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html) | Attrition | Current vs former employees, turnover ratio, satisfaction rank, income and age bands | Conditional age bands, field parameters, 100 % stacked columns |
-| [**Financial Analysis: Logistics Fees**](logistics-fees-analysis) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html) | Main report · Tooltip | Actual fee amounts by category, fee name, fee type and truck, with **difference flags** that highlight amount or truck mismatches between sources | Unified transactions table from several sources, flag columns for reconciliation, report-page tooltip, 7 slicers for drill-down |
+| [**Financial Analysis: Logistics Fees**](logistics-fees-analysis) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html) | Main report | Actual fee amounts by category, fee name, fee type and truck, with **difference flags** that highlight amount or truck mismatches between sources | Unified transactions table from several sources, flag columns for reconciliation, 7 slicers for drill-down |
 | [**Chocolate Sales (training)**](chocolate-sales-training) | [▶ Open](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html) | Summary · Report · Tooltip · Drill-through · Successful orders | Sales by country, product and month | Report-page tooltips, drill-through pages, metrics table, field parameters. Built as a teaching example for my Power BI course |
 
 ### The data pipeline project: [Service Leakage · Data Pipeline & Semantic Model](service-leakage-pipeline-semantic-model/README.md)
@@ -104,8 +106,7 @@ mindmap
       Page navigator
     Design
       Executive one-pagers
-      Images in tables
-      Custom visuals
+      Pop-up pages
 ```
 
 ---

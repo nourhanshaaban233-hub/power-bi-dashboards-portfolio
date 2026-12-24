@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Meetings held, reports sent on time, reviews done. Dashboard with reports by submission status and a list of the reports. Made-up data. 8 report pages. 112 visuals.">
+  <img src="overview-light.svg" width="480" alt="Meetings held, reports sent on time, reviews done. Dashboard with submission gauges, reports by status and by month. Made-up data. 8 report pages. 112 visuals.">
 </picture>
 </p>
 
@@ -13,7 +13,7 @@ Shows whether leadership committees meet as planned, and whether departments sen
 - **What I did:** Built 8 pages and 112 visuals that compare what was planned with what really happened.
 - **Result:** One dashboard shows which department is late, on what, and by how many days.
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html?tour)** · [See every page](#pages)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, Dataverse, SharePoint*
 
@@ -108,11 +108,11 @@ flowchart LR
 
 ## 🖥️ Live demo
 
-**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)**: the report pages rebuilt in the same places, sizes and colours, with **made-up data**. Use the filters, click a bar or a slice to filter the page, and change pages at the bottom.
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)**: the main pages of the report in a newer design, with **made-up data**. Pages: Committees Overview, Executive Reports, Core Reports and Meeting Compliance. Open the filters with the funnel button, click a bar or a slice to filter the page, and change pages at the bottom.
 
 <p align="center">
-  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html#Committees%20Summary"><img src="page-committees.png" width="49%" alt="Committees Summary: meetings, tasks and invitations"></a>
-  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html#Executive%20Reporting"><img src="page-reporting.png" width="49%" alt="Executive Reporting: reports by submission status and department"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html#Committees%20Overview"><img src="page-committees.png" width="49%" alt="Committees Overview: meetings, tasks, reports and invitations"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html#Executive%20Reports"><img src="page-reporting.png" width="49%" alt="Executive Reports: reports by submission status, department and month"></a>
 </p>
 
 ## Design techniques
@@ -120,6 +120,19 @@ flowchart LR
 - **Plan generation in Power Query** (report × due period), which makes "missing" visible: you can't count what was never submitted unless you plan it first.
 - **One template, three audiences:** Executive, Core and Review pages share a layout, with different filters.
 - **Field parameter** to switch committee views, and direct links to minutes in the SharePoint library.
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Data** | Dataverse tables and SharePoint lists in one model |
+| **Key idea** | A plan table with one row for each expected report, so a missing report can be counted |
+| **DAX** | Planned, submitted, delayed and upcoming reports |
+| **Field parameters** | 1, to change the split of the committees chart |
+| **Bookmarks** | Summary and details views |
+| **Navigation** | Buttons with the action Page navigation |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 

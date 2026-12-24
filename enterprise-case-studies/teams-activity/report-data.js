@@ -1,0 +1,11 @@
+/* The same made-up data as the earlier demo, from the same seed. */
+const DATA = (() => {
+  const r = rng(4107);
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August'], DEPT = ['Strategy', 'Customer Care', 'People and Culture', 'Finance', 'Quality', 'Digital Services', 'Supply Chain', 'Marketing', 'Operations'], LEVEL = ['Supervisor', 'Specialist', 'Team Lead', 'Manager', 'Analyst', 'Director', 'Coordinator'];
+  const FIRST = ['Lina', 'Omar', 'Maya', 'Adam', 'Tarek', 'Dina', 'Hana', 'Samir', 'Rami', 'Yara', 'Jana', 'Hadi', 'Mona', 'Ziad'], LAST = ['Farouk', 'Helmy', 'Selim', 'Rashed', 'Sami', 'Wahba', 'Badr', 'Nour', 'Zaki', 'Hosny'];
+  const people = Array.from({ length: 90 }, (_, i) => ({ Name: FIRST[i % 14] + ' ' + LAST[(i * 3 + Math.floor(i / 14)) % 10], Department: r.of(DEPT), Level: r.of(LEVEL), base: Math.pow(r(), 3) * 60 }));
+  const use = people.flatMap((p) => MONTHS.map((Month) => { const k = r() < 0.24 ? 0 : p.base * (0.5 + r()); return { ...p, Month, Posts: Math.round(k * 0.3), Replies: Math.round(k), Meetings: Math.round(k * 0.12), team: Math.round(k * 1.3), priv: Math.round(k * 2.1 + (k ? 6 : 0)), State: k > 0.5 ? 'Active' : 'Inactive' }; }));
+  const TEAM = ['Customer Complaints', 'Service Desk', 'Branch Operations', 'Engineering', 'North Operations', 'South Operations', 'Quality Circle', 'Finance Close', 'New Joiners', 'Marketing Plans', 'Data Champions', 'Supplier Follow-up', 'Safety', 'Projects Office', 'Archive 2024', 'Test Team', 'Events', 'Automation Lab'];
+  const teams = TEAM.flatMap((Team, i) => MONTHS.map((Month) => { const off = i > 13, n = off ? r.int(0, 2) : r.int(20, 130) * (1 - i / 22), who = off ? r.int(0, 3) : r.int(5, 40), channels = off ? 0 : r.int(2, 9), quiet = off || r() < 0.18, k = quiet && !off ? n * 0.06 : n; return { Team, Month, Posts: Math.round(k * 0.3), Replies: Math.round(k), Reactions: Math.round(k * 0.6), eng: Math.round(k * 1.9), users: quiet ? Math.min(who, 3) : who, channels, State: quiet ? 'Inactive' : 'Active', why: off ? 'The team is not used any more. The work moved to the new structure.' : k < 40 ? 'Most of the talk still happens by e-mail.' : '', fix: off ? 'Archive the team.' : k < 40 ? 'Agree one channel per topic with the team lead.' : '' }; }));
+  return { use, teams, MONTHS };
+})();

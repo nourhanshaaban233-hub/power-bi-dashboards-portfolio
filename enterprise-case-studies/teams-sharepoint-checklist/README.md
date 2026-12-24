@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Monthly checks become scores, trends and follow-up. Dashboard with scores per department and per auditor and the monthly score. Made-up data. 5 report pages. 28 visuals.">
+  <img src="overview-light.svg" width="480" alt="Monthly checks become scores, trends and follow-up. Dashboard with the average score, scores per department and per auditor and the monthly score. Made-up data. 5 report pages. 28 visuals.">
 </picture>
 </p>
 
@@ -13,7 +13,7 @@ Shows how well each department documents and runs its work in Teams and SharePoi
 - **What I did:** Turned the checks into scores, trends and a follow-up list, on 5 pages with 28 visuals.
 - **Result:** Each department sees its score, its gaps, and who fixes them by when.
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html?tour)** · [See every page](#pages)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, SharePoint lists*
 
@@ -78,12 +78,24 @@ flowchart LR
 
 ## 🖥️ Live demo
 
-**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)**: the report pages rebuilt in the same places, sizes and colours, with **made-up data**. Use the filters, click a bar or a slice to filter the page, and change pages at the bottom.
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)**: the main pages of the report in a newer design, with **made-up data**. Pages: Activity Catalogue, Performance Overview, Feedback and Actions, and Monthly Compliance. Open the filters with the funnel button, click a bar or a slice to filter the page, and change pages at the bottom.
 
 <p align="center">
-  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html#Overall"><img src="page-overall.png" width="49%" alt="Overall: score per department, per auditor and per month"></a>
-  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html#monthly%20Reports"><img src="page-monthly.png" width="49%" alt="Monthly report: each activity with its status and comment"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html#Performance%20Overview"><img src="page-overall.png" width="49%" alt="Performance Overview: score per department, per auditor and per month"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html#Monthly%20Compliance"><img src="page-monthly.png" width="49%" alt="Monthly Compliance: each check with its status and comment"></a>
 </p>
+
+## 🛠️ How it is built
+
+| Part | How |
+|---|---|
+| **Data** | Plan, audit and feedback lists from SharePoint |
+| **DAX** | One average score for all levels, and a check of the sample size |
+| **Bookmarks** | 2: overall view and details view |
+| **Navigation** | Page navigator and a drill-through button to one department |
+| **Field parameters** | None. The area buttons are a normal slicer |
+
+📖 **[Technical guide of this report](TECHNICAL.md)**: model, Power Query, DAX, and how each component is made. Also there: **[data cleaning steps](TECHNICAL.md#2-data-cleaning-and-transformation)** as a diagram and **[common DAX functions](TECHNICAL.md#common-dax-functions)**. **[Component guide](../../COMPONENTS.md)**: filter icon, tabs, pop-ups and field parameters, step by step.
 
 ---
 
