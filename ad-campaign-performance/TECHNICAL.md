@@ -21,12 +21,12 @@ A snowflake: the events point to the ads, and the ads point to the campaigns. Di
 ## 2. Data cleaning and transformation
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["<b>1 · Get</b><br/>4 CSV files"]
-    S1["<b>2 · Clean</b><br/>Headers and types<br/>Empty rows out<br/>Extra column out"]
-    S2["<b>3 · Shape</b><br/>Split date<br/>and time"]
-    S3["<b>4 · Load</b><br/>400,000 events<br/>ads, campaigns, users"]
+    S0["&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;4 CSV files&nbsp;&nbsp;&nbsp;"]
+    S1["&nbsp;&nbsp;&nbsp;<b>2 · Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Headers and types&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty rows out&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Extra column out&nbsp;&nbsp;&nbsp;"]
+    S2["&nbsp;&nbsp;&nbsp;<b>3 · Shape</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Split date&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and time&nbsp;&nbsp;&nbsp;"]
+    S3["&nbsp;&nbsp;&nbsp;<b>4 · Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;400,000 events&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ads, campaigns, users&nbsp;&nbsp;&nbsp;"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -38,29 +38,28 @@ flowchart LR
     class S3 k4
 ```
 
-| # | Step | What happens | Why |
-|---|---|---|---|
-| 1 | **Get the files** | Events, ads, campaigns and users | One query for each table |
-| 2 | **Headers and data types** | First row as headers, then dates, numbers and text | Counts and rates need the right types |
-| 3 | **Remove empty rows** | Users with no value in any column are removed | They would show as a blank country |
-| 4 | **Remove an extra column** | The part of the day (morning, evening) is removed | The hour gives the same answer |
-| 5 | **Split date and time** | The timestamp is copied and split, and the time part is kept | The report can look at one hour of the day |
-| 6 | **Load** | Four tables | Ready for the relationships |
+| # | Step | Function | Input | Output | Why |
+|---|---|---|---|---|---|
+| 1 | **Get the files** | `File.Contents` `Csv.Document` | 4 CSV files | 4 raw tables | One query for each table |
+| 2 | **Headers and types** | `Table.PromoteHeaders` `Table.TransformColumnTypes` | Raw columns | Names, dates, numbers | Counts need the right types |
+| 3 | **Empty rows out** | `Table.SelectRows` | `users` | Only rows with a value | They would show as a blank country |
+| 4 | **Extra column out** | `Table.RemoveColumns` | `time_of_day` | Smaller table | The hour gives the same answer |
+| 5 | **Split date and time** | `Table.DuplicateColumn` `Table.SplitColumn` | `timestamp` | `Time Hour` | The report can look at one hour |
 
 ## 3. DAX
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["<b>Input: events</b><br/>1 row for each view<br/>click, share…"]
-    I2["<b>Input: campaigns</b><br/>Budget"]
-    A["<b>Layer 1 · Count</b><br/>Impressions, Clicks<br/>Comments, Shares<br/>Purchases<br/>COUNTROWS, FILTER"]
-    B["<b>Layer 2 · Add</b><br/>Engagements<br/>clicks + shares<br/>+ comments"]
-    R["<b>Layer 3 · Rate</b><br/>CTR, engagement<br/>conversion, purchase"]
-    M["<b>Layer 1 · Budget</b><br/>SUM"]
-    V["<b>Layer 2 · Average</b><br/>Budget per campaign<br/>DIVIDE"]
-    P["<b>Field parameters</b><br/>The reader chooses<br/>NAMEOF"]
-    O["<b>Output</b><br/>Cards and<br/>8 visuals"]
+    I["&nbsp;&nbsp;&nbsp;<b>Input: events</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 row for each view&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;click, share…&nbsp;&nbsp;&nbsp;"]
+    I2["&nbsp;&nbsp;&nbsp;<b>Input: campaigns</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Budget&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Impressions, Clicks&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Comments, Shares&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Purchases&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;COUNTROWS, FILTER&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Add</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Engagements&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;clicks + shares&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;+ comments&nbsp;&nbsp;&nbsp;"]
+    R["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Rate</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CTR, engagement&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;conversion, purchase&nbsp;&nbsp;&nbsp;"]
+    M["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Budget</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SUM&nbsp;&nbsp;&nbsp;"]
+    V["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Average</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Budget per campaign&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
+    P["&nbsp;&nbsp;&nbsp;<b>Field parameters</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;The reader chooses&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NAMEOF&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Cards and&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;8 visuals&nbsp;&nbsp;&nbsp;"]
     I --> A --> B --> R --> P --> O
     A --> R
     I2 --> M --> V --> O
@@ -110,14 +109,14 @@ The full code is in the **[model folder](model)**, as TMDL files.
 This is the main idea of the page: three small switches change eight visuals.
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["<b>Input: button slicer</b><br/>Comments, Impressions<br/>Purchase or Engagement Rate"]
-    B["<b>Parameter table</b><br/>Name, field, order<br/>NAMEOF"]
-    C0["<b>Output: 3 visuals</b><br/>Card, gender, age"]
-    C1["<b>Output: 2 visuals</b><br/>Weekday, country"]
-    C2["<b>Output: 3 visuals</b><br/>2 matrices, hour"]
-    X["<b>Title of the chart</b><br/>Shows the choice"]
+    A["&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Comments, Impressions&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Purchase or Engagement Rate&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Name, field, order&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NAMEOF&nbsp;&nbsp;&nbsp;"]
+    C0["&nbsp;&nbsp;&nbsp;<b>Output: 3 visuals</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Card, gender, age&nbsp;&nbsp;&nbsp;"]
+    C1["&nbsp;&nbsp;&nbsp;<b>Output: 2 visuals</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Weekday, country&nbsp;&nbsp;&nbsp;"]
+    C2["&nbsp;&nbsp;&nbsp;<b>Output: 3 visuals</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;2 matrices, hour&nbsp;&nbsp;&nbsp;"]
+    X["&nbsp;&nbsp;&nbsp;<b>Title of the chart</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Shows the choice&nbsp;&nbsp;&nbsp;"]
     A --> B
     B --> C0
     B --> C1

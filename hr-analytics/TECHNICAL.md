@@ -27,12 +27,12 @@ A star schema: one table of facts (reviews) and the tables that describe them. D
 ## 2. Data cleaning and transformation
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["<b>1 · Get</b><br/>5 CSV files<br/>from the web"]
-    S1["<b>2 · Clean</b><br/>Headers<br/>Data types"]
-    S2["<b>3 · Shape</b><br/>Age groups for<br/>each employee"]
-    S3["<b>4 · Load</b><br/>1 fact table<br/>4 dimensions"]
+    S0["&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;5 CSV files&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;from the web&nbsp;&nbsp;&nbsp;"]
+    S1["&nbsp;&nbsp;&nbsp;<b>2 · Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Headers&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Data types&nbsp;&nbsp;&nbsp;"]
+    S2["&nbsp;&nbsp;&nbsp;<b>3 · Shape</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Age groups for&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;each employee&nbsp;&nbsp;&nbsp;"]
+    S3["&nbsp;&nbsp;&nbsp;<b>4 · Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 fact table&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;4 dimensions&nbsp;&nbsp;&nbsp;"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -44,30 +44,29 @@ flowchart LR
     class S3 k4
 ```
 
-| # | Step | What happens | Why |
-|---|---|---|---|
-| 1 | **Get the files** | One query for each CSV file | Every table can be refreshed alone |
-| 2 | **Use the first row as headers** | The first row becomes the column names | The names are clear in the model |
-| 3 | **Set the data types** | Dates, numbers and text | Dates and averages work only with the right type |
-| 4 | **Add the age groups** | New column: under 20, 20-29, 30-39, 40-49, 50 and over | The groups never change with a filter, so they are made once |
-| 5 | **Load** | Employees, reviews and three tables with the level names | Ready for the star schema |
+| # | Step | Function | Input | Output | Why |
+|---|---|---|---|---|---|
+| 1 | **Get the files** | `Web.Contents` `Csv.Document` | 5 CSV links | 5 raw tables | Each table refreshes alone |
+| 2 | **Headers** | `Table.PromoteHeaders` | First row | Column names | Clear names |
+| 3 | **Data types** | `Table.TransformColumnTypes` | Text columns | Dates, numbers, text | Dates and averages need the right type |
+| 4 | **Age groups** | `Table.AddColumn` | `Age` | `AgeBins`, 5 groups | The groups never change with a filter |
 
 The date table is not from a file. It is made with DAX.
 
 ## 3. DAX
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I1["<b>Input: employees</b><br/>ID, attrition, salary<br/>hire date"]
-    I2["<b>Input: reviews</b><br/>Scores, review date"]
-    A["<b>Layer 1 · Base</b><br/>TotalEmployees<br/>AverageSalary<br/>COUNT, AVERAGE"]
-    B["<b>Layer 1 · Scores</b><br/>Self rating, last review<br/>MAX"]
-    E["<b>Layer 2 · Filter</b><br/>Active, inactive<br/>CALCULATE"]
-    H["<b>Layer 2 · Other link</b><br/>Employees by hire date<br/>and satisfaction<br/>USERELATIONSHIP"]
-    R["<b>Layer 3 · Rate</b><br/>Attrition rate<br/>inactive / total"]
-    O1["<b>Output</b><br/>Cards, hiring trend<br/>attrition charts"]
-    O2["<b>Output</b><br/>Page of<br/>one employee"]
+    I1["&nbsp;&nbsp;&nbsp;<b>Input: employees</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ID, attrition, salary&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;hire date&nbsp;&nbsp;&nbsp;"]
+    I2["&nbsp;&nbsp;&nbsp;<b>Input: reviews</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Scores, review date&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;TotalEmployees&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;AverageSalary&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;COUNT, AVERAGE&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Scores</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Self rating, last review&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;MAX&nbsp;&nbsp;&nbsp;"]
+    E["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Filter</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Active, inactive&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE&nbsp;&nbsp;&nbsp;"]
+    H["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Other link</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Employees by hire date&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and satisfaction&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;USERELATIONSHIP&nbsp;&nbsp;&nbsp;"]
+    R["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Rate</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Attrition rate&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;inactive / total&nbsp;&nbsp;&nbsp;"]
+    O1["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Cards, hiring trend&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;attrition charts&nbsp;&nbsp;&nbsp;"]
+    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Page of&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;one employee&nbsp;&nbsp;&nbsp;"]
     I1 --> A --> E --> R --> O1
     A --> H --> O1
     I2 --> B --> H

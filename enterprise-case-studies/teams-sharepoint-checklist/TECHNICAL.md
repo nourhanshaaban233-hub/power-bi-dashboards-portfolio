@@ -19,12 +19,12 @@
 ## 2. Data cleaning and transformation
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["<b>1 · Get</b><br/>SharePoint lists<br/>plan, audit, feedback"]
-    S1["<b>2 · Connect</b><br/>Plan with<br/>the audit rows"]
-    S2["<b>3 · Score</b><br/>Status becomes<br/>a number"]
-    S3["<b>4 · Load</b><br/>Model"]
+    S0["&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SharePoint lists&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;plan, audit, feedback&nbsp;&nbsp;&nbsp;"]
+    S1["&nbsp;&nbsp;&nbsp;<b>2 · Connect</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Plan with&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;the audit rows&nbsp;&nbsp;&nbsp;"]
+    S2["&nbsp;&nbsp;&nbsp;<b>3 · Score</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Status becomes&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;a number&nbsp;&nbsp;&nbsp;"]
+    S3["&nbsp;&nbsp;&nbsp;<b>4 · Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Model&nbsp;&nbsp;&nbsp;"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -34,27 +34,26 @@ flowchart LR
     class S3 k4
 ```
 
-| # | Step | What happens | Why |
-|---|---|---|---|
-| 1 | **Get the lists** | The plan for each department, the audit rows and the feedback | The work is planned and checked in SharePoint |
-| 2 | **Connect plan and audit** | By department, process and activity | A check that nobody did is also visible |
-| 3 | **Give a score** | Each audit gets a number | It can be averaged for a department, an auditor or a month |
-| 4 | **Load** | Plan, audits and feedback | Ready for the measures |
+| # | Step | Function | Input | Output | Why |
+|---|---|---|---|---|---|
+| 1 | **Get the lists** | `SharePoint.Tables` | Plan, audits, feedback | 3 raw tables | The work is done in SharePoint |
+| 2 | **Connect plan and audit** | `Table.NestedJoin` | Department, process, activity | Plan with its result | Shows a check that nobody did |
+| 3 | **Score** | `Table.AddColumn` | Status | A number | It can be averaged |
 
-The queries of this report are private, so this part shows the main steps and not the full list.
+The queries of this report are private. The diagram shows the main steps, and the table names the functions for this kind of step.
 
 ## 3. DAX
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["<b>Input: audits</b><br/>Score of each check"]
-    I2["<b>Input: plan</b><br/>Audit level"]
-    A["<b>Layer 1 · Base</b><br/>AvgScore<br/>ActualSize<br/>AVERAGE, COUNTROWS"]
-    B["<b>Layer 2 · Rule</b><br/>Sample size for<br/>this level<br/>SELECTEDVALUE, SWITCH"]
-    R["<b>Layer 3 · Compare</b><br/>Enough checks?<br/>IF"]
-    O["<b>Output</b><br/>Gauge, bars<br/>monthly score"]
-    O2["<b>Output</b><br/>Completed or<br/>not completed"]
+    I["&nbsp;&nbsp;&nbsp;<b>Input: audits</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Score of each check&nbsp;&nbsp;&nbsp;"]
+    I2["&nbsp;&nbsp;&nbsp;<b>Input: plan</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Audit level&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;AvgScore&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ActualSize&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;AVERAGE, COUNTROWS&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Rule</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Sample size for&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;this level&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SELECTEDVALUE, SWITCH&nbsp;&nbsp;&nbsp;"]
+    R["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Enough checks?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;IF&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Gauge, bars&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;monthly score&nbsp;&nbsp;&nbsp;"]
+    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Completed or&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;not completed&nbsp;&nbsp;&nbsp;"]
     I --> A --> O
     I2 --> B --> R --> O2
     A --> R
@@ -81,8 +80,6 @@ flowchart LR
 The formulas are private. The measures and pages are from the report. The functions are the usual ones for this kind of measure.
 
 ### Common DAX functions
-
-The formulas are private. These are the functions for this kind of measure.
 
 | Function | What it does | Can be used for |
 |---|---|---|

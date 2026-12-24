@@ -17,13 +17,13 @@
 ## 2. Data cleaning and transformation
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["<b>1 · Get</b><br/>Microsoft 365<br/>usage reports"]
-    S1["<b>2 · Snapshot</b><br/>Keep the data<br/>of each month"]
-    S2["<b>3 · Map</b><br/>Name, department<br/>and level"]
-    S3["<b>4 · Add up</b><br/>Posts + replies<br/>+ reactions"]
-    S4["<b>5 · Load</b><br/>Users and<br/>channels"]
+    S0["&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Microsoft 365&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;usage reports&nbsp;&nbsp;&nbsp;"]
+    S1["&nbsp;&nbsp;&nbsp;<b>2 · Snapshot</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Keep the data&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;of each month&nbsp;&nbsp;&nbsp;"]
+    S2["&nbsp;&nbsp;&nbsp;<b>3 · Map</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Name, department&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and level&nbsp;&nbsp;&nbsp;"]
+    S3["&nbsp;&nbsp;&nbsp;<b>4 · Add up</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Posts + replies&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;+ reactions&nbsp;&nbsp;&nbsp;"]
+    S4["&nbsp;&nbsp;&nbsp;<b>5 · Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Users and&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;channels&nbsp;&nbsp;&nbsp;"]
     S0 --> S1 --> S2 --> S3 --> S4
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -35,26 +35,25 @@ flowchart LR
     class S4 k4
 ```
 
-| # | Step | What happens | Why |
-|---|---|---|---|
-| 1 | **Get the reports** | User activity and channel activity | Microsoft gives only the last days |
-| 2 | **Keep a snapshot for each month** | Every row has its month | Months can be compared |
-| 3 | **Map the people** | Name, department and level for each user | The usage report does not have them |
-| 4 | **Add up the engagement** | Posts + replies + reactions | A team with many answers is also active |
+| # | Step | Function | Input | Output | Why |
+|---|---|---|---|---|---|
+| 1 | **Monthly snapshot** | `Table.Combine` | Usage report of each month | All months in one table | Microsoft gives only the last days |
+| 2 | **Map the people** | `Table.NestedJoin` | User + employee list | Name, department, level | The usage report does not have them |
+| 3 | **Engagement** | `Table.AddColumn` | Posts, replies, reactions | Total engagement | A team with many answers is also active |
 
-The queries of this report are private, so this part shows the main steps and not the full list.
+The queries of this report are private. The diagram shows the main steps, and the table names the functions for this kind of step.
 
 ## 3. DAX: the posts / replies switch
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["<b>Input: activity</b><br/>Posts, replies"]
-    M["<b>Input: choice</b><br/>Metric Selector<br/>a table with no link"]
-    A["<b>Layer 1 · Add</b><br/>Posts, Replies<br/>SUM"]
-    B["<b>Layer 2 · Read</b><br/>Which button?<br/>SELECTEDVALUE"]
-    W["<b>Layer 3 · Choose</b><br/>Selected Metric Value<br/>SWITCH"]
-    O["<b>Output</b><br/>Top 10 users<br/>levels, departments"]
+    I["&nbsp;&nbsp;&nbsp;<b>Input: activity</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Posts, replies&nbsp;&nbsp;&nbsp;"]
+    M["&nbsp;&nbsp;&nbsp;<b>Input: choice</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Metric Selector&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;a table with no link&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Add</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Posts, Replies&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SUM&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Read</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Which button?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SELECTEDVALUE&nbsp;&nbsp;&nbsp;"]
+    W["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Choose</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Selected Metric Value&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Top 10 users&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;levels, departments&nbsp;&nbsp;&nbsp;"]
     I --> A --> W
     M --> B --> W
     W --> O
@@ -81,8 +80,6 @@ flowchart LR
 The formulas are private. The measures and pages are from the report. The functions are the usual ones for this kind of measure.
 
 ### Common DAX functions
-
-The formulas are private. These are the functions for this kind of measure.
 
 | Function | What it does | Can be used for |
 |---|---|---|

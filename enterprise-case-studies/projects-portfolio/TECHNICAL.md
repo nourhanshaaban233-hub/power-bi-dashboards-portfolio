@@ -26,14 +26,14 @@
 ## 2. Data cleaning and transformation
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["<b>Dataverse</b><br/>New projects"]
-    B["<b>SharePoint lists</b><br/>Old projects"]
-    C["<b>Clean</b><br/>Same column names<br/>and data types"]
-    D["<b>Append</b><br/>Old and new<br/>in one table"]
-    E["<b>Join</b><br/>Project, milestone<br/>and task"]
-    F["<b>Load</b><br/>Model and calendar"]
+    A["&nbsp;&nbsp;&nbsp;<b>Dataverse</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;New projects&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>SharePoint lists</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Old projects&nbsp;&nbsp;&nbsp;"]
+    C["&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Same column names&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and data types&nbsp;&nbsp;&nbsp;"]
+    D["&nbsp;&nbsp;&nbsp;<b>Append</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Old and new&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;in one table&nbsp;&nbsp;&nbsp;"]
+    E["&nbsp;&nbsp;&nbsp;<b>Join</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Project, milestone&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and task&nbsp;&nbsp;&nbsp;"]
+    F["&nbsp;&nbsp;&nbsp;<b>Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Model and calendar&nbsp;&nbsp;&nbsp;"]
     A --> C
     B --> C
     C --> D --> E --> F
@@ -47,31 +47,29 @@ flowchart LR
     class F k4
 ```
 
-| # | Step | What happens | Why |
-|---|---|---|---|
-| 1 | **Get the data** | New projects from Dataverse, old projects from SharePoint lists | The history stays after the move to the new app |
-| 2 | **Make the tables match** | Same column names and data types in both | Without it, append makes extra columns |
-| 3 | **Append** | Old and new projects under each other | One table for all years |
-| 4 | **Join the levels** | Project, milestone and task in one table | The weekly page shows all three levels |
-| 5 | **Load** | Projects, revenue, tasks, updates, escalations and roles | Ready for the measures |
+| # | Step | Function | Input | Output | Why |
+|---|---|---|---|---|---|
+| 1 | **Make the tables match** | `Table.RenameColumns` `Table.TransformColumnTypes` | Dataverse projects, SharePoint projects | Same names and types | Without it, append makes extra columns |
+| 2 | **Append** | `Table.Combine` | Old + new projects | All projects in one table | The history stays after the move |
+| 3 | **Join the levels** | `Table.NestedJoin` | Projects, milestones, tasks | One consolidated table | The weekly page shows all three levels |
 
-The queries of this report are private, so this part shows the main steps and not the full list.
+The queries of this report are private. The diagram shows the main steps, and the table names the functions for this kind of step.
 
 ## 3. DAX
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["<b>Input: projects</b><br/>Progress, plan, dates"]
-    I2["<b>Input: revenue</b><br/>Value<br/>Type: target or actual"]
-    I3["<b>Input: activity</b><br/>Tasks, updates<br/>escalations"]
-    A["<b>Layer 1 · Base</b><br/>Progress, SPI"]
-    B["<b>Layer 1 · Split</b><br/>Target and actual<br/>CALCULATE, SUM"]
-    N["<b>Layer 1 · Count</b><br/>COUNTROWS"]
-    V["<b>Layer 2 · Compare</b><br/>Days late, achieved %<br/>DIVIDE"]
-    W["<b>Layer 3 · In words</b><br/>Status and messages<br/>SWITCH, IF, FORMAT"]
-    O["<b>Output</b><br/>Gauges, status<br/>project page"]
-    O2["<b>Output</b><br/>Cards and lists"]
+    I["&nbsp;&nbsp;&nbsp;<b>Input: projects</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Progress, plan, dates&nbsp;&nbsp;&nbsp;"]
+    I2["&nbsp;&nbsp;&nbsp;<b>Input: revenue</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Value&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Type: target or actual&nbsp;&nbsp;&nbsp;"]
+    I3["&nbsp;&nbsp;&nbsp;<b>Input: activity</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Tasks, updates&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;escalations&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Progress, SPI&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Split</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Target and actual&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, SUM&nbsp;&nbsp;&nbsp;"]
+    N["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;COUNTROWS&nbsp;&nbsp;&nbsp;"]
+    V["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Days late, achieved %&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
+    W["&nbsp;&nbsp;&nbsp;<b>Layer 3 · In words</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Status and messages&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH, IF, FORMAT&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Gauges, status&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;project page&nbsp;&nbsp;&nbsp;"]
+    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Cards and lists&nbsp;&nbsp;&nbsp;"]
     I --> A --> V --> W --> O
     I2 --> B --> V
     I3 --> N --> O2
@@ -100,8 +98,6 @@ The formulas are private. The measures and pages are from the report. The functi
 
 ### Common DAX functions
 
-The formulas are private. These are the functions for this kind of measure.
-
 | Function | What it does | Can be used for |
 |---|---|---|
 | `CALCULATE` | Changes the filter of a calculation | Target and actual from one value column |
@@ -120,12 +116,12 @@ The formulas are private. These are the functions for this kind of measure.
 | `KPI-Obj` | KPI or objective | Page of one project |
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["<b>Input: button slicer</b><br/>Department, region<br/>strategy, subcategory<br/>BU, tier"]
-    B["<b>Parameter table</b><br/>Name, field, order<br/>NAMEOF"]
-    C0["<b>Output: bars</b><br/>Number of projects"]
-    C1["<b>Output: bars</b><br/>% completion"]
+    A["&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Department, region&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;strategy, subcategory&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;BU, tier&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Name, field, order&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NAMEOF&nbsp;&nbsp;&nbsp;"]
+    C0["&nbsp;&nbsp;&nbsp;<b>Output: bars</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Number of projects&nbsp;&nbsp;&nbsp;"]
+    C1["&nbsp;&nbsp;&nbsp;<b>Output: bars</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;% completion&nbsp;&nbsp;&nbsp;"]
     A --> B
     B --> C0
     B --> C1

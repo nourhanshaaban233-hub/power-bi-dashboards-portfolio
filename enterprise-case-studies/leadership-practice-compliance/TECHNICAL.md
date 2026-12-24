@@ -27,15 +27,15 @@
 ## 2. Data cleaning and transformation
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["<b>Dataverse</b><br/>Committees, meetings<br/>and tasks"]
-    B["<b>SharePoint lists</b><br/>Report calendar<br/>and submissions"]
-    C["<b>Clean</b><br/>Empty invitation:<br/>Not Sent"]
-    D["<b>Expand</b><br/>Report and people<br/>names from lookups"]
-    E["<b>Build the plan</b><br/>1 row for each report<br/>and period"]
-    F["<b>Compare</b><br/>Plan with what<br/>was sent"]
-    H["<b>Load</b><br/>Model"]
+    A["&nbsp;&nbsp;&nbsp;<b>Dataverse</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Committees, meetings&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and tasks&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>SharePoint lists</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Report calendar&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and submissions&nbsp;&nbsp;&nbsp;"]
+    C["&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty invitation:&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Not Sent&nbsp;&nbsp;&nbsp;"]
+    D["&nbsp;&nbsp;&nbsp;<b>Expand</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Report and people&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;names from lookups&nbsp;&nbsp;&nbsp;"]
+    E["&nbsp;&nbsp;&nbsp;<b>Build the plan</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 row for each report&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and period&nbsp;&nbsp;&nbsp;"]
+    F["&nbsp;&nbsp;&nbsp;<b>Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Plan with what&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;was sent&nbsp;&nbsp;&nbsp;"]
+    H["&nbsp;&nbsp;&nbsp;<b>Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Model&nbsp;&nbsp;&nbsp;"]
     A --> C --> H
     B --> D --> E --> F --> H
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
@@ -50,28 +50,28 @@ flowchart LR
     class H k4
 ```
 
-| # | Step | What happens | Why |
-|---|---|---|---|
-| 1 | **Get the data** | Dataverse tables and SharePoint lists | Meetings and reports are in different systems |
-| 2 | **Rename and expand** | The report name and the people come out of the lookup columns | A lookup alone shows only an ID |
-| 3 | **Fill the empty cells** | An empty invitation becomes "Not Sent" | It can be counted in a chart |
-| 4 | **Build the plan** | One row for each report and each period | A list of submissions cannot show a report that nobody sent |
-| 5 | **Compare** | Each planned row gets its submission, if there is one | No submission and a date in the past means late or missing |
+| # | Step | Function | Input | Output | Why |
+|---|---|---|---|---|---|
+| 1 | **Get the data** | `CommonDataService.Database` `SharePoint.Tables` | Dataverse, SharePoint | Meetings, tasks, reports, submissions | The work is in two systems |
+| 2 | **Rename and expand** | `Table.RenameColumns` `Table.ExpandRecordColumn` | Lookup and person columns | Report name, person name | A lookup alone shows only an ID |
+| 3 | **Fill the empty cells** | `Table.ReplaceValue` | Empty invitation | "Not Sent" | It can be counted in a chart |
+| 4 | **Build the plan** | `List.Numbers` `Table.ExpandListColumn` | Report, frequency | 1 row for each report and period | Shows a report that nobody sent |
+| 5 | **Compare** | `Table.NestedJoin` | Plan + submissions | On time, late or missing | The base of the compliance pages |
 
-The queries of this report are private, so this part shows the main steps and not the full list.
+The queries of this report are private. The diagram shows the main steps, and the table names the functions for this kind of step.
 
 ## 3. DAX
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["<b>Input: report calendar</b><br/>What is planned"]
-    I2["<b>Input: submissions</b><br/>What was sent"]
-    A["<b>Layer 1 · Count</b><br/>Planned reports<br/>DISTINCTCOUNT"]
-    B["<b>Layer 1 · Count</b><br/>Submitted reports<br/>DISTINCTCOUNT"]
-    S1["<b>Layer 2 · Subtract</b><br/>Pending"]
-    R["<b>Layer 3 · Rate</b><br/>Compliance %<br/>DIVIDE"]
-    O["<b>Output</b><br/>Cards, gauges<br/>department table"]
+    I["&nbsp;&nbsp;&nbsp;<b>Input: report calendar</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;What is planned&nbsp;&nbsp;&nbsp;"]
+    I2["&nbsp;&nbsp;&nbsp;<b>Input: submissions</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;What was sent&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Planned reports&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DISTINCTCOUNT&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Submitted reports&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DISTINCTCOUNT&nbsp;&nbsp;&nbsp;"]
+    S1["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Subtract</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Pending&nbsp;&nbsp;&nbsp;"]
+    R["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Rate</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Compliance %&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Cards, gauges&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;department table&nbsp;&nbsp;&nbsp;"]
     I --> A --> S1 --> O
     I2 --> B --> S1
     A --> R
@@ -108,7 +108,6 @@ This is the first version of the report. Newer measures count on the plan table:
 | `SWITCH` | Picks a result from a list | Name of the committee by its stage |
 | `RELATED` | Reads a value from the linked table | Speciality name and report ID |
 | `CALCULATE` `ALLEXCEPT` | Keeps only one filter | Finds two committees with the same name |
-| `COALESCE` | Takes the first value that is not empty | Safe names |
 
 ## 4. Field parameter
 

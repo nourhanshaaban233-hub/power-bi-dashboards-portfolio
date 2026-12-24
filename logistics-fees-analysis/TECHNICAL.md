@@ -19,16 +19,16 @@ There are no relationships. The two systems are **appended** (one under the othe
 ## 2. Data cleaning and transformation
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    E1["<b>ERP</b><br/>Excel sheet<br/>1 row for each fee"]
-    E2["<b>Clean</b><br/>Headers and types<br/>Empty truck: Other<br/>2 columns out"]
-    E3["<b>Label</b><br/>Type = ERP"]
-    C1["<b>Cloud</b><br/>Excel table<br/>1 column for each fee"]
-    C2["<b>Clean</b><br/>Unused columns out<br/>Empty amount: 0<br/>Empty text: unidentified"]
-    C3["<b>Unpivot and label</b><br/>Fee columns to rows<br/>Category and fee type<br/>Type = Cloud"]
-    U["<b>Append</b><br/>One table under<br/>the other"]
-    F["<b>Load</b><br/>116,615 rows<br/>ready to compare"]
+    E1["&nbsp;&nbsp;&nbsp;<b>ERP</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Excel sheet&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 row for each fee&nbsp;&nbsp;&nbsp;"]
+    E2["&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Headers and types&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty truck: Other&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;2 columns out&nbsp;&nbsp;&nbsp;"]
+    E3["&nbsp;&nbsp;&nbsp;<b>Label</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Type = ERP&nbsp;&nbsp;&nbsp;"]
+    C1["&nbsp;&nbsp;&nbsp;<b>Cloud</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Excel table&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 column for each fee&nbsp;&nbsp;&nbsp;"]
+    C2["&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Unused columns out&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty amount: 0&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Empty text: unidentified&nbsp;&nbsp;&nbsp;"]
+    C3["&nbsp;&nbsp;&nbsp;<b>Unpivot and label</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Fee columns to rows&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Category and fee type&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Type = Cloud&nbsp;&nbsp;&nbsp;"]
+    U["&nbsp;&nbsp;&nbsp;<b>Append</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One table under&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;the other&nbsp;&nbsp;&nbsp;"]
+    F["&nbsp;&nbsp;&nbsp;<b>Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;116,615 rows&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ready to compare&nbsp;&nbsp;&nbsp;"]
     E1 --> E2 --> E3 --> U
     C1 --> C2 --> C3 --> U
     U --> F
@@ -44,31 +44,29 @@ flowchart LR
     class F k4
 ```
 
-| # | Step | What happens | Why |
-|---|---|---|---|
-| 1 | **Get both files** | ERP and Cloud, one query for each | Each system has its own shape and its own problems |
-| 2 | **Remove columns** | 2 in ERP. In Cloud: approval, dates, container sizes and other unused columns | Smaller model, easier to read |
-| 3 | **Same names** | The job code has the same column name in both | The tables can be joined under each other |
-| 4 | **Fill the empty cells** | Amounts become 0. Texts become "unidentified" or "Other" | Nothing is lost in a filter or in a sum |
-| 5 | **Correct a value** | One job code was written without its full number | It would not find its pair in ERP |
-| 6 | **Unpivot the Cloud fees** | Each fee column becomes a row with a fee name and an amount | Now Cloud has the same shape as ERP |
-| 7 | **Add labels** | System, category, and revenue or expense | The charts can compare the two systems |
-| 8 | **Append** | Both tables under each other, by column name | A fee that is in only one system still has a row |
-| 9 | **Check the errors** | A helper query lists the ERP cells with a wrong type | They can be corrected in the source |
+| # | Step | Function | Input | Output | Why |
+|---|---|---|---|---|---|
+| 1 | **Get both files** | `Excel.Workbook` | ERP file, Cloud file | 2 raw tables | Each system has its own shape |
+| 2 | **Columns out** | `Table.RemoveColumns` | Unused columns | Smaller tables | Easier to read |
+| 3 | **Same names** | `Table.RenameColumns` | Two names for the job code | One name in both | The tables can be put together |
+| 4 | **Fill the empty cells** | `Table.ReplaceValue` | Empty amounts and texts | 0, "unidentified", "Other" | Nothing is lost in a filter |
+| 5 | **Unpivot the Cloud fees** | `Table.Unpivot` | 1 column for each fee | `FeesName`, `ActualAmount` | Cloud has the same shape as ERP |
+| 6 | **Labels** | `Table.AddColumn` `List.Contains` | Fee name | System, category, revenue or expense | The charts compare the two systems |
+| 7 | **Append** | `Table.Combine` | ERP + Cloud | `UnifiedTransactions`, 116,615 rows | A fee in only one system still has a row |
 
 ## 3. DAX: find the gaps
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["<b>Input: 1 row</b><br/>Job, fee, truck<br/>amount, system"]
-    K1["<b>Layer 1 · Key</b><br/>One truck column<br/>IF"]
-    E["<b>Layer 2 · Look up</b><br/>Amount in ERP<br/>CALCULATE, MAX, FILTER"]
-    C1["<b>Layer 2 · Look up</b><br/>Amount in Cloud<br/>CALCULATE, MAX, FILTER"]
-    W["<b>Layer 3 · Compare</b><br/>Same, different<br/>or missing?<br/>SWITCH, ISBLANK"]
-    Y["<b>Layer 4 · Fill</b><br/>Fee type, branch, date<br/>from the ERP row<br/>COUNTROWS, SWITCH"]
-    O["<b>Output: flag</b><br/>Match, Mismatch<br/>Missing in ERP<br/>Missing in Cloud"]
-    O2["<b>Output</b><br/>Slicers<br/>and charts"]
+    I["&nbsp;&nbsp;&nbsp;<b>Input: 1 row</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Job, fee, truck&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;amount, system&nbsp;&nbsp;&nbsp;"]
+    K1["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Key</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One truck column&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;IF&nbsp;&nbsp;&nbsp;"]
+    E["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Look up</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Amount in ERP&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, MAX, FILTER&nbsp;&nbsp;&nbsp;"]
+    C1["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Look up</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Amount in Cloud&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, MAX, FILTER&nbsp;&nbsp;&nbsp;"]
+    W["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Same, different&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;or missing?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH, ISBLANK&nbsp;&nbsp;&nbsp;"]
+    Y["&nbsp;&nbsp;&nbsp;<b>Layer 4 · Fill</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Fee type, branch, date&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;from the ERP row&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;COUNTROWS, SWITCH&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output: flag</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Match, Mismatch&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Missing in ERP&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Missing in Cloud&nbsp;&nbsp;&nbsp;"]
+    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Slicers&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and charts&nbsp;&nbsp;&nbsp;"]
     I --> K1
     K1 --> E --> W
     K1 --> C1 --> W
@@ -121,12 +119,12 @@ The full code is in the **[model folder](model)**, as TMDL files.
 **In the live demo:** codes and amounts are made up. The match rate gauge and the count of lines by flag are new. In Power BI, the rate is a measure:
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["<b>Input</b><br/>Amount flag"]
-    S1["<b>Layer 1 · Count</b><br/>Lines with Match<br/>CALCULATE, COUNTROWS"]
-    S2["<b>Layer 2 · Rate</b><br/>Match / all lines<br/>DIVIDE"]
-    S3["<b>Output</b><br/>Gauge"]
+    S0["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Amount flag&nbsp;&nbsp;&nbsp;"]
+    S1["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Lines with Match&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, COUNTROWS&nbsp;&nbsp;&nbsp;"]
+    S2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Rate</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Match / all lines&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
+    S3["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Gauge&nbsp;&nbsp;&nbsp;"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0

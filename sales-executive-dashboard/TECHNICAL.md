@@ -23,12 +23,12 @@ Three many-to-one relationships with a single filter direction. There are no aut
 ## 2. Data cleaning and transformation
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    S0["<b>1 · Get</b><br/>1 Excel workbook<br/>path in a parameter"]
-    S1["<b>2 · Clean</b><br/>Data types"]
-    S2["<b>3 · Shape</b><br/>Table for the<br/>last refresh time"]
-    S3["<b>4 · Load</b><br/>Shipments, products<br/>and people"]
+    S0["&nbsp;&nbsp;&nbsp;<b>1 · Get</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;1 Excel workbook&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;path in a parameter&nbsp;&nbsp;&nbsp;"]
+    S1["&nbsp;&nbsp;&nbsp;<b>2 · Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Data types&nbsp;&nbsp;&nbsp;"]
+    S2["&nbsp;&nbsp;&nbsp;<b>3 · Shape</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Table for the&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;last refresh time&nbsp;&nbsp;&nbsp;"]
+    S3["&nbsp;&nbsp;&nbsp;<b>4 · Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Shipments, products&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and people&nbsp;&nbsp;&nbsp;"]
     S0 --> S1 --> S2 --> S3
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
     class S0 k0
@@ -40,30 +40,29 @@ flowchart LR
     class S3 k4
 ```
 
-| # | Step | What happens | Why |
-|---|---|---|---|
-| 1 | **Get the workbook** | Three Excel tables. The file path is in one text parameter | If the file moves, one value changes |
-| 2 | **Set the data types** | Dates, sales, units, price, cost | Time calculations need a real date |
-| 3 | **Add the refresh time** | A small query with one row: the time now | The page shows how new the data is |
-| 4 | **Load** | Shipments, products and people | Ready for the star schema |
+| # | Step | Function | Input | Output | Why |
+|---|---|---|---|---|---|
+| 1 | **Get the workbook** | `Excel.Workbook` | File path from the parameter `DataSource1` | 3 tables | If the file moves, one value changes |
+| 2 | **Data types** | `Table.TransformColumnTypes` | Raw columns | Dates, sales, units, price, cost | Time calculations need a real date |
+| 3 | **Refresh time** | `DateTime.FixedLocalNow` | The time now | `Reload Time`, 1 row | The page shows how new the data is |
 
 The date table for 2022 and 2023 is made with DAX.
 
 ## 3. DAX
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["<b>Input</b><br/>Sales, units<br/>product cost"]
-    I2["<b>Input: calendar</b><br/>Marked date table"]
-    A["<b>Layer 1 · Base</b><br/>Sales, Units, Cost<br/>SUM, SUMX, RELATED"]
-    P["<b>Layer 2 · Profit</b><br/>Profit, Margin %<br/>DIVIDE"]
-    T["<b>Layer 3 · To date</b><br/>YTD, QTD, MTD<br/>CALCULATE<br/>DATESYTD, DATESQTD, DATESMTD"]
-    B["<b>Layer 4 · Before</b><br/>PYTD, PQTD, PMTD<br/>DATEADD"]
-    R["<b>Layer 5 · Growth</b><br/>Growth %<br/>IF, DIVIDE"]
-    O["<b>Output</b><br/>Cards with the<br/>period before"]
-    N["<b>Rank and colour</b><br/>RANKX, ALLSELECTED<br/>MAXX, ALL"]
-    O2["<b>Output</b><br/>Best person,<br/>best day"]
+    I["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Sales, units&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;product cost&nbsp;&nbsp;&nbsp;"]
+    I2["&nbsp;&nbsp;&nbsp;<b>Input: calendar</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Marked date table&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Sales, Units, Cost&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SUM, SUMX, RELATED&nbsp;&nbsp;&nbsp;"]
+    P["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Profit</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Profit, Margin %&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
+    T["&nbsp;&nbsp;&nbsp;<b>Layer 3 · To date</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;YTD, QTD, MTD&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DATESYTD, DATESQTD, DATESMTD&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 4 · Before</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;PYTD, PQTD, PMTD&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DATEADD&nbsp;&nbsp;&nbsp;"]
+    R["&nbsp;&nbsp;&nbsp;<b>Layer 5 · Growth</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Growth %&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;IF, DIVIDE&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Cards with the&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;period before&nbsp;&nbsp;&nbsp;"]
+    N["&nbsp;&nbsp;&nbsp;<b>Rank and colour</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;RANKX, ALLSELECTED&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;MAXX, ALL&nbsp;&nbsp;&nbsp;"]
+    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Best person,&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;best day&nbsp;&nbsp;&nbsp;"]
     I --> A --> P --> T --> B --> R --> O
     I2 --> T
     T --> R
@@ -113,12 +112,12 @@ The full code is in the **[model folder](model)**, as TMDL files.
 ## 4. Field parameters
 
 ```mermaid
-%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["<b>Input: button slicer</b><br/>Month or Quarter"]
-    B["<b>Parameter table</b><br/>Name, field, order<br/>NAMEOF"]
-    C0["<b>Output: ribbon chart</b><br/>Sales per team"]
-    X["<b>Layer 2 · Name</b><br/>M becomes Month<br/>IF, MAX<br/>Title of the chart"]
+    A["&nbsp;&nbsp;&nbsp;<b>Input: button slicer</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Month or Quarter&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Parameter table</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Name, field, order&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NAMEOF&nbsp;&nbsp;&nbsp;"]
+    C0["&nbsp;&nbsp;&nbsp;<b>Output: ribbon chart</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Sales per team&nbsp;&nbsp;&nbsp;"]
+    X["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Name</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;M becomes Month&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;IF, MAX&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Title of the chart&nbsp;&nbsp;&nbsp;"]
     A --> B
     B --> C0
     B --> X
