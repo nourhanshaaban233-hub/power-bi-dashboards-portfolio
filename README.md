@@ -1,9 +1,11 @@
 # 📊 Power BI Portfolio
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
-  <img src="assets/overview-light.svg" width="100%" alt="Five work dashboards rebuilt with made-up data. Projects dashboard with totals, status, category and progress charts. 5 live dashboards in the browser. 7 reports to download.">
+  <img src="assets/overview-light.svg" width="480" alt="Five work dashboards rebuilt with made-up data. Projects dashboard with totals, status, category and progress charts. 5 live dashboards in the browser. 7 reports to download.">
 </picture>
+</p>
 
 Power BI dashboards for work, sales, people and marketing questions. Some you can click in the browser, and some you can download.
 
