@@ -15,7 +15,7 @@ Shows every strategic project in the group: how far along it is, what it should 
 
 **[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html?tour)** · **[Technical guide](TECHNICAL.md)** · [See every page](#pages)
 
-*Power BI, DAX, Power Query, Dataverse, SharePoint*
+*Power BI, DAX, Power Query, Dataverse*
 
 > **Work project.** The report file and its data are private. The live demo rebuilds it with made-up data.
 
@@ -45,9 +45,8 @@ flowchart LR
     subgraph SP["📁 SharePoint · legacy lists"]
         L[(Main projects &<br/>project lists)]
     end
-    DV --> PQ[Power Query<br/>migrate · consolidate ·<br/>project → milestone → task]
-    SP --> PQ
-    PQ --> MOD[Model<br/>+ calendar + field parameters]
+    DV --> PQ[Power Query<br/>clean · rename ·<br/>unpivot the revenue]
+    PQ --> MOD[Model with DAX tables<br/>project → milestone → task<br/>roles, calendar, parameters]
     MOD --> REP[📊 19-page report]
     REP --> APP[Embedded in the<br/>model-driven app]
     REP --> SVC[Power BI Service<br/>scheduled refresh]
@@ -66,12 +65,11 @@ flowchart LR
     classDef c6 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
     class SVC c6
     style DV fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
-    style SP fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
 ```
 
 **Key modelling choices**
 - A **consolidated project → milestone → task** table drives the weekly delivery view and the project profile.
-- **Migrated tables** bring the new Dataverse records together with the historical SharePoint lists, so the trend doesn't reset at go-live.
+- **One source:** the records of the old SharePoint lists were moved into Dataverse, so the report reads one system and the history stays.
 - **Field parameters** switch the breakdown (category, entity / department, KPI / objective) without duplicating visuals.
 
 ## Pages
@@ -93,16 +91,16 @@ flowchart LR
 |---|---|
 | `AchievementSummary`, `FinalVariance`, `VarianceMessage`, `SPIMessage` | Turn progress vs plan into a readable sentence on the project profile |
 | `FinalProjectStatus` | One status that combines calculated progress with the recorded state |
-| `FinancialValueFormatted`, `FinancialOutcomeFormatted` | Revenue and cost saving shown in K / M with the right currency |
+| `FinancialValueFormatted` | Revenue and cost saving shown in K, M or B |
 | `CountEscalations`, `CountTasks`, `CountMilestones`, `CountUpdates` | Activity counts filtered by the calendar |
-| `Main Projects Workload` | Load per owner and main project |
+| `MilestoneCalculatedStatus` | Late, at risk or done, from the dates of the tasks |
 
 ## 🎯 What makes this report fit and distinct
 
 **Business need**
 - **One portfolio, three kinds of value:** revenue-generating, cost-saving and non-revenue projects are each judged on their own terms (money for the first two, completion for enablers), so enabling work isn't hidden behind revenue charts.
 - **Value and delivery together:** expected vs actual revenue sits beside SPI and progress, so leaders see both *is it worth it?* and *is it on time?*
-- **History survives the platform change:** migrated SharePoint history is combined with live Dataverse data, so trends continue across the move.
+- **History survives the platform change:** the old SharePoint records were moved into Dataverse with the live data, so trends continue.
 - **Accountability built in:** the Assignee & SMO/PMO page shows every owner's load and performance, not just the projects.
 
 **User experience**
@@ -135,7 +133,7 @@ flowchart LR
 
 | Part | How |
 |---|---|
-| **Data** | Dataverse and SharePoint lists, appended into one model |
+| **Data** | Dataverse. Projects, milestones and tasks are joined into one table with DAX |
 | **DAX** | Status, variance and SPI as sentences, money as K or M |
 | **Field parameters** | 3. One button slicer changes the split of the charts: department, region, strategy, tier… |
 | **Pop-ups** | 10 hidden tooltip pages. The demo shows 4 of them |

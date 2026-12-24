@@ -15,10 +15,10 @@ Production dashboards I designed and built for a multi-entity healthcare group, 
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontFamily':'Segoe UI, Inter, Helvetica, Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    DV[(Dataverse<br/>apps)] --> PQ[Power Query<br/>clean · consolidate ·<br/>generate plans]
+    DV[(Dataverse<br/>apps)] --> PQ[Power Query<br/>clean · rename ·<br/>reshape]
     SP[(SharePoint<br/>lists & libraries)] --> PQ
     M365[(Microsoft 365<br/>usage reports)] --> PQ
-    PQ --> MOD[Models with<br/>measures tables &<br/>field parameters]
+    PQ --> MOD[Models with<br/>plan tables, measures &<br/>field parameters]
     MOD --> SVC[Power BI Service<br/>scheduled refresh]
     SVC --> EMB[Embedded in<br/>model-driven apps]
     SVC --> EX[Executives &<br/>committees]
@@ -41,7 +41,7 @@ flowchart LR
 ## Techniques used across the dashboards
 
 - **Drill-through profiles** and **report-page tooltips** for detail on demand
-- **Plan generation in Power Query** to measure compliance against what *should* have happened
+- **Plan tables made with DAX** to measure compliance against what *should* have happened
 - **Field parameters** and **layered layouts** to reuse one page for many views
 - **Narrative measures** that write the status in words for executives
 - **Embedding** in model-driven apps, so users stay in one place

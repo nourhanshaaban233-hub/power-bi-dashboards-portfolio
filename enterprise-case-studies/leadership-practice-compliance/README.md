@@ -44,7 +44,7 @@ flowchart LR
         RS[(Report submissions)]
         DOC[(Minutes &<br/>documents library)]
     end
-    RCR --> PLAN[Power Query<br/>build the submission plan:<br/>each report × each due period]
+    RCR --> PLAN[DAX<br/>build the submission plan:<br/>each report × each due period]
     RS --> PLAN
     PLAN --> SUB[Submission plan<br/>due · actual · delayed]
     PLAN --> REV[Review plan<br/>reviewer · status]
@@ -68,7 +68,7 @@ flowchart LR
     style SP fill:#F4F7FB,stroke:#B8C4D6,stroke-width:1px,color:#33415C
 ```
 
-**The key idea.** SharePoint only stores *what was submitted*. Compliance needs *what should have been submitted*, so Power Query expands every report in the calendar into its due periods (weekly, monthly, quarterly) with a calculated due date. It then matches actual submissions against that plan, and does the same for reviews.
+**The key idea.** SharePoint only stores *what was submitted*. Compliance needs *what should have been submitted*, so a DAX table combines every report in the calendar with its due periods (weekly, monthly, quarterly) and works out the due date. It then matches actual submissions against that plan, and does the same for reviews.
 
 ## Pages
 
@@ -89,7 +89,7 @@ flowchart LR
 | `Planned Reports`, `Submitted Reports`, `Pending`, `Compliance` | Submission compliance per department and month |
 | `AllPlannedReports`, `ActualPlannedReports`, `Total Submitted Reports`, `%Submission`, `%Delayed`, `NotSubmittedDelayed` | Plan-based compliance from the expanded submission plan |
 | `Total_Submissions_Assigned`, `Total_Reviews_Completed`, `Total_Reviews_Pending`, `Overall_Review_Completion_Rate` | Reviewer compliance |
-| `AllMeetings`, `HealthScore` | Committee activity and health |
+| `AllMeetings`, `HealthScore` | Committee activity, and a score from 0 to 100: 60% meetings held, 40% tasks finished |
 
 ## 🎯 What makes this report fit and distinct
 
@@ -117,18 +117,18 @@ flowchart LR
 
 ## Design techniques
 
-- **Plan generation in Power Query** (report × due period), which makes "missing" visible: you can't count what was never submitted unless you plan it first.
+- **Plan made with DAX** (report × due period), which makes "missing" visible: you can't count what was never submitted unless you plan it first.
 - **One template, three audiences:** Executive, Core and Review pages share a layout, with different filters.
-- **Field parameter** to switch committee views, and direct links to minutes in the SharePoint library.
+- **Field parameters** to switch committee and review views, and direct links to minutes in the SharePoint library.
 
 ## 🛠️ How it is built
 
 | Part | How |
 |---|---|
 | **Data** | Dataverse tables and SharePoint lists in one model |
-| **Key idea** | A plan table with one row for each expected report, so a missing report can be counted |
+| **Key idea** | A plan table made with DAX: one row for each expected report, so a missing report can be counted |
 | **DAX** | Planned, submitted, delayed and upcoming reports |
-| **Field parameters** | 1, to change the split of the committees chart |
+| **Field parameters** | 2. One changes the split of the committees chart, one is for the reviews |
 | **Bookmarks** | Summary and details views |
 | **Navigation** | Buttons with the action Page navigation |
 

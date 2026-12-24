@@ -4,81 +4,124 @@
 
 19 pages (9 with content, 10 pop-ups) · 3 field parameters · 16 bookmarks · drill-through.
 
-> **What is real here.** Pages, visuals, buttons, bookmarks and parameters are listed from my report. The report is private, so its code is not published. The diagrams show the layers, the functions, the input and the output.
+> **What is real here.** Tables, steps, functions and measures are read from the report file. The report and its data are private, so the diagrams show how it works and not the data.
 
 ## 1. Model
 
-| Table | Role |
+| Table | Made in | Role |
+|---|---|---|
+| Projects | Power Query | One row for each project: department, region, BU, tier, status, progress, planned progress, SPI, dates |
+| Milestones, Tasks | Power Query | The work in each project, with planned and real dates |
+| Revenue, KPI | Power Query | Target and actual for each month, and the KPI with its start date |
+| Updates, Escalations | Power Query | News and problems |
+| Departments, Regions, Business units, Companies | Power Query | Lookup tables for the slicers |
+| Consolidated projects | DAX | Project → milestone → task in one table, for the weekly page |
+| Role assignment | DAX | One row for each person and role in a project |
+| Updates with tasks | DAX | Each update with its tasks in one text |
+| Calendar, employee names, parameters | DAX | Dates, one list of people, and the [field parameters](#4-field-parameters) |
+
+| Relationship | Filter direction |
 |---|---|
-| Projects | One row for each project: department, region, BU, tier, status, progress, planned progress, SPI, dates |
-| Revenue | Targets and actuals by month. The column *Type (A/T)* says which one a row is |
-| Milestones, Sub-tasks | Tasks of each project, with planned and real dates |
-| Updates, Escalations | News and problems, with their month |
-| Role assignment | Person, role and project |
-| Consolidated projects | Project → milestone → task in one table, for the weekly page |
-| Calendar | Dates, and the measures that count tasks, updates and escalations |
-| Three parameter tables | [Field parameters](#4-field-parameters) |
+| Revenue, updates, escalations → projects | Single |
+| Milestones → projects, tasks → milestones | Both, so a task filter also changes the projects |
+| Projects → departments | Both |
+| Projects → region, BU, company | Single |
+| Role assignment → projects | Single |
 
 **Target and actual in one column.** With *Type* in the legend, one chart shows both, and a new type (for example *Forecast*) needs no new measure.
 
-**One row for each person and role.** A project has an owner, a PMO member, a creator and a follow-up person. In the role table each one is a row, so one slicer finds all projects of a person.
+**One row for each person and role.** A project has an owner, two PMO members, a creator and a follow-up person. In the role table each one is a row, so one slicer finds all projects of a person.
+
+**Row-level security:** five roles decide who sees which projects and escalations.
 
 ## 2. Data cleaning and transformation
 
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    A["&nbsp;&nbsp;&nbsp;<b>Dataverse</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;New projects&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>SharePoint lists</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Old projects&nbsp;&nbsp;&nbsp;"]
-    C["&nbsp;&nbsp;&nbsp;<b>Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Same column names&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and data types&nbsp;&nbsp;&nbsp;"]
-    D["&nbsp;&nbsp;&nbsp;<b>Append</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Old and new&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;in one table&nbsp;&nbsp;&nbsp;"]
-    E["&nbsp;&nbsp;&nbsp;<b>Join</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Project, milestone&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and task&nbsp;&nbsp;&nbsp;"]
-    F["&nbsp;&nbsp;&nbsp;<b>Load</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Model and calendar&nbsp;&nbsp;&nbsp;"]
-    A --> C
-    B --> C
-    C --> D --> E --> F
+    A["&nbsp;&nbsp;&nbsp;<b>Input: Dataverse</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Projects, milestones&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;tasks, updates&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;escalations&nbsp;&nbsp;&nbsp;"]
+    A2["&nbsp;&nbsp;&nbsp;<b>Input: Dataverse</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Revenue: 24 columns&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;12 actual, 12 target&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Clean</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Fewer columns&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;clear names&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;only active rows&nbsp;&nbsp;&nbsp;"]
+    U["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Reshape</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Columns to rows&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Table.Unpivot&nbsp;&nbsp;&nbsp;"]
+    V["&nbsp;&nbsp;&nbsp;<b>Layer 3 · Split</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Actual or Target&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;and the month&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Table.SplitColumn&nbsp;&nbsp;&nbsp;"]
+    M["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;12 tables&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;in the model&nbsp;&nbsp;&nbsp;"]
+    A --> B --> M
+    A2 --> U --> V --> M
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
-    class A,B k0
+    class A,A2 k0
     classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
-    class C k1
+    class B k1
     classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
-    class D,E k2
+    class U,V k2
     classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
-    class F k4
+    class M k4
 ```
 
 | # | Step | Function | Input | Output | Why |
 |---|---|---|---|---|---|
-| 1 | **Make the tables match** | `Table.RenameColumns` `Table.TransformColumnTypes` | Dataverse projects, SharePoint projects | Same names and types | Without it, append makes extra columns |
-| 2 | **Append** | `Table.Combine` | Old + new projects | All projects in one table | The history stays after the move |
-| 3 | **Join the levels** | `Table.NestedJoin` | Projects, milestones, tasks | One consolidated table | The weekly page shows all three levels |
+| 1 | **Get the tables** | `CommonDataService.Database` | Dataverse | 12 raw tables | One source for all projects |
+| 2 | **Remove columns** | `Table.RemoveColumns` | System columns and links to other tables | Smaller tables | A Dataverse table brings many columns that no chart uses |
+| 3 | **Clear names** | `Table.RenameColumns` | Technical names | Names such as `ProjectName` | The same words as in the report |
+| 4 | **Only active rows** | `Table.SelectRows` | Cancel status | Active milestones and tasks | Cancelled work must not count |
+| 5 | **Fill the empty cells** | `Table.ReplaceValue` | Empty task values | A text or a number | Nothing is lost in a filter |
+| 6 | **Unpivot the revenue** | `Table.Unpivot` | 24 month columns | 1 row for each month | One value column for all charts |
+| 7 | **Split the name** | `Table.SplitColumn` `Splitter.SplitTextByPositions` | `ActualMonth1`, `TargetMonth1` | `Type` and `Month` | The type can be used in the legend |
 
-The queries of this report are private. The diagram shows the main steps, and the table names the functions for this kind of step.
+The report reads Dataverse only. Records from the old lists were moved there first, so the report does not join two systems.
 
 ## 3. DAX
+
+**Tables made with DAX**
 
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart LR
-    I["&nbsp;&nbsp;&nbsp;<b>Input: projects</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Progress, plan, dates&nbsp;&nbsp;&nbsp;"]
-    I2["&nbsp;&nbsp;&nbsp;<b>Input: revenue</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Value&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Type: target or actual&nbsp;&nbsp;&nbsp;"]
-    I3["&nbsp;&nbsp;&nbsp;<b>Input: activity</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Tasks, updates&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;escalations&nbsp;&nbsp;&nbsp;"]
-    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Base</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Progress, SPI&nbsp;&nbsp;&nbsp;"]
-    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Split</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Target and actual&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, SUM&nbsp;&nbsp;&nbsp;"]
-    N["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Count</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;COUNTROWS&nbsp;&nbsp;&nbsp;"]
-    V["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Days late, achieved %&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE&nbsp;&nbsp;&nbsp;"]
-    W["&nbsp;&nbsp;&nbsp;<b>Layer 3 · In words</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Status and messages&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH, IF, FORMAT&nbsp;&nbsp;&nbsp;"]
-    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Gauges, status&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;project page&nbsp;&nbsp;&nbsp;"]
-    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Cards and lists&nbsp;&nbsp;&nbsp;"]
-    I --> A --> V --> W --> O
-    I2 --> B --> V
-    I3 --> N --> O2
+    A["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Projects&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;milestones, tasks&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Join</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Project + milestone&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;+ task&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;NATURALLEFTOUTERJOIN&nbsp;&nbsp;&nbsp;"]
+    C1["&nbsp;&nbsp;&nbsp;<b>Add</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Task or subtask?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;No milestones?&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;ADDCOLUMNS, IF&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Weekly page&nbsp;&nbsp;&nbsp;"]
+    D["&nbsp;&nbsp;&nbsp;<b>Input</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;5 person columns&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;of a project&nbsp;&nbsp;&nbsp;"]
+    E["&nbsp;&nbsp;&nbsp;<b>Put under each other</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One row for each role&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;UNION, SELECTCOLUMNS&nbsp;&nbsp;&nbsp;"]
+    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Person slicer&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;on the owner page&nbsp;&nbsp;&nbsp;"]
+    A --> B --> C1 --> O
+    D --> E --> O2
     classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
-    class I,I2,I3 k0
-    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
-    class A,B,N k1
+    class A,D k0
     classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
-    class V k2
+    class B,E k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class C1 k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class O,O2 k4
+```
+
+**Measures and columns**
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    I["&nbsp;&nbsp;&nbsp;<b>Input: tasks</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Planned and real dates&nbsp;&nbsp;&nbsp;"]
+    I1["&nbsp;&nbsp;&nbsp;<b>Input: one project</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Progress, plan, SPI&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;due date, end date&nbsp;&nbsp;&nbsp;"]
+    I2["&nbsp;&nbsp;&nbsp;<b>Input: revenue</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Value + type&nbsp;&nbsp;&nbsp;"]
+    A["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Dates</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Start and end&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;of each milestone&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, MIN, MAX&nbsp;&nbsp;&nbsp;"]
+    B["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Read</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Values of the project&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SELECTEDVALUE&nbsp;&nbsp;&nbsp;"]
+    D["&nbsp;&nbsp;&nbsp;<b>Layer 1 · Split</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Target, actual&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;CALCULATE, SUM&nbsp;&nbsp;&nbsp;"]
+    A2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Status</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Late, At Risk&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Done On Time&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;IF, TODAY&nbsp;&nbsp;&nbsp;"]
+    B2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Compare</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Days late, gap&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DATEDIFF, ABS&nbsp;&nbsp;&nbsp;"]
+    D2["&nbsp;&nbsp;&nbsp;<b>Layer 2 · Achieved</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;DIVIDE, ROUND&nbsp;&nbsp;&nbsp;"]
+    W["&nbsp;&nbsp;&nbsp;<b>Layer 3 · In words</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;One sentence&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;SWITCH, FORMAT&nbsp;&nbsp;&nbsp;"]
+    O["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Milestone table&nbsp;&nbsp;&nbsp;"]
+    O2["&nbsp;&nbsp;&nbsp;<b>Output</b>&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;Page of&nbsp;&nbsp;&nbsp;<br/>&nbsp;&nbsp;&nbsp;one project&nbsp;&nbsp;&nbsp;"]
+    I --> A --> A2 --> O
+    I1 --> B --> B2 --> W
+    I2 --> D --> D2 --> W
+    W --> O2
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class I,I1,I2 k0
+    classDef k1 fill:#FDF1D2,stroke:#C98A0B,stroke-width:1.5px,color:#5C3E00
+    class A,B,D k1
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class A2,B2,D2 k2
     classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
     class W k3
     classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
@@ -87,33 +130,47 @@ flowchart LR
 
 | Layer | Measure or column | Function | Input | Output |
 |---|---|---|---|---|
-| **1 · Split** | Target, actual | `CALCULATE` `SUM` | Revenue + type | Two values from one column |
-| **1 · Count** | `CountTasks`, `CountUpdates`, `CountEscalations`, `CountMilestones` | `COUNTROWS` | Activity + dates | Cards |
-| **2 · Compare** | `FinalVariance` | – | Planned date, real date | Days late |
-| **3 · In words** | `FinalProjectStatus` | `SWITCH` | Progress, recorded state | One status |
-| **3 · In words** | `VarianceMessage`, `SPIMessage`, `AchievementSummary` | `IF` `FORMAT` `DIVIDE` | Layer 1 and layer 2 | A sentence, such as "Achieved 78% of the target" |
-| **Format** | `FinancialValueFormatted` | `FORMAT` `SWITCH` | Money | K or M |
+| **Table** | Consolidated projects | `NATURALLEFTOUTERJOIN` `SELECTCOLUMNS` `ADDCOLUMNS` | Projects, milestones, tasks | One table with three levels. A project with no milestone stays in it |
+| **Table** | Role assignment | `UNION` `SELECTCOLUMNS` | 5 person columns | Person, role, project |
+| **Table** | Updates with tasks | `CONCATENATEX` `FILTER` `RELATED` | Updates, tasks | All tasks of an update in one text |
+| **Table** | Employee names | `UNION` `DISTINCT` `FILTER` | Owners of projects and tasks | Each name once |
+| **Table** | Calendar | `CALENDAR` `ADDCOLUMNS` `REMOVEFILTERS` | First and last milestone date | Dates + 30 days |
+| **1 · Dates** | `Milestone Baseline End`, `Milestone Actual End`… | `CALCULATE` `MAX` `MIN` `FILTER` | Tasks of the milestone | Dates of the milestone |
+| **2 · Status** | `MilestoneCalculatedStatus` | `IF` `ISBLANK` `TODAY` | Planned end, real end | Late, At Risk (7 days or less), In Progress, Done On Time, Done Late, Unassigned |
+| **1 · Count** | `CountTasks`, `CountUpdates`, `CountMilestones` | `COUNTROWS` `IF` `ISBLANK` | Rows in the filter | A number, and 0 when it is empty |
+| **1 · Count** | `CountEscalations` | `DISTINCTCOUNT` | Escalation ID | Each escalation once |
+| **1 · Count** | `CountDelayedProjects` | `CALCULATE` `COUNT` `FILTER` | Project status | Delayed projects |
+| **2 · Compare** | `FinalVariance` | `SELECTEDVALUE` `DATEDIFF` `TODAY` | Due date, real end or today | Days late, never less than 0 |
+| **3 · In words** | `VarianceMessage` | `SWITCH` `FORMAT` `ABS` | Days before or after the due date | "12 days after the deadline" |
+| **3 · In words** | `SPIMessage` | `SWITCH` `TRUE` `FORMAT` | Progress - plan, SPI | "Minor delay", "Ahead of schedule" |
+| **3 · In words** | `FinalProjectStatus` | `SWITCH` `IF` `FORMAT` | Progress, due date and SPI | The two messages in one sentence |
+| **3 · In words** | `AchievementSummary` | `CALCULATE` `SUM` `DIVIDE` `ROUND` `SWITCH` | Target and actual of the project | "Achieved 78% of the target", or why there is no number |
+| **Format** | `FinancialValueFormatted` | `SUM` `ABS` `SWITCH` `FORMAT` | Money | K, M or B |
+| **Column** | `RealMonthName` | `RELATED` `EDATE` `FORMAT` | "Month3" + KPI start date | The real month, such as March |
 
-The formulas are private. The measures and pages are from the report. The functions are the usual ones for this kind of measure.
+**Safe with empty values:** each message first tests that its inputs exist. If not, it says "No data available" and does not show a wrong number.
 
 ### Common DAX functions
 
-| Function | What it does | Can be used for |
+| Function | What it does | Used here for |
 |---|---|---|
+| `SELECTEDVALUE` | Reads the value when only one is selected | All messages on the page of one project |
+| `SWITCH(TRUE())` | Picks the first rule that is true | Status, messages, K / M / B |
+| `IF` `ISBLANK` | Tests an empty value | 0 in a card, "No Milestones" |
 | `CALCULATE` | Changes the filter of a calculation | Target and actual from one value column |
-| `DIVIDE` | Divides, with no error for zero | Achieved % of the target |
-| `SWITCH` | Picks a result from a list | One status for each project |
-| `FORMAT` | Turns a number into text | Money as K or M, sentences with numbers |
-| `IF` `ISBLANK` | Tests an empty value | "This is a non revenue project" |
+| `DATEDIFF` `TODAY` | Days between two dates | Days late |
+| `UNION` `SELECTCOLUMNS` | Puts columns under each other | One row for each role |
+| `NATURALLEFTOUTERJOIN` | Joins two tables and keeps all rows of the first | Project, milestone and task |
 | `NAMEOF` | Points to a column or measure | The field parameters |
+
 
 ## 4. Field parameters
 
 | Parameter | Choices | Where |
 |---|---|---|
-| `Entity-Dep` | Departments, regions, strategies, subcategories, BUs, tiers | *Number of projects* and *% completion* |
-| `ProjectCategory` | Splits for the project category | Summary and revenue pages |
-| `KPI-Obj` | KPI or objective | Page of one project |
+| `ProjectCategory` | Departments, regions, strategies, subcategories, BUs, tiers | *Number of projects* and *% completion* on the summary page |
+| `Entity-Dep` | Departments or entities that have a delay | Delay chart on the summary page |
+| `KPI-Obj` | Assigned employee, project objective, main objective | Page of one project |
 
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true,'wrappingWidth':420},'themeVariables':{'fontFamily':'Arial, sans-serif','fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
@@ -199,6 +256,8 @@ Each tab is a button with **Action > Bookmark**. [How to build tabs](../../COMPO
 - Pop-up pages have two or three visuals, because they run each time you point at a bar.
 - Detail tables are on the project page, which opens for one project only.
 - The page asks for a lot: more than 10 slicers on a page is slow, because each one runs a query. **Next step:** move the less used ones to the filter panel.
+- Milestone dates are calculated columns that search the task table for each row. **Next step:** group the tasks by milestone in Power Query, which is faster at refresh.
+- *Auto date/time* is on, so Power BI makes a hidden date table for each date column. **Next step:** turn it off and use the calendar only.
 
 ---
 

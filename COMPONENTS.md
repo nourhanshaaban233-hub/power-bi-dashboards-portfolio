@@ -293,7 +293,7 @@ flowchart LR
 
 ---
 
-    ## Make it fast: the checks I use
+## Make it fast: the checks I use
 
 | Where | Check |
 |---|---|

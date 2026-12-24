@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/overview-dark.svg">
-  <img src="assets/overview-light.svg" width="480" alt="Twelve Power BI reports for work, sales, people and marketing. Projects dashboard with project totals, progress and SPI gauges, projects by status and value by month. 12 live dashboards in the browser. 7 reports to download.">
+  <img src="assets/overview-light.svg" width="480" alt="Twelve Power BI reports for work, sales, people and marketing. Five dashboards in one picture: projects, sales, ads, HR and leadership reports. 12 live dashboards in the browser. 7 reports to download.">
 </picture>
 </p>
 
@@ -29,7 +29,7 @@ Built for a multi-entity healthcare group on SharePoint, Teams and Dataverse dat
 
 | Dashboard | Scale | Purpose | Data sources & model |
 |---|---|---|---|
-| **[Leadership Practice Compliance](enterprise-case-studies/leadership-practice-compliance/README.md)** | 8 pages · 112 visuals | Committee governance: agenda, meeting schedule, attendance, reports and meeting tasks; executive and core reporting compliance; review-submission compliance | Dataverse committee tables + SharePoint report-submission and report-calendar lists; submission and review plans merged in Power Query |
+| **[Leadership Practice Compliance](enterprise-case-studies/leadership-practice-compliance/README.md)** | 8 pages · 112 visuals | Committee governance: agenda, meeting schedule, attendance, reports and meeting tasks; executive and core reporting compliance; review-submission compliance | Dataverse committee tables + SharePoint report-submission and report-calendar lists; submission, review and meeting plans made with DAX |
 | **[Projects Portfolio](enterprise-case-studies/projects-portfolio/README.md)** | 19 pages · 168 visuals | Strategic project portfolio: revenue vs non-revenue projects, expected revenue, entity and owner profiles, completion by business unit, milestones and monthly updates | Projects, sub-tasks, milestones, monthly updates, target assumptions, entity/department and KPI–objective mapping |
 | **News & Communications** | 9 pages · 93 visuals | Planned vs published news per department and region, execution rate, approval status, engagement | SharePoint news pages and planning lists |
 | **[Teams Activity](enterprise-case-studies/teams-activity/README.md)** | 3 pages · 24 visuals | User and channel activity across Microsoft Teams, with a metric selector | Microsoft 365 usage reports |
