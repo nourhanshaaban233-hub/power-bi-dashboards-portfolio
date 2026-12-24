@@ -13,7 +13,7 @@ Shows every strategic project in the group: how far along it is, what it should 
 - **What I did:** Built 19 pages (5 main pages and 14 detail pages) with 168 visuals.
 - **Result:** A leader can go from the whole portfolio to one project's profile in one click. It is also built into the [project app](https://github.com/nourhanshaaban233-hub/power-platform-dataverse-solutions/tree/main/project-management-module).
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)** · [See every page](#pages)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html?tour)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, Dataverse, SharePoint*
 
@@ -113,12 +113,14 @@ flowchart LR
 
 > **In one sentence:** I unified two generations of project data into one governed model and designed it so an executive sees portfolio health in seconds and any project's full story in one click.
 
-## 🖥️ Interactive prototype
+## 🖥️ Live demo
 
-**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom, and click a project to drill through to its profile. Source: [`prototype.html`](prototype.html).
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html)**: the report pages rebuilt in the same places, sizes and colours, with **made-up data**. Use the filters, click a bar or a slice to filter the page, and change pages at the bottom.
 
-<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html"><img src="prototype-summary.png" width="95%" alt="Projects Summary page · interactive prototype"></a><br><sub>Projects Summary page</sub></p>
-<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html"><img src="prototype-project-profile.png" width="95%" alt="Project Profile drill-through · interactive prototype"></a><br><sub>Project Profile drill-through</sub></p>
+<p align="center">
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html#Projects%20Summary"><img src="page-summary.png" width="49%" alt="Projects Summary: filters, project list, gauges and projects per tier"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/projects-portfolio/prototype.html#Revenue%20%26%20Cost%20Saving%20Projects"><img src="page-revenue.png" width="49%" alt="Revenue page: actual against target for each project and region"></a>
+</p>
 
 ## Design techniques
 

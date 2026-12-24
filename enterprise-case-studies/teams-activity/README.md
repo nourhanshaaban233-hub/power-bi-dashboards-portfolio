@@ -10,10 +10,10 @@
 Shows who really uses Microsoft Teams, and which teams and channels are active.
 
 - **Problem:** It was not clear which teams and channels were still in use.
-- **What I did:** Built 3 pages and 24 visuals on Microsoft's usage reports. One switch changes every chart between posts, replies, chats and meetings.
+- **What I did:** Built 3 pages and 24 visuals on Microsoft's usage reports. One switch changes every chart between posts and replies.
 - **Result:** Inactive teams get a follow-up list with the cause and the next action.
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)** · [See every page](#pages)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html?tour)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, Microsoft 365 usage reports*
 
@@ -52,7 +52,7 @@ flowchart LR
 
 | Page | What it answers | Main visuals |
 |---|---|---|
-| **User Activity** | Who is active, by department and level, and who are the top users? | User status donut · top 10 users · per level · per department, with a **metric selector** (posts, replies, chats, meetings) |
+| **User Activity** | Who is active, by department and level, and who are the top users? | User status donut · top 10 users · per level · per department, with a **metric selector** (posts, replies) |
 | **Teams Activity** | Which teams and channels are active? | Channel status · top 10 most active teams by total engagement |
 | **Report** | Follow-up list | User and team activity tables with root cause and corrective action |
 
@@ -70,17 +70,20 @@ flowchart LR
 - **From insight to action:** root cause and corrective action are recorded next to each low-activity team.
 
 **User experience**
-- **One chart set, every metric:** the metric selector switches posts, replies, chats and meetings without new pages.
+- **One chart set, two metrics:** the metric selector switches between posts and replies without new pages.
 - **Top-10 rankings** make the most and least engaged teams and users obvious at a glance.
 - **Readable trends:** Microsoft's usage reports are reshaped into clear monthly views.
 
 > **In one sentence:** I reshaped raw Microsoft 365 usage logs into an organisation-aware adoption view with one flexible chart set, giving the governance team the evidence to restructure Teams and follow up with each department.
 
-## 🖥️ Interactive prototype
+## 🖥️ Live demo
 
-**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom. Source: [`prototype.html`](prototype.html).
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html)**: the report pages rebuilt in the same places, sizes and colours, with **made-up data**. Use the filters, click a bar or a slice to filter the page, and change pages at the bottom.
 
-<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html"><img src="prototype-user-activity.png" width="95%" alt="User Activity page · interactive prototype"></a><br><sub>User Activity page</sub></p>
+<p align="center">
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html#User%20Activity"><img src="page-user-activity.png" width="49%" alt="User Activity: top ten users, departments and levels"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-activity/prototype.html#Teams%20activity"><img src="page-teams-activity.png" width="49%" alt="Teams activity: most active teams and channel status"></a>
+</p>
 
 ---
 

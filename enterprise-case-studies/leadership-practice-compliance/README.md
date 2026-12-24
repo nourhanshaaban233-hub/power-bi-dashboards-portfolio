@@ -13,7 +13,7 @@ Shows whether leadership committees meet as planned, and whether departments sen
 - **What I did:** Built 8 pages and 112 visuals that compare what was planned with what really happened.
 - **Result:** One dashboard shows which department is late, on what, and by how many days.
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)** · [See every page](#pages)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html?tour)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, Dataverse, SharePoint*
 
@@ -106,11 +106,14 @@ flowchart LR
 
 > **In one sentence:** I turned scattered governance records into a plan-versus-actual compliance engine, presented so committee owners and executives can spot gaps and drill to the evidence in a few clicks.
 
-## 🖥️ Interactive prototype
+## 🖥️ Live demo
 
-**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom. Source: [`prototype.html`](prototype.html).
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html)**: the report pages rebuilt in the same places, sizes and colours, with **made-up data**. Use the filters, click a bar or a slice to filter the page, and change pages at the bottom.
 
-<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html"><img src="prototype-executive-reporting.png" width="95%" alt="Executive Reporting page · interactive prototype"></a><br><sub>Executive Reporting page</sub></p>
+<p align="center">
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html#Committees%20Summary"><img src="page-committees.png" width="49%" alt="Committees Summary: meetings, tasks and invitations"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/leadership-practice-compliance/prototype.html#Executive%20Reporting"><img src="page-reporting.png" width="49%" alt="Executive Reporting: reports by submission status and department"></a>
+</p>
 
 ## Design techniques
 

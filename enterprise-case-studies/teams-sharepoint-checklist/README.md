@@ -13,7 +13,7 @@ Shows how well each department documents and runs its work in Teams and SharePoi
 - **What I did:** Turned the checks into scores, trends and a follow-up list, on 5 pages with 28 visuals.
 - **Result:** Each department sees its score, its gaps, and who fixes them by when.
 
-**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)** · [See every page](#pages)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html?tour)** · [See every page](#pages)
 
 *Power BI, DAX, Power Query, SharePoint lists*
 
@@ -76,11 +76,14 @@ flowchart LR
 
 > **In one sentence:** I turned a manual process-documentation checklist into a fair, sample-based audit score with built-in follow-up, presented so departments and the governance team see progress month by month.
 
-## 🖥️ Interactive prototype
+## 🖥️ Live demo
 
-**[▶ Open the live prototype](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)**: a clickable HTML rebuild of this report with **made-up data**, so you can see how it works in Power BI. Use the slicers, click bars to cross-filter, switch pages at the bottom. Source: [`prototype.html`](prototype.html).
+**[▶ Open the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html)**: the report pages rebuilt in the same places, sizes and colours, with **made-up data**. Use the filters, click a bar or a slice to filter the page, and change pages at the bottom.
 
-<p align="center"><a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html"><img src="prototype-overall.png" width="95%" alt="Overall page · interactive prototype"></a><br><sub>Overall page</sub></p>
+<p align="center">
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html#Overall"><img src="page-overall.png" width="49%" alt="Overall: score per department, per auditor and per month"></a>
+  <a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/enterprise-case-studies/teams-sharepoint-checklist/prototype.html#monthly%20Reports"><img src="page-monthly.png" width="49%" alt="Monthly report: each activity with its status and comment"></a>
+</p>
 
 ---
 

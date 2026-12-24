@@ -2,113 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strategic Projects Portfolio · prototype</title>
-<link rel="stylesheet" href="../_prototype-kit/pbi-kit.css?v=4">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../_prototype-kit/pbi-kit.js?v=4"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects dashboard | Demo</title>
+<meta name="description" content="Clickable demo of a Power BI projects dashboard with seven pages. Sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="../_report-kit/report.css">
+<link rel="stylesheet" href="../_report-kit/tour.css">
 </head>
 <body>
-<script>
-// ───────── Synthetic data (made up, no real records) ─────────
-const R = PBI.rng(42), H = PBI.H;
-const NAMES = ["Patient portal","Tele-consultation","Home care expansion","Lab turnaround","Pharmacy automation","Day-surgery unit","Corporate contracts","Energy saving","Procurement savings","ERP upgrade","HR self-service","Quality accreditation","Clinic scheduling","Digital marketing","Wellness packages","Radiology capacity","Supply-chain visibility","Staff training academy","Data platform","Revenue cycle","Bed management","Patient experience","Cyber security","Paperless records"];
-const CATS = ["Revenue Generating","Cost Saving","Non Revenue Generating"];
-const SUB = {"Revenue Generating":["Service Development","Market Development","Expansion"],"Cost Saving":["Operation efficiency","Cost Saving"],"Non Revenue Generating":["Development process","Development HR","Operation Growth"]};
-const DEPTS = ["Finance","HR","Operations","Marketing","IT","Quality","Clinical Services","Supply Chain"];
-const STAT = ["In Progress","Completed","Not started","Delayed","On Hold"];
-const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const projects = NAMES.map((n, i) => {
-  const category = R.wpick(CATS, [4, 3, 4]);
-  const planned = R.int(30, 95), status = R.wpick(STAT, [10, 3, 2, 4, 1]);
-  const progress = status === "Completed" ? 100 : status === "Not started" ? 0 : Math.max(5, Math.min(98, planned + R.int(-30, 12)));
-  const expected = category === "Non Revenue Generating" ? 0 : R.int(4, 60) * 50000;
-  return { id: i + 1, project: `P${String(i + 1).padStart(2, "0")} · ${n}`, category, subcategory: R.pick(SUB[category]),
-    region: R.pick(["Region A","Region B","Region C"]), bu: "BU " + R.int(1, 6), department: R.pick(DEPTS), entity: R.pick(["Entity A","Entity B","Entity C"]),
-    priority: R.wpick(["Critical","High","Medium","Low"], [2, 4, 4, 2]), status, progress, planned,
-    spi: status === "Completed" || status === "Not started" ? 100 : Math.min(130, Math.round((progress / planned) * 100)), owner: "Owner " + String(R.int(1, 10)).padStart(2, "0"),
-    pmo: "PMO " + R.int(1, 3), expected };
-});
-const revenue = [];
-projects.filter((p) => p.expected).forEach((p) => MONTHS.forEach((m, k) => {
-  const t = Math.round(p.expected / 12), a = k < 10 ? Math.round(t * (0.55 + R() * 0.7)) : 0;
-  revenue.push({ id: p.id, project: p.project, month: m, mi: k, target: t, actual: a, category: p.category, region: p.region, bu: p.bu, department: p.department, priority: p.priority, status: p.status });
-}));
-const milestones = [], tasks = [], updates = [], escalations = [];
-projects.forEach((p) => {
-  const n = R.int(3, 5);
-  for (let k = 1; k <= n; k++) {
-    const mp = Math.max(0, Math.min(100, p.progress + R.int(-25, 25)));
-    milestones.push({ id: p.id, milestone: `M${k} · ${R.pick(["Design","Build","Pilot","Rollout","Handover","Procurement","Training"])}`, progress: mp, status: mp === 100 ? "Done" : R() < 0.2 ? "Delayed" : "In progress", end: `${MONTHS[R.int(0, 11)]} 2026` });
-    for (let t = 1; t <= R.int(2, 4); t++) tasks.push({ id: p.id, task: `T${k}.${t} · ${R.pick(["Requirements","Vendor review","Configuration","Testing","Go-live","Data migration","Sign-off"])}`, owner: p.owner, progress: Math.max(0, Math.min(100, mp + R.int(-20, 20))), delayed: R() < 0.15 });
-  }
-  for (let u = 0; u < R.int(1, 4); u++) updates.push({ id: p.id, project: p.project, month: MONTHS[R.int(5, 10)], text: R.pick(["Vendor contract signed","Pilot started in two clinics","Integration testing in progress","Training plan approved","Scope change submitted","Go-live date confirmed"]), department: p.department, region: p.region, category: p.category, status: p.status, priority: p.priority, bu: p.bu });
-  if (p.status === "Delayed" || R() < 0.2) escalations.push({ id: p.id, project: p.project, issue: R.pick(["Budget approval pending","Vendor delay","Resource shortage","Dependency on IT release"]), state: R.pick(["Open","Open","Resolved"]), department: p.department, region: p.region, category: p.category, status: p.status, priority: p.priority, bu: p.bu });
-});
-const STATUSCOLOR = { "In Progress": "#2C62A0", Completed: "#4C8A2B", "Not started": "#7A8BA0", Delayed: "#E07A5F", "On Hold": "#C98A0B" };
-const ids = (c) => new Set(c.t("projects").map((p) => p.id));
-const projTable = (rows) => ({ columns: ["Project", "Category", "Department", "Status", "Progress", "SPI"], rows: rows.map((p) => ({ key: p.id, cells: [p.project, p.category, p.department, H.pill(p.status, STATUSCOLOR[p.status]), H.bar(p.progress) + ` ${p.progress}%`, p.spi + "%"] })) });
-
-PBI.report({
-  title: "Strategic Projects Portfolio",
-  subtitle: "Projects · value · delivery · ownership",
-  data: { projects, revenue, updates, escalations },
-  slicers: [
-    { table: "projects", field: "category", label: "Category" }, { table: "projects", field: "region", label: "Region" },
-    { table: "projects", field: "bu", label: "Business unit" }, { table: "projects", field: "department", label: "Department" },
-    { table: "projects", field: "priority", label: "Priority" }, { table: "projects", field: "status", label: "Status" },
-  ],
-  pages: [
-    { name: "Projects Summary", visuals: [
-      { type: "card", title: "Projects", x: 0, y: 0, w: 2, h: 1, data: (c) => ({ value: c.t("projects").length, sub: "in the current filter" }) },
-      { type: "card", title: "Escalations", x: 2, y: 0, w: 2, h: 1, data: (c) => ({ value: c.t("escalations").filter((e) => e.state === "Open").length, sub: "open" }) },
-      { type: "card", title: "Updates", x: 4, y: 0, w: 2, h: 1, data: (c) => ({ value: c.t("updates").length, sub: "this period" }) },
-      { type: "card", title: "Expected value", x: 6, y: 0, w: 2, h: 1, data: (c) => ({ value: H.money(H.agg(c.t("projects"), "expected", "sum")), sub: "revenue + savings" }) },
-      { type: "gauge", title: "% Actual progress", x: 8, y: 0, w: 2, h: 2, sub: "average", data: (c) => ({ value: H.agg(c.t("projects"), "progress", "avg") }) },
-      { type: "gauge", title: "% SPI", x: 10, y: 0, w: 2, h: 2, sub: "actual ÷ planned", good: 95, warn: 80, data: (c) => ({ value: H.agg(c.t("projects"), "spi", "avg") }) },
-      { type: "bar", title: "Projects by status", field: "status", x: 0, y: 1, w: 4, h: 3, data: (c) => H.group(c.t("projects"), "status") },
-      { type: "column", title: "Projects by category", field: "category", color: 1, x: 4, y: 1, w: 4, h: 3, data: (c) => H.group(c.t("projects"), "category") },
-      { type: "bar", title: "Avg completion by priority", field: "priority", color: 3, x: 8, y: 2, w: 4, h: 2, data: (c) => H.group(c.t("projects"), "priority", "progress", "avg", ["Critical","High","Medium","Low"]) },
-      { type: "table", title: "Project list · click a row for the profile", search: true, drill: "Project Profile", x: 0, y: 4, w: 12, h: 5, data: (c) => projTable(c.t("projects")) },
-    ]},
-    { name: "Revenue & Cost Saving", visuals: [
-      { type: "card", title: "Target (YTD)", x: 0, y: 0, w: 3, h: 1, data: (c) => { const s = ids(c); return { value: H.money(H.agg(c.t("revenue").filter((r) => s.has(r.id) && r.mi < 10), "target", "sum")), sub: "Jan–Oct" }; } },
-      { type: "card", title: "Actual (YTD)", x: 3, y: 0, w: 3, h: 1, data: (c) => { const s = ids(c); return { value: H.money(H.agg(c.t("revenue").filter((r) => s.has(r.id)), "actual", "sum")), sub: "Jan–Oct" }; } },
-      { type: "card", title: "Achievement", x: 6, y: 0, w: 3, h: 1, data: (c) => { const s = ids(c), r = c.t("revenue").filter((x) => s.has(x.id) && x.mi < 10); const t = H.agg(r, "target", "sum"); return { value: t ? H.pct((H.agg(r, "actual", "sum") / t) * 100) : "–", sub: "actual ÷ target" }; } },
-      { type: "gauge", title: "AVG SPI% (value projects)", x: 9, y: 0, w: 3, h: 2, good: 95, warn: 80, data: (c) => ({ value: H.agg(c.t("projects").filter((p) => p.expected), "spi", "avg") }) },
-      { type: "line", title: "Target vs actual by month", x: 0, y: 1, w: 9, h: 3, data: (c) => { const s = ids(c), r = c.t("revenue").filter((x) => s.has(x.id)); return { labels: MONTHS, datasets: [{ label: "Target", data: MONTHS.map((m) => H.agg(r.filter((x) => x.month === m), "target", "sum")) }, { label: "Actual", data: MONTHS.map((m, k) => (k < 10 ? H.agg(r.filter((x) => x.month === m), "actual", "sum") : null)) }] }; } },
-      { type: "bar", title: "Expected value by region", field: "region", color: 2, x: 9, y: 2, w: 3, h: 2, data: (c) => H.group(c.t("projects").filter((p) => p.expected), "region", "expected", "sum") },
-      { type: "bar", title: "Expected value by sub-category", field: "subcategory", color: 1, x: 0, y: 4, w: 5, h: 3, data: (c) => H.group(c.t("projects").filter((p) => p.expected), "subcategory", "expected", "sum") },
-      { type: "table", title: "Value projects", drill: "Project Profile", x: 5, y: 4, w: 7, h: 3, data: (c) => ({ columns: ["Project", "Category", "Expected", "SPI"], rows: c.t("projects").filter((p) => p.expected).sort((a, b) => b.expected - a.expected).map((p) => ({ key: p.id, cells: [p.project, p.category, H.money(p.expected), p.spi + "%"] })) }) },
-    ]},
-    { name: "Non Revenue Projects", visuals: [
-      { type: "card", title: "Enabling projects", x: 0, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("projects").filter((p) => !p.expected).length }) },
-      { type: "gauge", title: "Average completion", x: 3, y: 0, w: 3, h: 2, data: (c) => ({ value: H.agg(c.t("projects").filter((p) => !p.expected), "progress", "avg") }) },
-      { type: "doughnut", title: "Status", field: "status", x: 6, y: 0, w: 6, h: 2, data: (c) => H.group(c.t("projects").filter((p) => !p.expected), "status") },
-      { type: "bar", title: "Average completion by department", field: "department", x: 0, y: 2, w: 6, h: 3, data: (c) => H.group(c.t("projects").filter((p) => !p.expected), "department", "progress", "avg") },
-      { type: "column", title: "Average completion by region", field: "region", color: 3, x: 6, y: 2, w: 6, h: 3, data: (c) => H.group(c.t("projects").filter((p) => !p.expected), "region", "progress", "avg") },
-      { type: "table", title: "Project list", drill: "Project Profile", x: 0, y: 5, w: 12, h: 4, data: (c) => projTable(c.t("projects").filter((p) => !p.expected)) },
-    ]},
-    { name: "Assignee & SMO/PMO", visuals: [
-      { type: "bar", title: "Workload by owner (projects)", field: "owner", x: 0, y: 0, w: 6, h: 4, data: (c) => H.group(c.t("projects"), "owner") },
-      { type: "bar", title: "Average SPI by owner", field: "owner", color: 4, x: 6, y: 0, w: 6, h: 4, data: (c) => H.group(c.t("projects"), "owner", "spi", "avg") },
-      { type: "table", title: "Owners", x: 0, y: 4, w: 12, h: 4, data: (c) => { const g = {}; c.t("projects").forEach((p) => { (g[p.owner] = g[p.owner] || []).push(p); }); return { columns: ["Owner", "PMO", "Projects", "Avg progress", "Avg SPI", "Delayed"], rows: Object.entries(g).sort().map(([o, ps]) => ({ key: o, cells: [o, ps[0].pmo, ps.length, H.bar(H.agg(ps, "progress", "avg")) + " " + H.pct(H.agg(ps, "progress", "avg")), H.pct(H.agg(ps, "spi", "avg")), ps.filter((p) => p.status === "Delayed").length] })) }; } },
-    ]},
-    { name: "Updates & Escalations", visuals: [
-      { type: "table", title: "Monthly updates", x: 0, y: 0, w: 7, h: 6, data: (c) => ({ columns: ["Month", "Project", "Update"], rows: c.t("updates").map((u) => ({ key: u.id, cells: [u.month, u.project, u.text] })) }) },
-      { type: "table", title: "Escalations · needed intervention", x: 7, y: 0, w: 5, h: 6, data: (c) => ({ columns: ["Project", "Issue", "State"], rows: c.t("escalations").map((e) => ({ key: e.id, cells: [e.project, e.issue, H.pill(e.state, e.state === "Open" ? "#E07A5F" : "#4C8A2B")] })) }) },
-    ]},
-    { name: "Project Profile", drill: true, back: "Projects Summary", defaultKey: () => 1, visuals: [
-      { type: "text", title: "Project", x: 0, y: 0, w: 6, h: 2, data: (c) => { const p = projects.find((x) => x.id === c.selected); const v = p.progress - p.planned; return { html: `<b style="font-size:18px">${p.project}</b><br>${p.category} · ${p.subcategory} · ${p.department} · ${p.region} · ${p.bu}<br>Owner: ${p.owner} · Priority: ${p.priority} · ${H.pill(p.status, STATUSCOLOR[p.status])}<br><br><b>Achievement summary:</b> ${v >= 0 ? `Ahead of plan by ${v} points.` : `Behind plan by ${-v} points: progress ${p.progress}% vs planned ${p.planned}%.`} SPI ${p.spi}% ${p.spi >= 95 ? "(on track)" : p.spi >= 80 ? "(watch)" : "(at risk)"}.` }; } },
-      { type: "gauge", title: "% Actual progress", x: 6, y: 0, w: 3, h: 2, data: (c) => ({ value: projects.find((x) => x.id === c.selected).progress }) },
-      { type: "gauge", title: "SPI", x: 9, y: 0, w: 3, h: 2, good: 95, warn: 80, data: (c) => ({ value: projects.find((x) => x.id === c.selected).spi }) },
-      { type: "table", title: "Milestones", x: 0, y: 2, w: 6, h: 3, data: (c) => ({ columns: ["Milestone", "Baseline end", "Progress", "Status"], rows: milestones.filter((m) => m.id === c.selected).map((m) => ({ key: m.milestone, cells: [m.milestone, m.end, H.bar(m.progress) + ` ${m.progress}%`, H.pill(m.status, m.status === "Done" ? "#4C8A2B" : m.status === "Delayed" ? "#E07A5F" : "#2C62A0")] })) }) },
-      { type: "table", title: "Tasks", x: 6, y: 2, w: 6, h: 3, data: (c) => ({ columns: ["Task", "Owner", "Progress", ""], rows: tasks.filter((t) => t.id === c.selected).map((t) => ({ key: t.task, cells: [t.task, t.owner, `${t.progress}%`, t.delayed ? H.pill("Delayed", "#E07A5F") : ""] })) }) },
-      { type: "line", title: "Revenue · target vs actual", x: 0, y: 5, w: 7, h: 3, data: (c) => { const r = revenue.filter((x) => x.id === c.selected); return r.length ? { labels: MONTHS, datasets: [{ label: "Target", data: r.map((x) => x.target) }, { label: "Actual", data: r.map((x) => (x.mi < 10 ? x.actual : null)) }] } : { labels: ["Non-revenue project"], datasets: [{ label: "–", data: [0] }] }; } },
-      { type: "table", title: "Updates", x: 7, y: 5, w: 5, h: 3, data: (c) => ({ columns: ["Month", "Update"], rows: updates.filter((u) => u.id === c.selected).map((u) => ({ key: u.text, cells: [u.month, u.text] })) }) },
-    ]},
-  ],
-});
-</script>
+<script src="../_report-kit/report.js"></script>
+<script src="report-pages.js"></script>
+<script src="../_report-kit/tour.js"></script>
+<script src="../_report-kit/tour-report.js"></script>
+<script src="tour-steps.js"></script>
 </body>
 </html>

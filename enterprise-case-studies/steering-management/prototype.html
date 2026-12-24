@@ -2,51 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Steering Management · prototype</title>
-<link rel="stylesheet" href="../_prototype-kit/pbi-kit.css?v=4">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="../_prototype-kit/pbi-kit.js?v=4"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steering management | Demo</title>
+<meta name="description" content="Clickable demo of a steering topics dashboard. Sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="../_report-kit/report.css">
+<link rel="stylesheet" href="../_report-kit/tour.css">
 </head>
 <body>
-<script>
-// ───────── Synthetic data (made up, no real records) ─────────
-const R = PBI.rng(11), H = PBI.H;
-const DEPTS = ["Finance","HR","Operations","Marketing","IT","Quality","Clinical Services"];
-const MONTHS = ["Jun","Jul","Aug","Sep","Oct","Nov"];
-const TOPICS = ["New outpatient wing opening","Insurance contract renewals","Nurse staffing gap","ERP go-live readiness","Patient waiting time","Cost of supplies","Digital front door","Accreditation survey prep","Referral network growth","Data platform rollout","Energy cost reduction","Day-surgery expansion","Call-centre service level","Clinical pathway redesign"];
-const topics = TOPICS.map((t, i) => ({ id: i + 1, topic: t, category: R.pick(["Growth","Operations","People","Technology","Quality"]), department: R.pick(DEPTS), bu: "BU " + R.int(1, 5), priority: R.wpick(["Critical","High","Medium","Low"], [2, 4, 4, 2]), discussion: R.wpick(["Open","In discussion","Closed"], [3, 4, 2]), month: R.pick(MONTHS), owner: "Owner " + String(R.int(1, 8)).padStart(2, "0"),
-  latest: R.pick(["Vendor shortlist agreed","Budget approved, hiring started","Pilot results presented","Risk escalated to CEO office","Waiting for regulatory feedback","Plan revised after review"]), next: R.pick(["Sign contract","Finalise go-live checklist","Present options to committee","Close open risks","Confirm budget","Start rollout"]) }));
-const tasks = [];
-topics.forEach((t) => { for (let k = 0; k < R.int(2, 5); k++) tasks.push({ id: t.id, topic: t.topic, department: t.department, priority: t.priority, bu: t.bu, category: t.category, task: R.pick(["Draft proposal","Collect data","Vendor meeting","Prepare board paper","Run pilot","Update risk log"]), owner: "Owner " + String(R.int(1, 8)).padStart(2, "0"), status: R.wpick(["On track","At risk","Delayed","Done"], [5, 2, 2, 3]), deadline: R.pick(["15 Oct","30 Oct","15 Nov","30 Nov","15 Dec"]) }); });
-const TC = { "On track": "#2C62A0", "At risk": "#C98A0B", Delayed: "#E07A5F", Done: "#4C8A2B", Open: "#2C62A0", "In discussion": "#5A48C2", Closed: "#4C8A2B" };
-
-PBI.report({
-  title: "Steering Management",
-  subtitle: "Topics · updates · tasks · risks",
-  data: { topics, tasks },
-  slicers: [ { table: "topics", field: "department", label: "Department" }, { table: "topics", field: "category", label: "Category" }, { table: "topics", field: "priority", label: "Priority" }, { table: "topics", field: "bu", label: "Business unit" } ],
-  pages: [
-    { name: "Summary", visuals: [
-      { type: "card", title: "Topics", x: 0, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("topics").length }) },
-      { type: "card", title: "Updates / tasks", x: 3, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("tasks").length }) },
-      { type: "card", title: "Closed topics", x: 6, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("topics").filter((t) => t.discussion === "Closed").length }) },
-      { type: "card", title: "Tasks at risk or delayed", x: 9, y: 0, w: 3, h: 1, data: (c) => ({ value: c.t("tasks").filter((t) => t.status === "At risk" || t.status === "Delayed").length }) },
-      { type: "doughnut", title: "Discussion status", field: "discussion", x: 0, y: 1, w: 4, h: 3, data: (c) => H.group(c.t("topics"), "discussion") },
-      { type: "doughnut", title: "Task status", field: "status", x: 4, y: 1, w: 4, h: 3, data: (c) => H.group(c.t("tasks"), "status") },
-      { type: "bar", title: "Topics by department", field: "department", x: 8, y: 1, w: 4, h: 3, data: (c) => H.group(c.t("topics"), "department") },
-      { type: "table", title: "⚠️ High / critical topics with delayed or at-risk tasks", x: 0, y: 4, w: 12, h: 4, data: (c) => { const rows = []; c.t("topics").filter((t) => t.priority === "Critical" || t.priority === "High").forEach((t) => { const bad = c.t("tasks").filter((k) => k.id === t.id && (k.status === "Delayed" || k.status === "At risk")); if (bad.length) rows.push({ key: t.id, cells: [t.topic, t.priority, t.department, bad.map((b) => H.pill(b.status, TC[b.status]) + " " + b.task).join("<br>"), t.next] }); }); return { columns: ["Topic", "Priority", "Department", "Problem tasks", "Next focus"], rows }; } },
-    ]},
-    { name: "Main Report", visuals: [
-      { type: "table", title: "Steering topics · latest update per topic", search: true, x: 0, y: 0, w: 12, h: 8, data: (c) => ({ columns: ["Topic", "Category", "Department", "Priority", "Status", "Latest update", "Next focus", "Tasks"], rows: c.t("topics").map((t) => { const ks = c.t("tasks").filter((k) => k.id === t.id); return { key: t.id, cells: [t.topic, t.category, t.department, t.priority, H.pill(t.discussion, TC[t.discussion]), t.latest, t.next, `${ks.filter((k) => k.status === "Done").length}/${ks.length} done`] }; }) }) },
-    ]},
-    { name: "Assignee Report", visuals: [
-      { type: "bar", title: "Open tasks by owner", field: "owner", x: 0, y: 0, w: 5, h: 4, data: (c) => H.group(c.t("tasks").filter((k) => k.status !== "Done"), "owner") },
-      { type: "table", title: "Assigned topics & tasks with last update", search: true, x: 5, y: 0, w: 7, h: 8, data: (c) => ({ columns: ["Owner", "Topic", "Task", "Deadline", "Status"], rows: c.t("tasks").sort((a, b) => a.owner.localeCompare(b.owner)).map((k, i) => ({ key: i, cells: [k.owner, k.topic, k.task, k.deadline, H.pill(k.status, TC[k.status])] })) }) },
-      { type: "column", title: "Task status by owner", stacked: true, x: 0, y: 4, w: 5, h: 4, data: (c) => { const owners = [...new Set(c.t("tasks").map((k) => k.owner))].sort(); return { labels: owners, datasets: ["Done","On track","At risk","Delayed"].map((s) => ({ label: s, data: owners.map((o) => c.t("tasks").filter((k) => k.owner === o && k.status === s).length), backgroundColor: TC[s] })) }; } },
-    ]},
-  ],
-});
-</script>
+<script src="../_report-kit/report.js"></script>
+<script src="report-pages.js"></script>
+<script src="../_report-kit/tour.js"></script>
+<script src="../_report-kit/tour-report.js"></script>
+<script src="tour-steps.js"></script>
 </body>
 </html>
