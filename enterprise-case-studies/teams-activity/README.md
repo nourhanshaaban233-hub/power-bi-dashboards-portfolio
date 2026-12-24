@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Active people, teams and channels, by department. Dashboard with active users, top ten users and activity per department. Made-up data. 3 report pages. 24 visuals.">
+  <img src="overview-light.svg" width="480" alt="Active people, teams and channels, by department. Dashboard with the number of teams, average messages, the ten most active teams and channel status. Made-up data. 3 report pages. 24 visuals.">
 </picture>
 </p>
 

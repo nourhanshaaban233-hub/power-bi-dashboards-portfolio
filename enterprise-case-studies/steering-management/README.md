@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Steering committee topics, tasks and risks in one view. Dashboard with topic and task status rings and topics by department. Made-up data. 4 report pages. 58 visuals.">
+  <img src="overview-light.svg" width="480" alt="Steering committee topics, tasks and risks in one view. Dashboard with topics and tasks by sector and rings for discussion and task status. Made-up data. 4 report pages. 58 visuals.">
 </picture>
 </p>
 

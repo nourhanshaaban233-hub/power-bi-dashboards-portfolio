@@ -3,7 +3,7 @@
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="overview-dark.svg">
-  <img src="overview-light.svg" width="480" alt="Meetings held, reports sent on time, reviews done. Dashboard with reports submitted by month and a compliance gauge. Made-up data. 8 report pages. 112 visuals.">
+  <img src="overview-light.svg" width="480" alt="Meetings held, reports sent on time, reviews done. Dashboard with reports by submission status and a list of the reports. Made-up data. 8 report pages. 112 visuals.">
 </picture>
 </p>
 
