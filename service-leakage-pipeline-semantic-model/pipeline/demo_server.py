@@ -32,7 +32,7 @@ fail_next = "--fail-once" in sys.argv
 
 def line(rng: random.Random, day: dt.date, visit: int, location: str, kind: str) -> dict:
     """One invented service line, with the extra columns (patient, phone ...) the real export also has."""
-    status = rng.choices(["Completed", "Leaked", "Ordered", "Duplicated"], [78, 14, 6, 2])[0]
+    status = rng.choices(["Completed", "Leaked", "Ordered", "Duplicated", "Deleted", "Service Done"], [76, 13, 6, 2, 2, 1])[0]
     reason = rng.choice(REASONS) if status == "Leaked" and rng.random() > 0.05 else None
     if status == "Completed" and rng.random() < 0.05:
         reason = f"Service Done (Visit {visit - 1})"

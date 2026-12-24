@@ -13,7 +13,7 @@ A doctor orders a lab test or a scan, and the patient never completes it. This p
 - **What I did:** Built a daily job that loads 230,000+ rows a month into SQL Server, and a Power BI model with 99 measures that links them to billing.
 - **Result:** One trusted view of every missed service. The totals match the billing system within 0.03% overall.
 
-**[See the Python code](pipeline/README.md)** · **[Browse the 99 measures](measure-catalogue.md)** · **[Read the DAX code](semantic-model/leakage-measures.tmdl)** · [How it was checked](#validation)
+**[Technical guide](TECHNICAL.md)** · **[See the Python code](pipeline/README.md)** · **[Browse the 99 measures](measure-catalogue.md)** · **[Read the DAX code](semantic-model/leakage-measures.tmdl)** · [How it was checked](#validation)
 
 *Python, SQL Server, Power BI, DAX*
 
@@ -27,7 +27,7 @@ A doctor orders a lab test or a scan, and the patient never completes it. This p
 - **Scope:** 8 hospital and on-site clinic business units
 - **Volume & cadence:** 230K+ rows a month, refreshed daily (month to date)
 - **Model:** Leakage fact + reason, episode and BU dimensions, joined to the shared enterprise billing model
-- **Measures:** 99 DAX measures in 10 display folders, each service and visit measure in 3 scopes
+- **Measures:** 99 DAX measures in 10 display folders, each service and visit measure in 3 scopes. [Version 2](#version-2-new-statuses-and-one-calendar) rebuilds the 19 core ones
 - **Validation:** Matched the source dashboard per BU; reconciled with billing to a 0.03% overall gap (±1% per BU and visit type, one small group at −2.3%)
 
 ## End-to-end architecture
@@ -85,6 +85,8 @@ flowchart LR
 ```
 
 ## The data model
+
+This is version 1, with the 99 measures. The links of version 2 are in the [technical guide](TECHNICAL.md#1-model).
 
 ```mermaid
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
@@ -201,9 +203,9 @@ A visit billed by a clinic doctor and a lab doctor counts under **both**, so doc
 %%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
 flowchart TB
     L[Service line] --> S{status}
-    S -->|Completed + reason ≠ Service Done| C[✅ Completed<br/>in Total]
-    S -->|Completed + reason = Service Done| SD[↪ Service Done<br/>own card · not in Total<br/>counted where it was done]
-    S -->|Leaked| LK[❌ Leaked<br/>in Total]
+    S -->|Completed + reason ≠ Service Done<br/>or a status with MRI| C[✅ Completed<br/>in Total]
+    S -->|Completed + reason = Service Done<br/>or status Service Done| SD[↪ Service Done<br/>own card · not in Total<br/>counted where it was done]
+    S -->|Leaked or Deleted| LK[❌ Leaked<br/>in Total]
     S -->|Ordered| OR[⏳ Ordered<br/>in Total]
     S -->|Duplicated| DU[⧉ Duplicated<br/>own card · not in Total]
     classDef c0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
@@ -226,6 +228,42 @@ flowchart TB
 - **A visit is one `visit_id` inside one business unit** (IDs are only unique per BU), classed from its lines: all completed, all leaked, all ordered, or **partial**.
 - **Three scopes** for every service and visit measure: **All**, **Excl. Ambulatory** (doctor-ordered OPD lines) and **Ambulatory Only** (walk-in lab and imaging). A check card enforces `All − Excl − Ambulatory = 0`.
 - **Group total:** a line shared by several BUs appears in each BU's export. Per BU every copy counts (as in the source dashboard); for one group figure, `is_primary` counts each line once.
+
+## Version 2: new statuses and one calendar
+
+In November 2026 the source system added new statuses, so I rebuilt the core of the model. The rules in the diagram above are the new ones.
+
+| | Version 1 | Version 2 | Why |
+|---|---|---|---|
+| **Statuses** | 4 | 7 | Deleted counts as leaked, Service Done has its own status, MRI at a sister hospital counts as completed |
+| **Measures** | 99, with 11 hidden helpers | 19 core measures, no helpers | Each measure can be read and checked alone |
+| **Calendar** | Only the leakage date slicer | The shared calendar works too | One date slicer for the whole report |
+| **How it is written** | From the measure catalogue | By a Python script from one list of rules | A new rule is one line, and all measures follow |
+| **Check** | Compared with the source and with billing | Also DAX against SQL, for each unit | A difference shows where the problem is |
+
+The 0.03% result is from version 1.
+
+```mermaid
+%%{init: {'theme':'base','flowchart':{'curve':'basis','htmlLabels':true},'themeVariables':{'fontSize':'14px','primaryColor':'#D7F2EE','primaryBorderColor':'#0A7D70','primaryTextColor':'#053B35','secondaryColor':'#E4E1FA','secondaryBorderColor':'#5A48C2','secondaryTextColor':'#2A1F72','tertiaryColor':'#FDF1D2','tertiaryBorderColor':'#C98A0B','tertiaryTextColor':'#5C3E00','lineColor':'#7A8BA0','clusterBkg':'#F4F7FB','clusterBorder':'#B8C4D6','edgeLabelBackground':'#FFFFFF','actorBkg':'#D7F2EE','actorBorder':'#0A7D70','actorTextColor':'#053B35','signalColor':'#5A6B80','noteBkgColor':'#FDF1D2','noteBorderColor':'#C98A0B','labelBoxBkgColor':'#E4E1FA','cScale0':'#0A7D70','cScale1':'#5A48C2','cScale2':'#E07A5F','cScale3':'#2C62A0','cScale4':'#C98A0B','cScale5':'#C2477D','cScale6':'#4C8A2B','cScale7':'#0E9AA7','cScaleLabel0':'#ffffff','cScaleLabel1':'#ffffff','cScaleLabel2':'#ffffff','cScaleLabel3':'#ffffff','cScaleLabel4':'#ffffff','cScaleLabel5':'#ffffff','cScaleLabel6':'#ffffff','cScaleLabel7':'#ffffff'}}}%%
+flowchart LR
+    A["<b>Rules</b><br/>One list of<br/>status rules"]
+    B["<b>Python script</b><br/>Builds each<br/>measure"]
+    D["<b>TMDL file</b><br/>19 measures<br/>6 relationships"]
+    E["<b>Power BI</b><br/>TMDL view<br/>Apply"]
+    F["<b>Checks</b><br/>DAX and SQL give<br/>the same numbers"]
+    A --> B --> D --> E --> F
+    F -->|a rule changes| A
+    classDef k0 fill:#D7F2EE,stroke:#0A7D70,stroke-width:1.5px,color:#053B35
+    class A k0
+    classDef k2 fill:#E4E1FA,stroke:#5A48C2,stroke-width:1.5px,color:#2A1F72
+    class B k2
+    classDef k3 fill:#DCEBFB,stroke:#2C62A0,stroke-width:1.5px,color:#12345C
+    class F k3
+    classDef k4 fill:#E2F4D8,stroke:#4C8A2B,stroke-width:1.5px,color:#24451A
+    class D,E k4
+```
+
+**[How it works, step by step](TECHNICAL.md)** · [Measures and links](semantic-model/leakage-model-v2.tmdl) · [Tables and Power Query](semantic-model/leakage-tables.tmdl) · [Checks](semantic-model/checks)
 
 ## Measure catalogue (99)
 
@@ -279,8 +317,9 @@ flowchart LR
 | Problem | Fix |
 |---|---|
 | A new measure named `Total Visits` clashed with an existing measure in the shared model. Measure names are unique across a composite model, so references silently resolved to the *other* measure (blank values, negative partial visits, % above 100) | Renamed to `Total Leakage Visits`; check new names against the shared model first |
-| A date slicer on the shared date table filters billing and switches the doctor logic on everywhere | Leakage pages use only the slicer on `FactServiceLeakage[service_date]` |
+| A date slicer on the shared date table filters billing and switches the doctor logic on everywhere | Version 1: leakage pages use only the slicer on `FactServiceLeakage[service_date]`. Version 2: the test ignores the calendar, so both slicers give the same total |
 | Visit IDs repeat across BUs | Every visit measure summarises by `business_unit` + `visit_id` |
+| The source adds a new status with no notice | The daily job warns about unknown statuses, and the rule is added in one place |
 | Raw reasons embed visit numbers | Cleaned reason dimension; reports use `reason_name`, never the raw column |
 
 ## Formats

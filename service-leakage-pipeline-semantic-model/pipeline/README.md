@@ -6,7 +6,7 @@ This is the code that loads the service leakage data every morning. It signs in 
 - **What I did:** Built a job that runs by itself, refuses bad data and explains every problem in plain words.
 - **Result:** Fresh data every day, no duplicate rows, and good data is never replaced by an empty file.
 
-**[Main script](load_to_sql.py)** · **[Database tables](schema.sql)** · **[Try it with made-up data](#try-it-on-your-computer)**
+**[Main script](load_to_sql.py)** · **[Technical guide](../TECHNICAL.md)** · **[Database tables](schema.sql)** · **[Try it with made-up data](#try-it-on-your-computer)**
 
 *Python, pandas, SQL Server, Teams, Windows Task Scheduler*
 
@@ -49,6 +49,7 @@ flowchart LR
 | A new business unit or reason appears | Adds it by itself, and asks in Teams if it needs a code |
 | The export contains patient names and phones | Cuts the file to 11 columns at once and deletes it after reading |
 | A column is renamed | Stops and lists the column names it found |
+| The source adds a new status | Loads it, and warns in the log that a rule is missing |
 
 ## Files
 
@@ -64,6 +65,7 @@ flowchart LR
 | [`run_leakage_job.bat`](run_leakage_job.bat) · [`register_task.ps1`](register_task.ps1) | Run it every day at 08:00 |
 | [`demo_server.py`](demo_server.py) | A pretend tracking system with made-up data |
 | [`preview_report.py`](preview_report.py) | Sends a sample report card |
+| [`test_queries.sql`](test_queries.sql) | Checks the tables after a run: keys, reasons, copies, speed |
 
 ## Try it on your computer
 

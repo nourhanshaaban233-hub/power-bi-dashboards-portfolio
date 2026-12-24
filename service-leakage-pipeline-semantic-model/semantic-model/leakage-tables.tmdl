@@ -1,0 +1,189 @@
+createOrReplace
+
+	/// One row for each ordered service.
+	table FactServiceLeakage
+
+		column leakage_id
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: leakage_id
+
+		column visit_id
+			dataType: string
+			sourceColumn: visit_id
+
+		column visit_date
+			dataType: dateTime
+			formatString: Short Date
+			sourceColumn: visit_date
+
+		column visit_time
+			dataType: dateTime
+			formatString: Long Time
+			sourceColumn: visit_time
+
+		column service_date
+			dataType: dateTime
+			formatString: Short Date
+			sourceColumn: service_date
+
+		column service_time
+			dataType: dateTime
+			formatString: Long Time
+			sourceColumn: service_time
+
+		column status
+			dataType: string
+			sourceColumn: status
+
+		column reason_key
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: reason_key
+
+		column classification
+			dataType: string
+			sourceColumn: classification
+
+		column location
+			dataType: string
+			sourceColumn: location
+
+		column business_unit
+			dataType: string
+			sourceColumn: business_unit
+
+		column business_unit_id
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: business_unit_id
+
+		column is_primary
+			dataType: boolean
+			sourceColumn: is_primary
+
+		column episode_key
+			dataType: string
+			sourceColumn: episode_key
+
+		column run_id
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: run_id
+
+		column FormattedDate
+			dataType: string
+			sourceColumn: FormattedDate
+
+		partition FactServiceLeakage = m
+			mode: import
+			source =
+					let
+					    Source        = Sql.Database("SQL-SERVER", "LeakageDB"),
+					    Rows          = Source{[Schema = "leak", Item = "leakage_service"]}[Data],
+					    FormattedDate = Table.AddColumn(Rows, "FormattedDate",
+					        each Text.From(Date.Month([service_date])) & "/" & Text.From(Date.Day([service_date])) & "/" & Text.From(Date.Year([service_date])), type text)
+					in
+					    FormattedDate
+
+	/// Cleaned reasons. Key -1 = Not specified.
+	table DimLeakageReason
+
+		column reason_key
+			dataType: int64
+			summarizeBy: none
+			isKey
+			sourceColumn: reason_key
+
+		column reason_name
+			dataType: string
+			sourceColumn: reason_name
+
+		column reason_group
+			dataType: string
+			sourceColumn: reason_group
+
+		partition DimLeakageReason = m
+			mode: import
+			source =
+					let
+					    Source = Sql.Database("SQL-SERVER", "LeakageDB"),
+					    Rows   = Source{[Schema = "leak", Item = "leakage_reason"]}[Data]
+					in
+					    Rows
+
+	/// Business unit and the prefix of its episode keys.
+	table DimBuPrefixMap
+
+		column location_name
+			dataType: string
+			isKey
+			sourceColumn: location_name
+
+		column bu_prefix
+			dataType: string
+			sourceColumn: bu_prefix
+
+		column note
+			dataType: string
+			sourceColumn: note
+
+		partition DimBuPrefixMap = m
+			mode: import
+			source =
+					let
+					    Source = Sql.Database("SQL-SERVER", "LeakageDB"),
+					    Rows   = Source{[Schema = "leak", Item = "bu_prefix_map"]}[Data]
+					in
+					    Rows
+
+	/// Bridge between leakage and billing: one row for each episode key.
+	table DimServiceEpisodes
+
+		column episode_key
+			dataType: string
+			isKey
+			sourceColumn: episode_key
+
+		partition DimServiceEpisodes = m
+			mode: import
+			source =
+					let
+					    Source   = FactServiceLeakage,
+					    Keys     = Table.SelectColumns(Source, {"episode_key"}),
+					    NoBlank  = Table.SelectRows(Keys, each [episode_key] <> null and [episode_key] <> ""),
+					    Distinct = Table.Distinct(NoBlank)
+					in
+					    Distinct
+
+	/// One row for each service date. Bridge between the shared calendar and leakage.
+	table 'DimDate - LeakageServiceDate'
+
+		column service_date
+			dataType: dateTime
+			formatString: Short Date
+			sourceColumn: service_date
+
+		column FormattedDate
+			dataType: string
+			sortByColumn: service_date
+			sourceColumn: FormattedDate
+
+		column DateKey
+			dataType: int64
+			summarizeBy: none
+			sourceColumn: DateKey
+
+		partition 'DimDate - LeakageServiceDate' = m
+			mode: import
+			source =
+					let
+					    Source   = FactServiceLeakage,
+					    Dates    = Table.SelectColumns(Source, {"service_date", "FormattedDate"}),
+					    NotNull  = Table.SelectRows(Dates, each [service_date] <> null),
+					    Distinct = Table.Distinct(NotNull),
+					    Typed    = Table.TransformColumnTypes(Distinct, {{"service_date", type date}, {"FormattedDate", type text}}),
+					    DateKey  = Table.AddColumn(Typed, "DateKey",
+					        each Date.Year([service_date]) * 10000 + Date.Month([service_date]) * 100 + Date.Day([service_date]), Int64.Type)
+					in
+					    DateKey

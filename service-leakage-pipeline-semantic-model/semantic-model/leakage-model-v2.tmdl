@@ -1,0 +1,408 @@
+createOrReplace
+
+	ref table FactServiceLeakage
+
+		/// Services the patient completed in this visit (Service Done left out; an MRI done at a sister hospital counts). Follows doctor / account / service filters.
+		measure 'Completed Services' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done", TREATAS ( episodes, FactServiceLeakage[episode_key] ) ),
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" )
+					)
+				```
+			formatString: #,0
+			displayFolder: 1 Services
+
+		/// Services the patient did not do: the leakage, including Deleted lines (completed, then deleted after 48 hours). Follows doctor / account / service filters.
+		measure 'Leaked Services' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" }, TREATAS ( episodes, FactServiceLeakage[episode_key] ) ),
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } )
+					)
+				```
+			formatString: #,0
+			displayFolder: 1 Services
+
+		/// Services ordered but not done or leaked yet. Shows 0 (not blank) on rows that have lines, so cards show 0.
+		measure 'Ordered Services' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				VAR ord =
+					IF (
+						useBilling,
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered", TREATAS ( episodes, FactServiceLeakage[episode_key] ) ),
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+					)
+				VAR anyLines =
+					IF (
+						useBilling,
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), TREATAS ( episodes, FactServiceLeakage[episode_key] ) ),
+						COUNTROWS ( FactServiceLeakage )
+					)
+				RETURN
+					IF ( NOT ISBLANK ( anyLines ), COALESCE ( ord, 0 ) )
+				```
+			formatString: #,0
+			displayFolder: 1 Services
+
+		/// Services already done under another visit: Completed with reason Service Done, or status Service Done (not in Total). Follows doctor / account / service filters.
+		measure 'Service Done Services' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed", DimLeakageReason[reason_name] = "Service Done", TREATAS ( episodes, FactServiceLeakage[episode_key] ) )
+							+ CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Service Done", TREATAS ( episodes, FactServiceLeakage[episode_key] ) ),
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed", DimLeakageReason[reason_name] = "Service Done" )
+							+ CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Service Done" )
+					)
+				```
+			formatString: #,0
+			displayFolder: 1 Services
+
+		/// The same service ordered twice (not in Total). Follows doctor / account / service filters.
+		measure 'Duplicated Services' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Duplicated", TREATAS ( episodes, FactServiceLeakage[episode_key] ) ),
+						CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Duplicated" )
+					)
+				```
+			formatString: #,0
+			displayFolder: 1 Services
+
+		/// Completed + Leaked + Ordered: the base of every service %.
+		measure 'Total Services' = [Completed Services] + [Leaked Services] + [Ordered Services]
+			formatString: #,0
+			displayFolder: 1 Services
+
+		measure 'Completed Services %' = DIVIDE ( [Completed Services], [Total Services] )
+			formatString: 0.0%
+			displayFolder: 1 Services
+
+		measure 'Ordered Services %' = DIVIDE ( [Ordered Services], [Total Services] )
+			formatString: 0.0%
+			displayFolder: 1 Services
+
+		/// The main leakage KPI.
+		measure 'Leaked Services %' = DIVIDE ( [Leaked Services], [Total Services] )
+			formatString: 0.0%
+			displayFolder: 1 Services
+
+		/// Visits with at least one counted service. (Not "Total Visits": that name belongs to the shared model.)
+		measure 'Total Leakage Visits' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE (
+							COUNTROWS (
+								FILTER (
+									ADDCOLUMNS (
+										SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+										"@c", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" ),
+										"@l", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ),
+										"@o", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+									),
+									[@c] + [@l] + [@o] > 0
+								)
+							),
+							TREATAS ( episodes, FactServiceLeakage[episode_key] )
+						),
+						COUNTROWS (
+							FILTER (
+								ADDCOLUMNS (
+									SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+									"@c", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" ),
+									"@l", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ),
+									"@o", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+								),
+								[@c] + [@l] + [@o] > 0
+							)
+						)
+					)
+				```
+			formatString: #,0
+			displayFolder: 2 Visits
+
+		/// Visits where every service was completed.
+		measure 'Completed Visits' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE (
+							COUNTROWS (
+								FILTER (
+									ADDCOLUMNS (
+										SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+										"@c", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" ),
+										"@l", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ),
+										"@o", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+									),
+									VAR t = [@c] + [@l] + [@o]
+									RETURN
+										t > 0 && [@c] = t
+								)
+							),
+							TREATAS ( episodes, FactServiceLeakage[episode_key] )
+						),
+						COUNTROWS (
+							FILTER (
+								ADDCOLUMNS (
+									SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+									"@c", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" ),
+									"@l", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ),
+									"@o", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+								),
+								VAR t = [@c] + [@l] + [@o]
+								RETURN
+									t > 0 && [@c] = t
+							)
+						)
+					)
+				```
+			formatString: #,0
+			displayFolder: 2 Visits
+
+		/// Visits where every service leaked (fully lost visits).
+		measure 'Leaked Visits' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE (
+							COUNTROWS (
+								FILTER (
+									ADDCOLUMNS (
+										SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+										"@c", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" ),
+										"@l", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ),
+										"@o", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+									),
+									VAR t = [@c] + [@l] + [@o]
+									RETURN
+										t > 0 && [@l] = t
+								)
+							),
+							TREATAS ( episodes, FactServiceLeakage[episode_key] )
+						),
+						COUNTROWS (
+							FILTER (
+								ADDCOLUMNS (
+									SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+									"@c", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" ),
+									"@l", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ),
+									"@o", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+								),
+								VAR t = [@c] + [@l] + [@o]
+								RETURN
+									t > 0 && [@l] = t
+							)
+						)
+					)
+				```
+			formatString: #,0
+			displayFolder: 2 Visits
+
+		/// Visits where every service is still ordered.
+		measure 'Ordered Visits' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE (
+							COUNTROWS (
+								FILTER (
+									ADDCOLUMNS (
+										SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+										"@c", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" ),
+										"@l", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ),
+										"@o", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+									),
+									VAR t = [@c] + [@l] + [@o]
+									RETURN
+										t > 0 && [@o] = t
+								)
+							),
+							TREATAS ( episodes, FactServiceLeakage[episode_key] )
+						),
+						COUNTROWS (
+							FILTER (
+								ADDCOLUMNS (
+									SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+									"@c", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Completed" || CONTAINSSTRING ( FactServiceLeakage[status], "MRI" ), DimLeakageReason[reason_name] <> "Service Done" ),
+									"@l", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ),
+									"@o", CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] = "Ordered" )
+								),
+								VAR t = [@c] + [@l] + [@o]
+								RETURN
+									t > 0 && [@o] = t
+							)
+						)
+					)
+				```
+			formatString: #,0
+			displayFolder: 2 Visits
+
+		/// Visits with a mix (e.g. two tests done, one scan leaked).
+		measure 'Partial Visits' = [Total Leakage Visits] - [Completed Visits] - [Leaked Visits] - [Ordered Visits]
+			formatString: #,0
+			displayFolder: 2 Visits
+
+		measure 'Completed Visits %' = DIVIDE ( [Completed Visits], [Total Leakage Visits] )
+			formatString: 0.0%
+			displayFolder: 2 Visits
+
+		measure 'Leaked Visits %' = DIVIDE ( [Leaked Visits], [Total Leakage Visits] )
+			formatString: 0.0%
+			displayFolder: 2 Visits
+
+		measure 'Ordered Visits %' = DIVIDE ( [Ordered Visits], [Total Leakage Visits] )
+			formatString: 0.0%
+			displayFolder: 2 Visits
+
+		/// The four visit % add up to 100%.
+		measure 'Partial Visits %' = DIVIDE ( [Partial Visits], [Total Leakage Visits] )
+			formatString: 0.0%
+			displayFolder: 2 Visits
+
+		/// Visits with at least one leaked service for the reason on the row (the dashboard reason chart).
+		measure 'Leaked Visits With Reason' = ```
+				VAR useBilling =
+					CALCULATE ( ISCROSSFILTERED ( 'Fact Billing' ), REMOVEFILTERS ( 'Dim Date - Service Date' ) )
+				VAR episodes =
+					CALCULATETABLE (
+						VALUES ( 'Fact Billing'[Episode_Key] ),
+						TREATAS ( VALUES ( FactServiceLeakage[service_date] ), 'Dim Date - Service Date'[Date] )
+					)
+				RETURN
+					IF (
+						useBilling,
+						CALCULATE (
+							COUNTROWS (
+								FILTER (
+									SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+									CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ) > 0
+								)
+							),
+							TREATAS ( episodes, FactServiceLeakage[episode_key] )
+						),
+						COUNTROWS (
+							FILTER (
+								SUMMARIZE ( FactServiceLeakage, FactServiceLeakage[business_unit], FactServiceLeakage[visit_id] ),
+								CALCULATE ( COUNTROWS ( FactServiceLeakage ), FactServiceLeakage[status] IN { "Leaked", "Deleted" } ) > 0
+							)
+						)
+					)
+				```
+			formatString: #,0
+			displayFolder: 3 Breakdowns
+
+	relationship Leakage_Reason
+		fromColumn: FactServiceLeakage.reason_key
+		fromCardinality: many
+		toColumn: DimLeakageReason.reason_key
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship Leakage_BU
+		fromColumn: FactServiceLeakage.business_unit
+		fromCardinality: many
+		toColumn: DimBuPrefixMap.location_name
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship Leakage_Episode
+		fromColumn: FactServiceLeakage.episode_key
+		fromCardinality: many
+		toColumn: DimServiceEpisodes.episode_key
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship Billing_Episode
+		fromColumn: 'Fact Billing'.Episode_Key
+		fromCardinality: many
+		toColumn: DimServiceEpisodes.episode_key
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship Leakage_Date
+		fromColumn: FactServiceLeakage.FormattedDate
+		fromCardinality: many
+		toColumn: 'DimDate - LeakageServiceDate'.FormattedDate
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true
+
+	relationship LeakageDate_ServiceDate
+		fromColumn: 'DimDate - LeakageServiceDate'.DateKey
+		fromCardinality: many
+		toColumn: 'Dim Date - Service Date'.DateKey
+		toCardinality: one
+		crossFilteringBehavior: oneDirection
+		isActive: true

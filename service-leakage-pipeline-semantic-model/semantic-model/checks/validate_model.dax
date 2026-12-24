@@ -1,0 +1,79 @@
+// Leakage model validation: paste in Power BI DAX query view -> Run. Five results (Result 1 of 5 ... 5 of 5).
+// Change the month in DEFINE to test another one. Compare result 4 with validate_model.sql (SSMS).
+
+DEFINE
+    VAR FromDate = DATE ( 2026, 10, 1 )
+    VAR ToDate   = DATE ( 2026, 10, 31 )
+    VAR LeakDates =
+        FILTER ( ALL ( 'DimDate - LeakageServiceDate'[service_date] ),
+            'DimDate - LeakageServiceDate'[service_date] >= FromDate && 'DimDate - LeakageServiceDate'[service_date] <= ToDate )
+    VAR CalDates =
+        FILTER ( ALL ( 'Dim Date - Service Date'[Date] ),
+            'Dim Date - Service Date'[Date] >= FromDate && 'Dim Date - Service Date'[Date] <= ToDate )
+
+// 1. Relationships on the leakage tables. Expect exactly 6, each pair once:
+//    fact->DimLeakageReason, fact->DimBuPrefixMap, fact->DimServiceEpisodes, Fact Billing->DimServiceEpisodes,
+//    fact->DimDate - LeakageServiceDate (FormattedDate), DimDate - LeakageServiceDate->Dim Date - Service Date (DateKey);
+//    all many to one, single direction, active. No direct fact -> Dim Date - Service Date.
+EVALUATE
+FILTER (
+    INFO.VIEW.RELATIONSHIPS (),
+    CONTAINSSTRING ( [FromTable], "Leakage" ) || CONTAINSSTRING ( [ToTable], "Leakage" )
+        || CONTAINSSTRING ( [FromTable], "ServiceEpisodes" ) || CONTAINSSTRING ( [ToTable], "ServiceEpisodes" )
+        || CONTAINSSTRING ( [FromTable], "BuPrefixMap" ) || CONTAINSSTRING ( [ToTable], "BuPrefixMap" )
+)
+
+// 2. Measures on the fact. Expect 19 and no old helper measure (name starting with "_").
+EVALUATE
+ROW (
+    "Leakage measures", COUNTROWS ( FILTER ( INFO.VIEW.MEASURES (), [Table] = "FactServiceLeakage" ) ),
+    "Old helper measures", COUNTROWS ( FILTER ( INFO.VIEW.MEASURES (), LEFT ( [Name], 1 ) = "_" && CONTAINSSTRING ( [Expression], "FactServiceLeakage" ) ) ) + 0
+)
+
+// 3. Keys. Every column except "Fact rows" should be 0 (blank = 0).
+//    "Lines without episode_key" is the only one that may be above 0: lines without Location in the source.
+EVALUATE
+ROW (
+    "Fact rows", COUNTROWS ( FactServiceLeakage ),
+    "Dates not in leakage date table", COUNTROWS ( EXCEPT ( VALUES ( FactServiceLeakage[FormattedDate] ), VALUES ( 'DimDate - LeakageServiceDate'[FormattedDate] ) ) ) + 0,
+    "Leakage dates not in Dim Date", COUNTROWS ( EXCEPT ( VALUES ( 'DimDate - LeakageServiceDate'[DateKey] ), VALUES ( 'Dim Date - Service Date'[DateKey] ) ) ) + 0,
+    "Duplicate dates in leakage date table", COUNTROWS ( 'DimDate - LeakageServiceDate' ) - DISTINCTCOUNT ( 'DimDate - LeakageServiceDate'[FormattedDate] ),
+    "Reasons not in DimLeakageReason", COUNTROWS ( EXCEPT ( VALUES ( FactServiceLeakage[reason_key] ), VALUES ( DimLeakageReason[reason_key] ) ) ) + 0,
+    "BUs not in DimBuPrefixMap", COUNTROWS ( EXCEPT ( VALUES ( FactServiceLeakage[business_unit] ), VALUES ( DimBuPrefixMap[location_name] ) ) ) + 0,
+    "Lines without episode_key", COUNTROWS ( FILTER ( FactServiceLeakage, FactServiceLeakage[episode_key] = "" || ISBLANK ( FactServiceLeakage[episode_key] ) ) ) + 0
+)
+
+// 4. The month per BU, filtered by the leakage date table. Compare with validate_model.sql: the counts must be equal.
+EVALUATE
+FILTER (
+    ADDCOLUMNS (
+        VALUES ( DimBuPrefixMap[location_name] ),
+        "Total", CALCULATE ( [Total Services], LeakDates ),
+        "Completed", CALCULATE ( [Completed Services], LeakDates ),
+        "Leaked", CALCULATE ( [Leaked Services], LeakDates ),
+        "Ordered", CALCULATE ( [Ordered Services], LeakDates ),
+        "Service Done", CALCULATE ( [Service Done Services], LeakDates ),
+        "Duplicated", CALCULATE ( [Duplicated Services], LeakDates ),
+        "Leaked %", CALCULATE ( [Leaked Services %], LeakDates ),
+        "Leakage visits", CALCULATE ( [Total Leakage Visits], LeakDates ),
+        "Visit % sum", CALCULATE ( [Completed Visits %] + [Leaked Visits %] + [Ordered Visits %] + [Partial Visits %], LeakDates )
+    ),
+    NOT ISBLANK ( [Total] )
+)
+ORDER BY DimBuPrefixMap[location_name]
+
+// 5. Date fix: the same month through the shared calendar must give the SAME numbers as through the leakage date table.
+//    Every "diff" column must be 0. If not, the billing check still reacts to Dim Date (old TMDL applied?).
+EVALUATE
+FILTER (
+    ADDCOLUMNS (
+        VALUES ( DimBuPrefixMap[location_name] ),
+        "Total (leakage dates)", CALCULATE ( [Total Services], LeakDates ),
+        "Total (Dim Date)", CALCULATE ( [Total Services], CalDates ),
+        "Total diff", CALCULATE ( [Total Services], LeakDates ) - CALCULATE ( [Total Services], CalDates ),
+        "Leaked diff", CALCULATE ( [Leaked Services], LeakDates ) - CALCULATE ( [Leaked Services], CalDates ),
+        "Visits diff", CALCULATE ( [Total Leakage Visits], LeakDates ) - CALCULATE ( [Total Leakage Visits], CalDates )
+    ),
+    NOT ISBLANK ( [Total (leakage dates)] )
+)
+ORDER BY DimBuPrefixMap[location_name]
