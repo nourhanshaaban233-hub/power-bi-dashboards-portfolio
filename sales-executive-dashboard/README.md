@@ -1,10 +1,16 @@
 # 🍫 Sales Executive Dashboard · Time Intelligence
 
+<p align="center">
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html"><img src="page-dashboard.png" width="480" alt="Dashboard with sales by year, quarter and month, a team ranking and sales by day, category and product"></a>
+</p>
+
 **One screen that answers "how are we doing *right now* versus last period?"** YTD, QTD and MTD sales with growth against the prior period, product and salesperson leaderboards with photos, and a dynamic month/quarter switch.
 
 *Power BI, DAX time intelligence · 1 page, 25 visuals*
 
-📥 **[Download Sales Executive Dashboard.pbix](Sales%20Executive%20Dashboard.pbix)**
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-executive-dashboard/prototype.html?tour)** · [Download the .pbix](Sales%20Executive%20Dashboard.pbix)
+
+The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
 
 ---
 

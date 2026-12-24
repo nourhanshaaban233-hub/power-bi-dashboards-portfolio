@@ -1,10 +1,16 @@
 # 👥 HR Analytics Report
 
+<p align="center">
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-overview.png" width="480" alt="HR report with total, active and inactive employees, hiring by year and active employees by department"></a>
+</p>
+
 **Who works here, who leaves, and why?** A 4-page HR report that follows the employee life cycle, from hiring trends and demographics to individual performance reviews and attrition drivers.
 
 *Power BI, DAX, star schema · 4 pages, 45 visuals*
 
-📥 **[Download HR Analytics Report.pbix](HR%20Analytics%20Report.pbix)** · open in Power BI Desktop (free)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html?tour)** · [Download the .pbix](HR%20Analytics%20Report.pbix)
+
+The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
 
 ---
 
@@ -14,6 +20,14 @@
 - **Audience:** HR leadership, department heads, people managers
 - **Data:** Fictional "Atlas Labs" HR dataset: employees, performance reviews, rating and satisfaction scales
 - **Highlights:** Dedicated `_Measures` table · date hierarchy drill-down · employee-level performance tracker · Charticulator custom visual · page navigator
+
+## More pages
+
+<p>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-demographics.png" width="270" alt="Demographics page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-performance-tracker.png" width="270" alt="Performance Tracker page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/hr-analytics/prototype.html"><img src="page-attrition.png" width="270" alt="Attrition page"></a>
+</p>
 
 ## Data model
 

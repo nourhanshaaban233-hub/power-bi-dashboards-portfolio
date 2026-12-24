@@ -1,10 +1,16 @@
 # 💼 Sales Performance Report
 
+<p align="center">
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html"><img src="page-executive-summary.png" width="480" alt="Sales report with revenue, cost, gross profit and units sold, by month, region and category"></a>
+</p>
+
 **Where does revenue come from, and who drives it?** A 4-page report that starts with an executive summary and then drills into products, customers and the sales team.
 
 *Power BI, DAX, star schema · 4 pages, 24 visuals*
 
-📥 **[Download Sales Performance Report.pbix](Sales%20Performance%20Report.pbix)**
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html?tour)** · [Download the .pbix](Sales%20Performance%20Report.pbix)
+
+The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
 
 ---
 
@@ -14,6 +20,14 @@
 - **Audience:** Sales director, account managers
 - **Data:** Sample B2B sales data: 4 tables
 - **Highlights:** Executive summary with profit-vs-revenue combo chart · consistent page navigator · a drill-down date hierarchy on every trend
+
+## More pages
+
+<p>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html"><img src="page-product-analysis.png" width="270" alt="Product Analysis page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html"><img src="page-customer-analysis.png" width="270" alt="Customer Analysis page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/sales-performance/prototype.html"><img src="page-sales-team-performance.png" width="270" alt="Sales Team Performance page"></a>
+</p>
 
 ## Data model
 

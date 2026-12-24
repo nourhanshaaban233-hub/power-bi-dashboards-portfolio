@@ -1,10 +1,16 @@
 # 🚪 Employee Attrition Dashboard
 
+<p align="center">
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html"><img src="page-dashboard.png" width="480" alt="Dashboard with number of employees, turnover ratio by department and satisfaction by type"></a>
+</p>
+
 **Who is leaving, and are they satisfied?** A compact one-page dashboard comparing current and former employees by department, age band, gender, satisfaction and performance score.
 
 *Power BI, DAX · 7 visuals*
 
-📥 **[Download Employee Attrition.pbix](Employee%20Attrition.pbix)**
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/employee-attrition/prototype.html?tour)** · [Download the .pbix](Employee%20Attrition.pbix)
+
+The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
 
 ---
 

@@ -1,10 +1,16 @@
 # 🎓 Chocolate Sales · Teaching Report
 
+<p align="center">
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html"><img src="page-summary.png" width="480" alt="Chocolate sales summary with amount by country, sales person and date, and cancelled orders"></a>
+</p>
+
 A 5-page report I built as the **hands-on example for my Power BI course**. Each page shows one technique students learn to use, in a realistic sales story.
 
 *Power BI · 5 pages, 39 visuals · Teaching example, beginner to intermediate*
 
-📥 **[Download Chocolate Sales Training Report.pbix](Chocolate%20Sales%20Training%20Report.pbix)**
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html?tour)** · [Download the .pbix](Chocolate%20Sales%20Training%20Report.pbix)
+
+The demo uses the same sample data as the file. It leaves out the last practice page (Successful orders). The file opens in Power BI Desktop (free).
 
 ---
 
@@ -36,6 +42,13 @@ flowchart LR
 | **Tooltip** | **Report-page tooltips** | Order status by product, shown on hover |
 | **Drill-through** | **Drill-through** with a back button | Country KPIs · order status · top 10 salespeople |
 | **Successful orders** | Page-level filters and measure variations | The summary repeated for completed orders only |
+
+## More pages
+
+<p>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html"><img src="page-report.png" width="270" alt="Report page"></a>
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/chocolate-sales-training/prototype.html"><img src="page-country-profile.png" width="270" alt="Country Profile page"></a>
+</p>
 
 ## Data
 

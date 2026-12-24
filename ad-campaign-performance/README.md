@@ -1,10 +1,16 @@
 # 📣 Ad Campaign Performance
 
+<p align="center">
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html"><img src="page-dashboard.png" width="480" alt="Ads dashboard with impressions, engagement rate and budget, by age, gender, country and hour"></a>
+</p>
+
 **Which platforms, ad types and audiences turn impressions into engagement and purchases?** A one-page marketing dashboard built on a 4-table event model, using field parameters so the viewer picks the metric and the breakdown.
 
 *Power BI, DAX, field parameters · 1 page, 22 visuals*
 
-📥 **[Download Ad Campaign Performance.pbix](Ad%20Campaign%20Performance.pbix)** (13 MB)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/ad-campaign-performance/prototype.html?tour)** · [Download the .pbix](Ad%20Campaign%20Performance.pbix) (13 MB)
+
+The demo has the same pages and the same sample data as the file. The file opens in Power BI Desktop (free).
 
 ---
 

@@ -1,10 +1,16 @@
 # 🚚 Financial Analysis · Logistics Fees Reconciliation
 
+<p align="center">
+<a href="https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html"><img src="page-main-report.png" width="480" alt="Table of fees from two systems with match and mismatch flags, and amounts by category"></a>
+</p>
+
 **Do the ERP and the cloud system agree on what was charged, and for which truck?** This report merges both sources into one transaction table and **flags every amount or truck mismatch**, so finance can reconcile in minutes instead of comparing spreadsheets line by line.
 
 *Power BI, Power Query · Compares amounts between sources*
 
-📥 **[Download Financial Analysis Dashboard.pbix](Financial%20Analysis%20Dashboard.pbix)** (12 MB)
+**[▶ Try the live demo](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html)** · **[Guided tour](https://nourhanshaaban233-hub.github.io/power-bi-dashboards-portfolio/logistics-fees-analysis/prototype.html?tour)** · [Download the .pbix](Financial%20Analysis%20Dashboard.pbix) (12 MB)
+
+The demo uses made-up codes and amounts. The file opens in Power BI Desktop (free).
 
 ---
 
